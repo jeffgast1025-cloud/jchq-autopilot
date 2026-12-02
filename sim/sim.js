@@ -81,7 +81,7 @@ function create(spec,opt){
   scene.background=new THREE.Color(0x02030a);scene.fog=null;hemi.intensity=.15;sun.intensity=0;
   const starG=new THREE.BufferGeometry(),sp=[];for(let i=0;i<1500;i++){const a=rnd()*6.28,b=Math.acos(2*rnd()-1),r=400;sp.push(Math.sin(b)*Math.cos(a)*r,Math.cos(b)*r,Math.sin(b)*Math.sin(a)*r)}starG.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
   const stars=new THREE.Points(starG,new THREE.PointsMaterial({color:0xffffff,size:1.6,transparent:true,opacity:.5}));scene.add(stars);
-  const sunM=new THREE.Mesh(new THREE.SphereGeometry(9,40,28),new THREE.MeshBasicMaterial({color:0xffd34d}));sunM.position.set(-42,22,-70);scene.add(sunM);
+  const sunM=new THREE.Mesh(new THREE.SphereGeometry(9,40,28),new THREE.MeshBasicMaterial({color:0xffd34d}));sunM.position.set(21,33,-80);scene.add(sunM);
   const halo=new THREE.Mesh(new THREE.SphereGeometry(13,32,20),new THREE.MeshBasicMaterial({color:0xffa31a,transparent:true,opacity:.25}));sunM.add(halo);
   const light=new THREE.PointLight(0xfff2d0,2.2,0,0);sunM.add(light);
   // earth from canvas texture
@@ -93,11 +93,13 @@ function create(spec,opt){
   const atm=new THREE.Mesh(new THREE.SphereGeometry(10.6,40,24),new THREE.MeshBasicMaterial({color:0x6fb7ff,transparent:true,opacity:.18,side:THREE.BackSide}));scene.add(atm);
   const lights=new THREE.Points(new THREE.BufferGeometry().setFromPoints(Array.from({length:260},()=>{const a=rnd()*6.28,b=(rnd()-.5)*2.2;return new THREE.Vector3(Math.cos(b)*Math.cos(a)*10.12,Math.sin(b)*10.12*.8,Math.cos(b)*Math.sin(a)*10.12)})),new THREE.PointsMaterial({color:0xffd27a,size:.35,transparent:true,opacity:0}));earth.add(lights);
   const amb=new THREE.AmbientLight(0x334466,.25);scene.add(amb);
+  const key=new THREE.DirectionalLight(0xfff2d8,1.5);key.position.set(28,16,40);scene.add(key);
   update=t=>{const sunOn=fxAt(t,'sun',1),frz=fxAt(t,'freeze',0),city=fxAt(t,'citylights',0),zoom=fxAt(t,'zoom',0);
-   sunM.visible=sunOn>.02;sunM.scale.setScalar(Math.max(.001,sunOn));light.intensity=2.2*sunOn;stars.material.opacity=.35+.5*(1-sunOn);
+   sunM.visible=sunOn>.02;sunM.scale.setScalar(Math.max(.001,sunOn));light.intensity=1.2*sunOn;key.intensity=1.5*sunOn;stars.material.opacity=.35+.5*(1-sunOn);
    ice.material.opacity=frz*.92;atm.material.opacity=.18*(1-frz*.7);lights.material.opacity=city;
    earth.rotation.y=t*.12;ice.rotation.y=earth.rotation.y;amb.intensity=.12+.15*(1-sunOn);
-   const d=48-zoom*12;cam.fov=50;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.05)*4,10,d);cam.lookAt(-4,6,0)};
+   // Earth centred between the counter card and captions, never cut off (radius 10 fits width up to zoom 1)
+   const d=60-zoom*13;cam.fov=50;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.05)*3,2,d);cam.lookAt(0,2,0)};
  }else if(S0.template==='body'){
   scene.background=new THREE.Color(0x041019);scene.fog=null;hemi.intensity=0;sun.intensity=0;
   const root=new THREE.Group();scene.add(root);const ADD=THREE.AdditiveBlending;

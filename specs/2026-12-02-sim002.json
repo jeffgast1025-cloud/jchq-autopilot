@@ -1,0 +1,99 @@
+{
+ "counter": {
+  "alt": {
+   "factor": 0.041667,
+   "unit": "DAYS"
+  },
+  "decimals": 0,
+  "label": "ONE DAY LASTS",
+  "unit": "HRS"
+ },
+ "end": "Follow for SIM #003",
+ "seconds": 30,
+ "sim": 2,
+ "stages": [
+  {
+   "at": 0,
+   "fx": {
+    "citylights": 0,
+    "freeze": 0,
+    "sun": 1,
+    "zoom": 0
+   },
+   "label": "TODAY",
+   "text": "Earth spins at about 1,674 km/h at the equator.",
+   "value": 24
+  },
+  {
+   "at": 5,
+   "fx": {
+    "citylights": 0.2,
+    "sun": 1,
+    "zoom": 0.2
+   },
+   "label": "SLOWING DOWN",
+   "text": "Earth starts slowing. Every day gets longer.",
+   "value": 240
+  },
+  {
+   "at": 10,
+   "fx": {
+    "citylights": 0.4,
+    "sun": 1,
+    "zoom": 0.35
+   },
+   "label": "WEATHER BREAKS",
+   "text": "Winds and ocean currents need the spin. Weather goes wild.",
+   "value": 2160
+  },
+  {
+   "at": 15,
+   "fx": {
+    "citylights": 0.3,
+    "sun": 1,
+    "zoom": 0.5
+   },
+   "label": "FULL STOP",
+   "text": "One day now lasts a whole year.",
+   "value": 8766
+  },
+  {
+   "at": 19,
+   "fx": {
+    "citylights": 1,
+    "freeze": 0.6,
+    "sun": 0,
+    "zoom": 0.5
+   },
+   "label": "6 MONTHS OF NIGHT",
+   "text": "Half the planet gets 6 months of darkness.",
+   "value": 8766
+  },
+  {
+   "at": 24,
+   "fx": {
+    "citylights": 0.5,
+    "freeze": 0.8,
+    "sun": 0.5,
+    "zoom": 0.8
+   },
+   "label": "NEW MAP",
+   "text": "Oceans slide to the poles. One giant continent forms at the equator.",
+   "value": 8766
+  }
+ ],
+ "template": "timeline",
+ "title": "What if Earth stopped spinning?",
+ "youtube": {
+  "description": "Earth spins about 1,674 km/h at the equator. If it slowly stopped, one day would last a year and the oceans would move to the poles. Sources: Universe Today, Space.com.",
+  "tags": [
+   "what if",
+   "earth",
+   "space",
+   "science",
+   "simulation",
+   "shorts"
+  ],
+  "title": "What if Earth stopped spinning? #shorts"
+ }
+}

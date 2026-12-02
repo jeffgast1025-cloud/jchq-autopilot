@@ -21,7 +21,7 @@ Every video must be better than the last. Before making a new video, review the 
 - Numbers must be real and checked on the web.
 
 ## Backlog
-- timeline template: Earth sits off-centre to the right and gets cut off at zoom 0 to 0.5 (seen in the Earth-stops-spinning render, 2026-12-02). Centre it. (known flaws to fix, highest impact first)
+(known flaws to fix, highest impact first)
 1. No voiceover (every top channel narrates) - add ElevenLabs narration synced to stages.
 2. No music bed, only synth hum/ticks - add a royalty-free or generated beat that builds with the counter.
 3. Speed template: runner animation is basic, no other runners/cars to pass; comparisons are text only - add the actual jogger/horse/cheetah models passing by.
@@ -31,4 +31,5 @@ Every video must be better than the last. Before making a new video, review the 
 7. End card covers the payoff - shrink it and move it to the bottom.
 
 ## Log
+- 2026-12-02 (SIM #002, timeline): fixed Earth off-centre/cut off (camera now centred, fits width at every zoom), Earth was mostly dark side (added front key light that follows `sun`), sun moved off the counter card; stage changes now get whoosh+ping hits (timeline/body specs had no beats, so they were silent).
 - 2026-12-02: first upload SIM #001 (speed). 134 views first hour, 45.2% stayed (54.8% swiped away). Hook needs to be stronger in the first second.

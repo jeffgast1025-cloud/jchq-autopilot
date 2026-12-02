@@ -32,6 +32,8 @@ SR = 44100
 N = int(dur * SR)
 buf = [0.0] * N
 beats = [float(x.get("at", 0)) for x in norm.get("beats", [])]
+# timeline/body videos have stages instead of beats: every stage change gets a hit too
+beats += [float(x.get("at", 0)) for x in norm.get("stages", []) if float(x.get("at", 0)) > 0]
 seconds = float(norm.get("seconds", dur))
 rnd = random.Random(7)
 phase = 0.0
