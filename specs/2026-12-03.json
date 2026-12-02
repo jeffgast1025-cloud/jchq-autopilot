@@ -1,0 +1,72 @@
+{
+ "beats": [],
+ "counter": {
+  "alt": {
+   "factor": 0.6214,
+   "unit": "MILES"
+  },
+  "decimals": 0,
+  "label": "DISTANCE",
+  "perSecond": 0,
+  "start": 384400,
+  "unit": "KM"
+ },
+ "end": "Follow for SIM #004",
+ "seconds": 28,
+ "setting": "beach",
+ "sim": 3,
+ "speedUp": 1,
+ "stages": [
+  {
+   "at": 0,
+   "label": "TODAY",
+   "text": "The Moon is 384,400 km away",
+   "value": 384400
+  },
+  {
+   "at": 5,
+   "label": "2X CLOSER",
+   "text": "Half the distance = tides 8x stronger",
+   "value": 192200
+  },
+  {
+   "at": 10,
+   "label": "4X CLOSER",
+   "text": "4x closer = tides 64x stronger. Coasts flood daily",
+   "value": 96100
+  },
+  {
+   "at": 15,
+   "label": "SATELLITE BELT",
+   "text": "Where TV and weather satellites orbit",
+   "value": 42164
+  },
+  {
+   "at": 20,
+   "label": "ROCHE LIMIT",
+   "text": "Roche limit: Earth's gravity starts tearing it apart",
+   "value": 18400
+  },
+  {
+   "at": 24,
+   "label": "40X CLOSER",
+   "text": "It breaks. Earth gets rings like Saturn",
+   "value": 9500
+  }
+ ],
+ "subject": "moon",
+ "template": "scale",
+ "title": "What if the Moon came 40x closer to Earth?",
+ "youtube": {
+  "description": "The Moon is 384,400 km away. Tidal force grows with 1/distance^3, so 4x closer means 64x stronger tides. Inside the Roche limit (~18,400 km) Earth's gravity tears it into rings. #whatif #space #moon #simulation",
+  "tags": [
+   "what if",
+   "moon",
+   "space",
+   "roche limit",
+   "simulation",
+   "shorts"
+  ],
+  "title": "What if the Moon came 40x closer? #shorts"
+ }
+}
