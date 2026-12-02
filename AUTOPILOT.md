@@ -3,6 +3,9 @@
 Channel: YouTube "What If Sim" (@whatifsimdaily), channel id UC0LfYY0bXyQNZQ2i6uhEGNQ, signed in inside the Claude desktop app's built-in browser on Jeff's PC.
 Town (Jeff Creates HQ) artifact slug: f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70 (db: collection `sims`, doc `town/progress`).
 
+## 0. Review and improve (every run, first)
+Read IMPROVE.md and follow "How to review": check the last uploads' stats and frames, find flaws (animations, models, sound effects, music, captions, pacing, hook), fix 1-2 of them in the engine before rendering, test, commit, and log it in IMPROVE.md. Every video must be better than the last.
+
 ## 1. New spec
 - Look at `specs/` and `results/` so the idea never repeats. Write `specs/YYYY-MM-DD.json` (Central date).
 - Hook must be instantly clear, numbers real and checked. 4-6 beats tied to real comparisons.
