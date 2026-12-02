@@ -1,0 +1,4 @@
+{"sim":1,"title":"What if you ran 1 km/h faster every second?","template":"speed","setting":"track","seconds":26,"speedUp":5,
+"counter":{"label":"SPEED","unit":"KM/H","start":0,"perSecond":1,"decimals":1,"alt":{"unit":"MPH","factor":0.6214}},
+"beats":[{"value":2,"text":"Rule: air can't touch you."},{"value":20,"text":"Faster than a jogger (~10 km/h)."},{"value":44,"text":"Usain Bolt's top speed: ~44 km/h."},{"value":70,"text":"Faster than a racehorse (~70 km/h)."},{"value":100,"text":"A cheetah: ~100 km/h."}],
+"end":"Follow for SIM #002"}
