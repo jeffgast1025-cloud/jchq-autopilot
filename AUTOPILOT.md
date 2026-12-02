@@ -47,6 +47,15 @@ Raw URL: https://raw.githubusercontent.com/jeffgast1025-cloud/jchq-autopilot/dro
 4. Click `tp-yt-paper-radio-button[name=VIDEO_MADE_FOR_KIDS_NOT_MFK]`, then `ytcp-button#next-button` x3, `tp-yt-paper-radio-button[name=PUBLIC]`, then `ytcp-button#done-button`.
 5. Read the share dialog for the `youtube.com/shorts/ID` link.
 
+## 4b. Cross-post to TikTok through Buffer (same video, right after YouTube)
+Jeff connected his new TikTok page (and the YouTube channel) to Buffer. YouTube still uploads directly (step 4); Buffer is only for TikTok.
+1. In the built-in browser open `https://publish.buffer.com/all-channels`, wait ~5 s. If it shows the Buffer login page, skip TikTok today (never type a password) and add `tiktokSkipped:"buffer signed out"` to the shift log; still finish every other step.
+2. Open the composer (Create post / New post). Select ONLY the TikTok channel (deselect YouTube if it is pre-selected, so the Short is not posted twice).
+3. Attach the video the same way as step 4.2: fetch the raw `drop` URL as a blob, `new File([blob],'whatif-sim-NNN.mp4',{type:'video/mp4'})`, set it on the composer's `input[type=file]` with a DataTransfer and dispatch `change`. Wait until the upload finishes (thumbnail shows, no spinner).
+4. Caption: the YouTube title without `#shorts` + one short hook line + `#whatif #science #fyp` (under 150 chars). If Buffer asks for a TikTok post type, pick video, privacy Public / Everyone.
+5. Publish now (Share Now / Publish now). If Buffer only offers notification publishing (send to phone), choose it and tell Jeff in the final message that TikTok needs one tap on his phone.
+6. Log `tiktok: {status:"posted"|"queued"|"notify"|"skipped", at: ISO}` on today's `sims` doc and bump `accounts/tiktok.videos` by 1 in the town db (create `accounts/tiktok` from the template in STATS.md if missing).
+
 ## 5. Log
 - `results/DATE.json` {spec, id, url, title} on `main`.
 - Town db: set the posted `sims` doc (by `queue/next.simId`) to include `url` and `status: "posted"` (merge with ifVersion); if it had no doc, add one ({spec, t, url, status:"posted"}). Bump `town/progress.posts` by 1 (keep other fields).
