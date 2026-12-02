@@ -20,7 +20,8 @@ Every video must be better than the last. Before making a new video, review the 
 - The main subject must be clearly visible and centered below the title/counter cards.
 - Numbers must be real and checked on the web.
 
-## Backlog (known flaws to fix, highest impact first)
+## Backlog
+- timeline template: Earth sits off-centre to the right and gets cut off at zoom 0 to 0.5 (seen in the Earth-stops-spinning render, 2026-12-02). Centre it. (known flaws to fix, highest impact first)
 1. No voiceover (every top channel narrates) - add ElevenLabs narration synced to stages.
 2. No music bed, only synth hum/ticks - add a royalty-free or generated beat that builds with the counter.
 3. Speed template: runner animation is basic, no other runners/cars to pass; comparisons are text only - add the actual jogger/horse/cheetah models passing by.

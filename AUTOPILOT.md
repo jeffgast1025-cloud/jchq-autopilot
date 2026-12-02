@@ -1,12 +1,21 @@
 # Daily What If Sim run (read this every run)
 
+This file is the source of truth. Where the scheduled task's prompt differs (e.g. "make one new idea"), follow this file: the video comes from Jeff's queue in the town.
+
 Channel: YouTube "What If Sim" (@whatifsimdaily), channel id UC0LfYY0bXyQNZQ2i6uhEGNQ, signed in inside the Claude desktop app's built-in browser on Jeff's PC.
 Town (Jeff Creates HQ) artifact slug: f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70 (db: collection `sims`, doc `town/progress`).
 
 ## 0. Review and improve (every run, first)
 Read IMPROVE.md and follow "How to review": check the last uploads' stats and frames, find flaws (animations, models, sound effects, music, captions, pacing, hook), fix 1-2 of them in the engine before rendering, test, commit, and log it in IMPROVE.md. Every video must be better than the last.
 
-## 1. New spec
+## 1. Pick today's video (Jeff's queue first)
+Read town db doc `queue/next` (and `sims`). Jeff reviews it in the What If Studio and sets `status`:
+- `approved` or `pending` → post `queue/next.spec` as is. If `queue/next.video` is set and the spec is unchanged, you may reuse the already rendered `next.mp4` from the `drop` branch instead of rendering again.
+- `changes` → apply `queue/next.note` (Jeff's words) to the spec, re-render, then post.
+- `skip` or no doc → take the newest `sims` doc with no `url` and `status` not `skipped`; if none, write a new spec (below).
+Always fix the spec before posting: `sim` = next number (posted count + 1), `end` = "Follow for SIM #<sim+1, 3 digits>", numbers checked with a web search, `youtube` {title with #shorts, description, tags}.
+
+Writing a new spec (only when the queue and drafts are empty):
 - Look at `specs/` and `results/` so the idea never repeats. Write `specs/YYYY-MM-DD.json` (Central date).
 - Hook must be instantly clear, numbers real and checked. 4-6 beats tied to real comparisons.
 - Schema (sim/sim.js `norm`):
@@ -40,6 +49,13 @@ Raw URL: https://raw.githubusercontent.com/jeffgast1025-cloud/jchq-autopilot/dro
 
 ## 5. Log
 - `results/DATE.json` {spec, id, url, title} on `main`.
-- Town db: add doc to `sims` ({spec, t, url}) and bump `town/progress.posts` by 1 (keep other fields).
-- Refresh the YouTube mini profile: open `https://studio.youtube.com/channel/UC0LfYY0bXyQNZQ2i6uhEGNQ`, read Current subscribers, the views total, the latest Short (title, views) and count of public videos, then `merge` into town db doc `accounts/youtube` {subs, views, videos, likes, latest:{title,url,views,age}, updated: ISO time}.
+- Town db: set the posted `sims` doc (by `queue/next.simId`) to include `url` and `status: "posted"` (merge with ifVersion); if it had no doc, add one ({spec, t, url, status:"posted"}). Bump `town/progress.posts` by 1 (keep other fields).
+- Refresh the YouTube mini profile and write a stats snapshot exactly as in STATS.md.
 - Send Jeff one line with the link.
+
+## 6. Prepare tomorrow's video (so Jeff can review it in the town)
+1. Pick the best unposted draft from `sims` (no `url`, status not `skipped`/`posted`), favouring a template different from today's. If none, write a new spec.
+2. Fix its `sim`/`end` numbers (tomorrow = today's sim + 1), render it to `next.mp4`, check 3 frames.
+3. Force-push `next.mp4` to the `drop` branch next to `latest.mp4`.
+4. Put the video inside the town so Jeff can watch it: get_artifact (slug above) for the live version, then `publish_files` with slug, base_version and files [{as:"next.mp4", path:<local file>}] (patch mode, keeps index.html). The page cannot load videos from other sites, only its own files.
+5. `set` town db doc `queue/next` (ifVersion if it exists): {simId, title, spec, video:"next.mp4?v=<short commit sha>", status:"pending", note:"", made: ISO now, by:"claude"}.
