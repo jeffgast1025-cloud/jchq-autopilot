@@ -1,0 +1,10 @@
+{"sim":3,"title":"What happens to your body if you never sleep again?","template":"body","seconds":30,
+"counter":{"label":"HOURS AWAKE","unit":"HRS","decimals":0},
+"stages":[
+{"at":0,"label":"HOUR 0","value":0,"text":"You decide to never sleep again.","parts":[]},
+{"at":4,"label":"24 HOURS","value":24,"text":"Your brain works like you're legally drunk.","parts":["brain"]},
+{"at":10,"label":"36 HOURS","value":36,"text":"Stress hormones spike. Your heart and blood pressure climb.","parts":["heart"]},
+{"at":15,"label":"48 HOURS","value":48,"text":"Microsleeps: your brain shuts off for seconds without you knowing.","parts":["brain","skull"]},
+{"at":20,"label":"72 HOURS","value":72,"text":"You start seeing things that aren't there.","parts":["brain","skin"]},
+{"at":25,"label":"264 HOURS","value":264,"text":"11 days: the longest anyone has stayed awake on record.","parts":["brain","heart","lungs","spine"],"fx":{"zoom":1}}],
+"end":"Follow for SIM #004"}

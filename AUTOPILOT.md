@@ -7,7 +7,12 @@ Town (Jeff Creates HQ) artifact slug: f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70 (db: 
 - Look at `specs/` and `results/` so the idea never repeats. Write `specs/YYYY-MM-DD.json` (Central date).
 - Hook must be instantly clear, numbers real and checked. 4-6 beats tied to real comparisons.
 - Schema (sim/sim.js `norm`):
-  - `sim` (int, next number), `title` (<=90 chars, starts "What if"), `template`: `speed` | `scale`
+  - `sim` (int, next number), `title` (<=90 chars, starts "What if"), `template`: `speed` | `scale` | `timeline` | `body`
+  - `timeline` (space/Earth scenes) and `body` (anatomy hologram): drive everything with `stages`:
+    [{`at` s, `label` big stamp e.g. "1 WEEK", `value` counter value, `text` caption, `fx` {sun 0-1, freeze 0-1, citylights 0-1, zoom 0-1}, `parts` (body: brain, skull, heart, lungs, stomach, ribs, spine, bones, skin)}]
+  - `stages` with `value` also work on `scale` (counter follows the stage values, Moon size follows distance, rings appear under 18,000 km).
+  - `counter.alt.offset` for unit conversions like °C to °F (factor 1.8, offset 32).
+  - Rotate templates so the channel doesn't repeat itself.
   - `setting` (speed): `track` | `city` | `beach`; `subject` (scale): `moon` | `sun` | `ball` | `planet`
   - `seconds` 8-60 (aim 22-30), `speedUp` (how fast the counter runs)
   - `counter`: `label`, `unit`, `start`, `perSecond`, `decimals`, optional `alt` {`unit`,`factor`}
