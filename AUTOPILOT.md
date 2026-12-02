@@ -38,4 +38,5 @@ Raw URL: https://raw.githubusercontent.com/jeffgast1025-cloud/jchq-autopilot/dro
 ## 5. Log
 - `results/DATE.json` {spec, id, url, title} on `main`.
 - Town db: add doc to `sims` ({spec, t, url}) and bump `town/progress.posts` by 1 (keep other fields).
+- Refresh the YouTube mini profile: open `https://studio.youtube.com/channel/UC0LfYY0bXyQNZQ2i6uhEGNQ`, read Current subscribers, the views total, the latest Short (title, views) and count of public videos, then `merge` into town db doc `accounts/youtube` {subs, views, videos, likes, latest:{title,url,views,age}, updated: ISO time}.
 - Send Jeff one line with the link.
