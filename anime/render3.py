@@ -164,12 +164,12 @@ from PIL import Image, ImageDraw, ImageFont
 CH = []  # (x, y, w, h) of each chip
 fsz = 34 if FMT == 'horizontal' else 32; pad_x, ch_h = 20, fsz + 22
 fnt = ImageFont.truetype(subprocess.run(['fc-match', '-f', '%{file}', 'DM Sans:weight=600'], capture_output=True, text=True).stdout, fsz)
-top = 36 if FMT == 'horizontal' else (FY + 22 if FMT == 'letterbox' else 232)
+top = 18 if FMT == 'horizontal' else (FY + 14 if FMT == 'letterbox' else 22)
 fsz = int(fsz * 1.35)
 fnt = ImageFont.truetype(subprocess.run(['fc-match', '-f', '%{file}', 'DM Sans:weight=700'], capture_output=True, text=True).stdout, fsz)
 for txt, side in ((num, 'L'), (mk, 'R')):
     if not txt: continue
-    bb = fnt.getbbox(txt); w_ = (bb[2] + 9)//2*2; h_ = (bb[3] + 9)//2*2; x_ = 34 if side == 'L' else (W - 34 - w_)//2*2
+    bb = fnt.getbbox(txt); w_ = (bb[2] + 9)//2*2; h_ = (bb[3] + 9)//2*2; x_ = 20 if side == 'L' else (W - 20 - w_)//2*2
     CH.append((x_, top, w_, h_, txt))
 open(f"{tmp}/t.ass", 'w').write(ass)
 out = P['out']; os.makedirs(os.path.dirname(out), exist_ok=True)
