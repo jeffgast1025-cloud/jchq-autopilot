@@ -201,8 +201,8 @@ function create(spec,opt){
    const bl=wrap(cur.text,600*u);bl.forEach((l,i)=>{const y=H-300*u+i*50*u;g.lineWidth=9*u;g.strokeStyle='rgba(10,12,24,.9)';g.strokeText(l,W/2,y);g.fillStyle='#fff';g.fillText(l,W/2,y)});
    g.textAlign='left';g.globalAlpha=1}
   // end card
-  const e=t-(S0.seconds-1.6);if(e>0){g.globalAlpha=clamp(e*3,0,1);g.fillStyle='rgba(18,20,32,.85)';rr(150*u,H-250*u,420*u,96*u,22*u);g.fill();
-   g.fillStyle='#ffcf3a';g.font=F(700,36*u,TITLE);g.textAlign='center';g.fillText(S0.end,W/2,H-190*u);g.textAlign='left';g.globalAlpha=1}}
+  const e=t-(S0.seconds-1.6);if(e>0){g.globalAlpha=clamp(e*3,0,1);g.fillStyle='rgba(18,20,32,.85)';g.font=F(700,36*u,TITLE);const ew=Math.min(660*u,g.measureText(S0.end).width+70*u);rr(W/2-ew/2,H-250*u,ew,96*u,22*u);g.fill();
+   g.fillStyle='#ffcf3a';g.textAlign='center';g.fillText(S0.end,W/2,H-190*u);g.textAlign='left';g.globalAlpha=1}}
 
  function render(t){t=clamp(t,0,S0.seconds);update(t);R.render(scene,cam);g.drawImage(gl,0,0);overlay(t)}
  return {canvas:out,duration:S0.seconds,spec:S0,render,dispose(){R.dispose()}}}

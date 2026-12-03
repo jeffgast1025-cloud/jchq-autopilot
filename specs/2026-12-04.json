@@ -1,0 +1,98 @@
+{
+ "beats": [],
+ "counter": {
+  "alt": {
+   "factor": 0.041667,
+   "unit": "DAYS"
+  },
+  "decimals": 0,
+  "label": "HOURS AWAKE",
+  "perSecond": 0,
+  "start": 0,
+  "unit": "HRS"
+ },
+ "end": "Don't try this. Follow for SIM #005",
+ "seconds": 30,
+ "sim": 4,
+ "speedUp": 1,
+ "stages": [
+  {
+   "at": 0,
+   "label": "0 HOURS",
+   "parts": [],
+   "text": "You just skipped bedtime. Brain fully charged.",
+   "value": 0
+  },
+  {
+   "at": 4,
+   "label": "17 HOURS",
+   "parts": [
+    "brain"
+   ],
+   "text": "17 hours awake = as slow as 0.05% blood alcohol (CDC)",
+   "value": 17
+  },
+  {
+   "at": 8,
+   "label": "24 HOURS",
+   "parts": [
+    "brain"
+   ],
+   "text": "24 hours = like 0.10% blood alcohol. Over the driving limit",
+   "value": 24
+  },
+  {
+   "at": 12,
+   "label": "DAY 2",
+   "parts": [
+    "brain",
+    "skull"
+   ],
+   "text": "Microsleeps: your brain switches off for seconds without you knowing",
+   "value": 48
+  },
+  {
+   "at": 16,
+   "label": "DAY 3",
+   "parts": [
+    "brain",
+    "bones"
+   ],
+   "text": "Day 3: mood swings and clumsy hands (Randy Gardner)",
+   "value": 72
+  },
+  {
+   "at": 20,
+   "label": "DAY 4",
+   "parts": [
+    "brain"
+   ],
+   "text": "Doctors saw hallucinations start around day 4",
+   "value": 96
+  },
+  {
+   "at": 25,
+   "label": "DAY 11",
+   "parts": [
+    "brain",
+    "skull"
+   ],
+   "text": "264 hours. World record, 1964. Guinness stopped tracking it",
+   "value": 264
+  }
+ ],
+ "template": "body",
+ "title": "What if you stayed awake for 11 days?",
+ "youtube": {
+  "description": "In 1964, 17-year-old Randy Gardner stayed awake for 264 hours. Here's what happens to your brain hour by hour. Don't try this. Sources: CDC/NIOSH, NPR, Guinness World Records.",
+  "tags": [
+   "what if",
+   "sleep",
+   "brain",
+   "science",
+   "simulation",
+   "shorts"
+  ],
+  "title": "What if you stayed awake for 11 days? #shorts"
+ }
+}
