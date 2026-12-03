@@ -136,17 +136,34 @@ for c in P.get('caps', []):
     words = c['words']; t0, t1 = c['t'], c.get('e', words[-1][1] + .25)
     y = c.get('y', L['cap'])
     edges = [t0] + [wd[0] for wd in words[1:]] + [t1]
+    import re as _re
+    def stretch(w, n):
+        m = list(_re.finditer(r"[aeiouy]", w))
+        if not m or n <= 0: return w
+        i = m[-1].start(); return w[:i+1] + w[i]*n + w[i+1:]
     for k in range(len(words)):
         a_, b_ = (t0 if k == 0 else words[k][0]), edges[k + 1]
         if b_ - a_ < .02: continue
-        parts = []
-        for j, wd in enumerate(words):
-            tx = wd[2].strip().lower()
-            parts.append(f"{{\\c{bgr(PINK)}\\fscx106\\fscy106}}{tx}{{\\c&HFFFFFF&\\fscx100\\fscy100}}" if j == k else tx)
-        fad = f"\\fad({120 if k==0 else 0},{140 if k==len(words)-1 else 0})"
-        ass += f"Dialogue: 2,{ts(a_)},{ts(b_)},Cap,,0,0,0,,{{\\an5\\pos({cx0},{y})\\blur2.5{fad}}}{' '.join(parts)}\n"
-mk = P.get('mark', '@yume.amvv'); mx, my, ma = L['mark']
-if mk: ass += f"Dialogue: 3,{ts(0)},{ts(T+1)},Mark,,0,0,0,,{{\\an{ma}\\pos({mx},{my})}}{mk}\n"
+        held = words[k][1] - words[k][0]; steps = [(a_, b_, 0)]
+        if held > .55:  # a held word grows letters while it's sung/said
+            n = min(6, int((held - .3) / .12)); st0 = words[k][0] + .25; dt = (words[k][1] - st0) / max(1, n)
+            steps = [(a_, st0, 0)] + [(st0 + i*dt, (st0 + (i+1)*dt) if i < n-1 else b_, i+1) for i in range(n)]
+        for (sa, sb, extra) in steps:
+            parts = []
+            for j, wd in enumerate(words):
+                tx = wd[2].strip().lower()
+                if j == k: tx = stretch(tx, extra)
+                parts.append(f"{{\\c{bgr(PINK)}\\fscx106\\fscy106}}{tx}{{\\c&HFFFFFF&\\fscx100\\fscy100}}" if j == k else tx)
+            fad = f"\\fad({120 if (k==0 and sa==a_) else 0},{140 if (k==len(words)-1 and sb==b_) else 0})"
+            ass += f"Dialogue: 2,{ts(sa)},{ts(sb)},Cap,,0,0,0,,{{\\an5\\pos({cx0},{y})\\blur2.5{fad}}}{' '.join(parts)}\n"
+mk = P.get('mark', '@yume.amvv'); num = P.get('postNo')
+if FMT == 'vertical':
+    if mk: ass += f"Dialogue: 3,{ts(0)},{ts(T+1)},Mark,,0,0,0,,{{\\an9\\pos({W-44},250)}}{mk}\n"
+    if num: ass += f"Dialogue: 3,{ts(0)},{ts(T+1)},Mark,,0,0,0,,{{\\an7\\pos(44,250)}}{num}\n"
+else:
+    mx, my, ma = L['mark']
+    if mk: ass += f"Dialogue: 3,{ts(0)},{ts(T+1)},Mark,,0,0,0,,{{\\an{ma}\\pos({mx},{my})}}{mk}\n"
+    if num: ass += f"Dialogue: 3,{ts(0)},{ts(T+1)},Mark,,0,0,0,,{{\\an7\\pos(30,{FY+24 if FMT=='letterbox' else 30})}}{num}\n"
 open(f"{tmp}/t.ass", 'w').write(ass)
 out = P['out']; os.makedirs(os.path.dirname(out), exist_ok=True)
 run(['ffmpeg', '-y', '-i', V, '-i', AW, '-vf', f"ass={tmp}/t.ass", '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15',
