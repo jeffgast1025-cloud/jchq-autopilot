@@ -17,7 +17,7 @@ Needs: Claude session linked to Jeff's PC (device bridge), HQ artifact f4bdfed3-
 4. Index episodes not cached: `python3 anime/index.py <ep.mp4> <out.json> <thumbdir>` (~6 min/ep). Commit the json to `_index`.
 5. Song: extract wav, trim dead air, whisper word times, librosa beats + RMS. Pick a 20-35s SECTION (Jeff 12-03), find the build gap for voice lines and the drop.
 6. Look at numbered contact sheets (`anime/sheet.py`) before picking shots. NEVER use nude/lake scenes (DITF E01 ~376-470s and similar).
-7. Write plan.json (see example_plan_tumblr_girls.py): cuts on beats, voice lines from OTHER scenes (isolated with Demucs, song ducked), kinetic hook words, final held shot. No SFX unless Jeff turns them back on.
-8. `python3 anime/render2.py plan.json` -> check a frame grid + loudness (~-14 LUFS) yourself before delivering.
+7. Write plan.json (see example_plan_tumblr_girls_v2.py): hook text + karaoke captions in the first seconds,: cuts on beats, voice lines from OTHER scenes (isolated with Demucs, song ducked), kinetic hook words, final held shot. No SFX unless Jeff turns them back on.
+8. `python3 anime/render3.py plan.json` (set "format": vertical | horizontal | letterbox; render both vertical + horizontal) -> check a frame grid + loudness (~-14 LUFS) yourself before delivering.
 9. Deliver: commit mp4 to `Edits\Drafts`, upload_asset to the HQ, db_write the job: status `draft`, `video` url, `notes`. Tell Jeff.
 10. Never post on your own: Jeff approves, then it goes through the post queue (POSTQ.md). For song promos/trending sounds the TikTok sound is attached in-app.
