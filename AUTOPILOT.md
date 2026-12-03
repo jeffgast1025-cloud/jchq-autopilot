@@ -47,7 +47,9 @@ Raw URL: https://raw.githubusercontent.com/jeffgast1025-cloud/jchq-autopilot/dro
 4. Click `tp-yt-paper-radio-button[name=VIDEO_MADE_FOR_KIDS_NOT_MFK]`, then `ytcp-button#next-button` x3, `tp-yt-paper-radio-button[name=PUBLIC]`, then `ytcp-button#done-button`.
 5. Read the share dialog for the `youtube.com/shorts/ID` link.
 
-## 4b. Cross-post to TikTok through Buffer (same video, right after YouTube)
+## 4b. Cross-post to TikTok through Buffer
+NOTE 12-03: town doc `accounts/tiktok` is now the anime account @kaze.amvv ("replaces the What If TikTok"), and the built-in browser is refused on publish.buffer.com by the permission check. Skip this step until Jeff names a What If TikTok again.
+ (same video, right after YouTube)
 Jeff connected his new TikTok page (and the YouTube channel) to Buffer. YouTube still uploads directly (step 4); Buffer is only for TikTok.
 1. In the built-in browser open `https://publish.buffer.com/all-channels`, wait ~5 s. If it shows the Buffer login page, skip TikTok today (never type a password) and add `tiktokSkipped:"buffer signed out"` to the shift log; still finish every other step.
 2. Open the composer: the green + button top-right of Publish (the pane is narrow, the "New Post" text button is hidden; use the + by screenshot). The composer shows channel avatars at the top: TikTok = whatifsimdaily (first), YouTube = What If Sim (second). Select ONLY whatifsimdaily / TikTok (deselect YouTube if selected).
@@ -66,5 +68,5 @@ Jeff connected his new TikTok page (and the YouTube channel) to Buffer. YouTube 
 1. Pick the best unposted draft from `sims` (no `url`, status not `skipped`/`posted`), favouring a template different from today's. If none, write a new spec.
 2. Fix its `sim`/`end` numbers (tomorrow = today's sim + 1), render it to `next.mp4`, check 3 frames.
 3. Force-push `next.mp4` to the `drop` branch next to `latest.mp4`.
-4. Put the video inside the town so Jeff can watch it: get_artifact (slug above) for the live version, then `publish_files` with slug, base_version and files [{as:"next.mp4", path:<local file>}] (patch mode, keeps index.html). The page cannot load videos from other sites, only its own files.
-5. `set` town db doc `queue/next` (ifVersion if it exists): {simId, title, spec, video:"next.mp4?v=<short commit sha>", status:"pending", note:"", made: ISO now, by:"claude"}.
+4. Put the video inside the town so Jeff can watch it: upload it to the town's asset store (Artifact tool: publish with url https://claude.ai/artifact/<slug>, file_path=<local next.mp4>, asset:true) and use the returned `/_blob/<id>` path as `queue/next.video` (no `publish_files` tool exists any more; republishing the page needs reading all 230 KB of it). The page cannot load videos from other sites, only its own files/assets.
+5. `set` town db doc `queue/next` (ifVersion if it exists): {simId, title, spec, video:"/_blob/<asset id>", videoDrop:"next.mp4?v=<short commit sha>", status:"pending", note:"", made: ISO now, by:"claude"}.
