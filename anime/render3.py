@@ -102,7 +102,9 @@ V = f"{tmp}/video.mp4"; run(['ffmpeg', '-y', '-f', 'concat', '-safe', '0', '-i',
 
 # ---------------- text ----------------
 def ts(x): return f"{int(x//3600)}:{int(x%3600//60):02d}:{x%60:05.2f}"
-ws, cs = L['wsize'], L['csize']; PINK = P.get('accent', 'FF6FAE')  # RRGGBB
+ws, cs = L['wsize'], L['csize']
+CAPS = {'A': ('Instrument Serif', 0, 1, 1.45), 'old': ('DM Sans', -1, 0, 1.0)}
+CF, CB, CI, CM = CAPS[P.get('capStyle', 'A')]; CS = int(cs * CM); PINK = P.get('accent', 'FF6FAE')  # RRGGBB
 def bgr(c): return f"&H{c[4:6]}{c[2:4]}{c[0:2]}&"
 ass = f"""[Script Info]
 ScriptType: v4.00+
@@ -115,7 +117,7 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 Style: Big,Anton,{ws},&H00FFFFFF,&H00FFFFFF,&H50000000,&H00000000,0,0,0,0,100,100,6,0,1,4,0,5,40,40,0,1
 Style: Serif,Crimson Text,{int(ws*.62)},&H00FFFFFF,&H00FFFFFF,&H50000000,&H00000000,0,1,0,0,100,100,2,0,1,3,0,5,40,40,0,1
 Style: Hook,Crimson Text,{int(ws*.5)},&H00FFFFFF,&H00FFFFFF,&H40000000,&H00000000,0,1,0,0,100,100,1,0,1,3,0,5,60,60,0,1
-Style: Cap,DM Sans,{cs},&H00FFFFFF,&H00FFFFFF,&H64000000,&H00000000,-1,0,0,0,100,100,0,0,1,4,0,5,70,70,0,1
+Style: Cap,{CF},{CS},&H00FFFFFF,&H00FFFFFF,&H70000000,&H00000000,{CB},{CI},0,0,100,100,0,0,1,3,0,5,70,70,0,1
 Style: Mark,DM Sans,{30 if FMT!='letterbox' else 24},&H70FFFFFF,&H70FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,1,0,1,0,0,{L['mark'][2]},18,18,0,1
 
 [Events]
@@ -155,7 +157,7 @@ for c in P.get('caps', []):
                 if j == k: tx = stretch(tx, extra)
                 parts.append(f"{{\\c{bgr(PINK)}\\fscx106\\fscy106}}{tx}{{\\c&HFFFFFF&\\fscx100\\fscy100}}" if j == k else tx)
             fad = f"\\fad({120 if (k==0 and sa==a_) else 0},{140 if (k==len(words)-1 and sb==b_) else 0})"
-            ass += f"Dialogue: 2,{ts(sa)},{ts(sb)},Cap,,0,0,0,,{{\\an5\\pos({cx0},{y})\\blur2.5{fad}}}{' '.join(parts)}\n"
+            ass += f"Dialogue: 2,{ts(sa)},{ts(sb)},Cap,,0,0,0,,{{\\an5\\pos({cx0},{y})\\blur5{fad}}}{' '.join(parts)}\n"
 mk = P.get('mark', '@yume.amvv'); num = P.get('postNo')
 if FMT == 'vertical':
     if mk: ass += f"Dialogue: 3,{ts(0)},{ts(T+1)},Mark,,0,0,0,,{{\\an9\\pos({W-44},250)}}{mk}\n"
