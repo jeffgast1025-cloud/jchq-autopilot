@@ -25,11 +25,10 @@ Every video must be better than the last. Before making a new video, review the 
 1. No voiceover (every top channel narrates) - add ElevenLabs narration synced to stages.
 2. No music bed, only synth hum/ticks - add a royalty-free or generated beat that builds with the counter.
 3. Speed template: runner animation is basic, no other runners/cars to pass; comparisons are text only - add the actual jogger/horse/cheetah models passing by.
-4. Scale template (Moon): Moon too small until the last seconds, ring breakup is a flat band - show visible cracks, debris, then a proper ring arc.
 5. Body template: figure is thin lines and dim; hard to read on a phone - thicker glowing organs, close-up camera on the affected part each stage.
 6. Timeline template: Earth framing ok, but nothing dramatic happens on screen at the 8:20 moment - add a blackout flash + light sweep.
-7. End card covers the payoff - shrink it and move it to the bottom.
 
 ## Log
+- 2026-12-03 (SIM #003, scale/Moon): SIM #002 = 1.1K views, 48.9% stayed (up from 45.2%), 17 likes, +1 sub. Flaws in the Moon draft: Moon was a dot for the first 10 s (hook frame showed only a beach), breakup faded the Moon to a ghost and the ring never showed, end card sat on top of the payoff, ferris wheel cut across the Moon. Fixed: Moon visible + glowing halo from frame 1 (size grows smoothly with distance), glowing orange cracks + 70 debris chunks after the Roche stage, real Saturn-style ring arc across the sky, end card moved to the bottom and stage stamp hidden under it, wheel moved out of frame.
 - 2026-12-02 (SIM #002, timeline): fixed Earth off-centre/cut off (camera now centred, fits width at every zoom), Earth was mostly dark side (added front key light that follows `sun`), sun moved off the counter card; stage changes now get whoosh+ping hits (timeline/body specs had no beats, so they were silent).
 - 2026-12-02: first upload SIM #001 (speed). 134 views first hour, 45.2% stayed (54.8% swiped away). Hook needs to be stronger in the first second.
