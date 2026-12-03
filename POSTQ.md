@@ -1,25 +1,25 @@
-# POSTQ: post videos Jeff queued in Jeff Creates HQ
+# POSTQ: post videos Jeff queued in Jeff Creates HQ (through the Buffer connector)
 
 Jeff queues videos from a studio's **Post a video** box in the town (artifact slug `f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70`).
 Each one is a doc in db collection `postq`:
 `{t, studio, assetId, file, size, caption, channels:[account ids], at: ISO|null, status:"queued"}`.
-Account ids map to `accounts/<id>` (e.g. `tiktok` = What If TikTok, `tiktok-anime` = Anime Edits TikTok, `youtube` = What If Sim YouTube).
+Account ids map to town docs `accounts/<id>`, each with `bufferChannelId` (also listed in `town/buffer.channels`).
+Buffer organization: `town/buffer.organizationId` ("My organization", timezone America/Chicago).
 
-Never type passwords. Never post anything that is not in `postq`. Never change a doc's caption or channels.
+Never post anything that is not in `postq`. Never change a doc's caption or channels. No browser, no passwords: everything goes through the Buffer connector tools.
 
 ## Each run
-1. Load tools with ToolSearch: `select:mcp__claude-artifacts__db_list,mcp__claude-artifacts__db_write,mcp__claude-artifacts__db_get,mcp__claude-artifacts__read_asset`.
-2. `db_list postq`. Due = `status == "queued"` and (`at` is null or `at` <= now + 10 min). None due -> stop quietly.
-3. For each due doc (oldest first, max 4 per run):
+1. Load tools with ToolSearch: `select:mcp__claude-artifacts__db_list,mcp__claude-artifacts__db_write,mcp__claude-artifacts__db_get,mcp__claude-artifacts__read_asset,mcp__Buffer__create_post,mcp__Buffer__get_account,mcp__Buffer__list_channels`.
+2. `db_list postq`. Work on docs with `status == "queued"` (oldest first, max 5 per run). None -> stop quietly.
+3. For each doc:
    a. `db_write` merge `{status:"posting"}` (ifVersion).
-   b. Get the video: `read_asset` with the doc's `assetId` (save it to a local file). If that fails, mark `failed` with `error:"video missing"`.
-   c. Host it: force-push it as `<docId>.mp4` to the orphan branch `postq` of this repo (keep only files for docs that are not yet `posted`).
-      Raw URL: `https://raw.githubusercontent.com/jeffgast1025-cloud/jchq-autopilot/postq/<docId>.mp4`.
-   d. Post with Buffer in the Claude desktop app's built-in browser (`mcp__remote-devices__Claude_Browser__` tools), same method as AUTOPILOT.md step 4b:
-      open `https://publish.buffer.com/all-channels` (signed out -> mark `failed` `error:"buffer signed out"`), open the composer,
-      select ONLY the Buffer channels matching the doc's `channels` (match by the account's handle/name; the Anime account is the TikTok channel that is not whatifsimdaily),
-      attach the video by fetching the raw URL as a blob and setting it on the composer's `input[type=file]` with a DataTransfer + `change`,
-      paste the caption exactly, TikTok post type video, privacy Public / Everyone, YouTube: not made for kids, title = first line of the caption (add #shorts),
-      timing "Now", publish. If Buffer only offers notification publishing, use it and set `notify:true`.
-   e. `db_write` merge `{status:"posted", postedAt: ISO now}` (or `failed` + short `error`). Bump `accounts/<id>.videos` by 1 for each channel posted.
-4. Finish with one short line per post (posted / failed + reason). Only message Jeff if a post failed.
+   b. Get the video with `read_asset` (assetId) and save it locally. If that fails: merge `{status:"failed", error:"video missing"}`.
+   c. Host it publicly: commit it as `<docId>.mp4` on the orphan branch `postq` of this repo (attach the repo with add_repo, push access; delete files of docs already `posted` more than 3 days ago). Wait until
+      `https://raw.githubusercontent.com/jeffgast1025-cloud/jchq-autopilot/postq/<docId>.mp4` answers 200.
+   d. For each account id in `channels`: read its `bufferChannelId` (missing -> note `error:"<id> not in Buffer"` and skip that channel). Call `mcp__Buffer__create_post`:
+      - `channelId` = bufferChannelId, `schedulingType` = "automatic", `text` = the caption, `assets` = `[{video:{url: <raw URL>}}]`
+      - `mode` = "shareNow" when `at` is null or in the past; otherwise `mode` = "customScheduled" with `dueAt` = `at` converted to America/Chicago with offset (get_account `currentTime` shows the offset).
+      - YouTube channels also need `metadata.youtube` = `{type:"short", title:<first line of the caption, max 90 chars, add " #shorts" if missing>, categoryId:"28", madeForKids:false, privacy:"public"}`.
+      - TikTok channels: `metadata.tiktok` = `{title: <first line of the caption>}`.
+   e. `db_write` merge `{status: at in future ? "scheduled" : "posted", postedAt: ISO now, buffer: {<accountId>: <Buffer post id>}}` (or `failed` + short `error` from Buffer). Bump `accounts/<id>.videos` by 1 for each channel actually published now.
+4. Finish with one short line per doc. Only message Jeff if a post failed.
