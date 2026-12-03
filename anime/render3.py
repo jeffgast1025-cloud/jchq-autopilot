@@ -55,8 +55,13 @@ T = len(song) / SR; n = len(song)
 fi = int(S.get('fin', .02) * SR); fo = int(S.get('fout', 1.5) * SR)
 song[:fi] *= np.linspace(0, 1, fi)[:, None]; song[n - fo:] *= np.linspace(1, 0, fo)[:, None]
 duck = np.ones(n, dtype=np.float32); vox = np.zeros_like(song)
-for v in P.get('voices', []):
-    x = isolate(src[v['src']], v['s'], v['e']) if v.get('isolate', True) else wav(src[v['src']], v['s'], v['e'])
+def vlevel(x):  # loudness of the spoken part only
+    m = np.abs(x).mean(1); fr = m[:len(m)//480*480].reshape(-1, 480); r = np.sqrt((fr**2).mean(1)); r = r[r > r.max()*0.15]
+    return 20*np.log10(max(1e-6, np.sqrt((r**2).mean())))
+VX = [isolate(src[v['src']], v['s'], v['e']) if v.get('isolate', True) else wav(src[v['src']], v['s'], v['e']) for v in P.get('voices', [])]
+TGT = float(np.median([vlevel(x) for x in VX])) if VX else 0
+for v, x in zip(P.get('voices', []), VX):
+    x = x * 10 ** ((TGT - vlevel(x)) / 20)  # every voice line at the same level
     x = x * 10 ** (v.get('db', 0) / 20); r = int(.03 * SR); x[:r] *= np.linspace(0, 1, r)[:, None]; x[-r:] *= np.linspace(1, 0, r)[:, None]
     i = int(v['at'] * SR); j = min(n, i + len(x)); vox[i:j] += x[:j - i]
     d = 10 ** (P.get('duckDb', -9) / 20); a, b = int(.18 * SR), int(.35 * SR)
@@ -164,12 +169,12 @@ from PIL import Image, ImageDraw, ImageFont
 CH = []  # (x, y, w, h) of each chip
 fsz = 34 if FMT == 'horizontal' else 32; pad_x, ch_h = 20, fsz + 22
 fnt = ImageFont.truetype(subprocess.run(['fc-match', '-f', '%{file}', 'DM Sans:weight=600'], capture_output=True, text=True).stdout, fsz)
-top = 18 if FMT == 'horizontal' else (FY + 14 if FMT == 'letterbox' else 22)
+top = 6 if FMT == 'horizontal' else (FY + 8 if FMT == 'letterbox' else 10)
 fsz = int(fsz * 1.35)
 fnt = ImageFont.truetype(subprocess.run(['fc-match', '-f', '%{file}', 'DM Sans:weight=700'], capture_output=True, text=True).stdout, fsz)
 for txt, side in ((num, 'L'), (mk, 'R')):
     if not txt: continue
-    bb = fnt.getbbox(txt); w_ = (bb[2] + 9)//2*2; h_ = (bb[3] + 9)//2*2; x_ = 20 if side == 'L' else (W - 20 - w_)//2*2
+    bb = fnt.getbbox(txt); w_ = (bb[2] + 9)//2*2; h_ = (bb[3] + 9)//2*2; x_ = 8 if side == 'L' else (W - 8 - w_ + 4 + bb[0])//2*2
     CH.append((x_, top, w_, h_, txt))
 open(f"{tmp}/t.ass", 'w').write(ass)
 out = P['out']; os.makedirs(os.path.dirname(out), exist_ok=True)
