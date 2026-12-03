@@ -90,7 +90,7 @@ for i, s in enumerate(shots):
         pre = [f"crop=608:1080:{round(cx*1920-304)}:0", "scale=1216:2160:flags=lanczos", "unsharp=5:5:0.6"]
     elif FMT == 'horizontal': pre = ["scale=2304:1296:flags=lanczos"]
     else: pre = ["scale=2160:1216:flags=lanczos"]
-    chain = [f"setpts=(PTS-STARTPTS)/{sp}", f"fps={FPS}"] + pre + [f"zoompan=z='{zx}':x='{xx}':y='{yy}':d=1:s={FW}x{FH}:fps={FPS}", grade] + fx
+    chain = [f"setpts=(PTS-STARTPTS)/{sp}", f"fps={FPS}", "delogo=x=1764:y=4:w=152:h=38"] + pre  # source site watermark + [f"zoompan=z='{zx}':x='{xx}':y='{yy}':d=1:s={FW}x{FH}:fps={FPS}", grade] + fx
     if FMT == 'letterbox': chain.append(f"pad={W}:{H}:0:{FY}:black")
     vf = ",".join(chain + [f"trim=end_frame={nf}", "setsar=1"])
     o = f"{tmp}/v{i:03d}.mp4"
@@ -165,19 +165,20 @@ CH = []  # (x, y, w, h) of each chip
 fsz = 34 if FMT == 'horizontal' else 32; pad_x, ch_h = 20, fsz + 22
 fnt = ImageFont.truetype(subprocess.run(['fc-match', '-f', '%{file}', 'DM Sans:weight=600'], capture_output=True, text=True).stdout, fsz)
 top = 36 if FMT == 'horizontal' else (FY + 22 if FMT == 'letterbox' else 232)
+fsz = int(fsz * 1.35)
+fnt = ImageFont.truetype(subprocess.run(['fc-match', '-f', '%{file}', 'DM Sans:weight=700'], capture_output=True, text=True).stdout, fsz)
 for txt, side in ((num, 'L'), (mk, 'R')):
     if not txt: continue
-    tw = int(fnt.getlength(txt)); w_ = tw + 2 * pad_x; x_ = 34 if side == 'L' else W - 34 - w_
-    CH.append((x_, top, w_, ch_h))
-    ass += f"Dialogue: 3,{ts(0)},{ts(T+1)},Mark,,0,0,0,,{{\\an5\\pos({x_ + w_//2},{top + ch_h//2})\\fs{fsz}\\alpha&H18&\\bord0}}{txt}\n"
+    bb = fnt.getbbox(txt); w_ = (bb[2] + 9)//2*2; h_ = (bb[3] + 9)//2*2; x_ = 34 if side == 'L' else (W - 34 - w_)//2*2
+    CH.append((x_, top, w_, h_, txt))
 open(f"{tmp}/t.ass", 'w').write(ass)
 out = P['out']; os.makedirs(os.path.dirname(out), exist_ok=True)
 fc = []; last = '0:v'; extra = []
-for i, (x_, y_, w_, h_) in enumerate(CH):
-    m = Image.new('L', (w_, h_), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, w_-1, h_-1], radius=h_//2, fill=255); m.save(f"{tmp}/m{i}.png")
-    bd = Image.new('RGBA', (w_, h_), (0, 0, 0, 0)); ImageDraw.Draw(bd).rounded_rectangle([0, 0, w_-1, h_-1], radius=h_//2, outline=(255, 255, 255, 70), width=2); bd.save(f"{tmp}/b{i}.png")
+for i, (x_, y_, w_, h_, txt) in enumerate(CH):
+    m = Image.new('L', (w_, h_), 0); ImageDraw.Draw(m).text((4, 4), txt, font=fnt, fill=255); m.save(f"{tmp}/m{i}.png")
+    bd = Image.new('RGBA', (w_, h_), (0, 0, 0, 0)); ImageDraw.Draw(bd).text((4, 4), txt, font=fnt, fill=(255, 255, 255, 38), stroke_width=1, stroke_fill=(255, 255, 255, 120)); bd.save(f"{tmp}/b{i}.png")
     extra += ['-i', f"{tmp}/m{i}.png", '-i', f"{tmp}/b{i}.png"]; mi, bi = 2 + 2*i, 3 + 2*i
-    fc.append(f"[{last}]split[s{i}a][s{i}b];[s{i}b]crop={w_}:{h_}:{x_}:{y_},boxblur=lr=10:lp=2:cr=5:cp=2,eq=brightness=0.07:saturation=0.75,format=rgba[g{i}];[{mi}:v]format=gray[mk{i}];[g{i}][mk{i}]alphamerge[gm{i}];[s{i}a][gm{i}]overlay={x_}:{y_}[o{i}];[o{i}][{bi}:v]overlay={x_}:{y_}[c{i}]")
+    fc.append(f"[{last}]split[s{i}a][s{i}b];[s{i}b]crop={w_}:{h_}:{x_}:{y_},boxblur=lr=8:lp=2:cr=4:cp=2,eq=brightness=0.16:saturation=0.6,format=rgba[g{i}];[{mi}:v]format=gray[mk{i}];[g{i}][mk{i}]alphamerge[gm{i}];[s{i}a][gm{i}]overlay={x_}:{y_}[o{i}];[o{i}][{bi}:v]overlay={x_}:{y_}[c{i}]")
     last = f"c{i}"
 fc.append(f"[{last}]ass={tmp}/t.ass[vout]")
 run(['ffmpeg', '-y', '-i', V, '-i', AW] + extra + ['-filter_complex', ';'.join(fc), '-map', '[vout]', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15',
