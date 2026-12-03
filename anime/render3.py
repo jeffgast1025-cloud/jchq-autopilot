@@ -147,7 +147,7 @@ for c in P.get('caps', []):
         a_, b_ = (t0 if k == 0 else words[k][0]), edges[k + 1]
         if b_ - a_ < .02: continue
         held = words[k][1] - words[k][0]; steps = [(a_, b_, 0)]
-        if held > .55:  # a held word grows letters while it's sung/said
+        if held > .75 and len(words[k][2].strip().strip('.,?!')) >= 3:  # a held word grows letters while it's sung/said
             n = min(6, int((held - .3) / .12)); st0 = words[k][0] + .25; dt = (words[k][1] - st0) / max(1, n)
             steps = [(a_, st0, 0)] + [(st0 + i*dt, (st0 + (i+1)*dt) if i < n-1 else b_, i+1) for i in range(n)]
         for (sa, sb, extra) in steps:
@@ -159,15 +159,27 @@ for c in P.get('caps', []):
             fad = f"\\fad({120 if (k==0 and sa==a_) else 0},{140 if (k==len(words)-1 and sb==b_) else 0})"
             ass += f"Dialogue: 2,{ts(sa)},{ts(sb)},Cap,,0,0,0,,{{\\an5\\pos({cx0},{y})\\blur5{fad}}}{' '.join(parts)}\n"
 mk = P.get('mark', '@yume.amvv'); num = P.get('postNo')
-if FMT == 'vertical':
-    if mk: ass += f"Dialogue: 3,{ts(0)},{ts(T+1)},Mark,,0,0,0,,{{\\an9\\pos({W-44},250)}}{mk}\n"
-    if num: ass += f"Dialogue: 3,{ts(0)},{ts(T+1)},Mark,,0,0,0,,{{\\an7\\pos(44,250)}}{num}\n"
-else:
-    mx, my, ma = L['mark']
-    if mk: ass += f"Dialogue: 3,{ts(0)},{ts(T+1)},Mark,,0,0,0,,{{\\an{ma}\\pos({mx},{my})}}{mk}\n"
-    if num: ass += f"Dialogue: 3,{ts(0)},{ts(T+1)},Mark,,0,0,0,,{{\\an7\\pos(30,{FY+24 if FMT=='letterbox' else 30})}}{num}\n"
+# frosted-glass chips: number top-left, handle top-right
+from PIL import Image, ImageDraw, ImageFont
+CH = []  # (x, y, w, h) of each chip
+fsz = 34 if FMT == 'horizontal' else 32; pad_x, ch_h = 20, fsz + 22
+fnt = ImageFont.truetype(subprocess.run(['fc-match', '-f', '%{file}', 'DM Sans:weight=600'], capture_output=True, text=True).stdout, fsz)
+top = 36 if FMT == 'horizontal' else (FY + 22 if FMT == 'letterbox' else 232)
+for txt, side in ((num, 'L'), (mk, 'R')):
+    if not txt: continue
+    tw = int(fnt.getlength(txt)); w_ = tw + 2 * pad_x; x_ = 34 if side == 'L' else W - 34 - w_
+    CH.append((x_, top, w_, ch_h))
+    ass += f"Dialogue: 3,{ts(0)},{ts(T+1)},Mark,,0,0,0,,{{\\an5\\pos({x_ + w_//2},{top + ch_h//2})\\fs{fsz}\\alpha&H18&\\bord0}}{txt}\n"
 open(f"{tmp}/t.ass", 'w').write(ass)
 out = P['out']; os.makedirs(os.path.dirname(out), exist_ok=True)
-run(['ffmpeg', '-y', '-i', V, '-i', AW, '-vf', f"ass={tmp}/t.ass", '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15',
+fc = []; last = '0:v'; extra = []
+for i, (x_, y_, w_, h_) in enumerate(CH):
+    m = Image.new('L', (w_, h_), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, w_-1, h_-1], radius=h_//2, fill=255); m.save(f"{tmp}/m{i}.png")
+    bd = Image.new('RGBA', (w_, h_), (0, 0, 0, 0)); ImageDraw.Draw(bd).rounded_rectangle([0, 0, w_-1, h_-1], radius=h_//2, outline=(255, 255, 255, 70), width=2); bd.save(f"{tmp}/b{i}.png")
+    extra += ['-i', f"{tmp}/m{i}.png", '-i', f"{tmp}/b{i}.png"]; mi, bi = 2 + 2*i, 3 + 2*i
+    fc.append(f"[{last}]split[s{i}a][s{i}b];[s{i}b]crop={w_}:{h_}:{x_}:{y_},boxblur=lr=10:lp=2:cr=5:cp=2,eq=brightness=0.07:saturation=0.75,format=rgba[g{i}];[{mi}:v]format=gray[mk{i}];[g{i}][mk{i}]alphamerge[gm{i}];[s{i}a][gm{i}]overlay={x_}:{y_}[o{i}];[o{i}][{bi}:v]overlay={x_}:{y_}[c{i}]")
+    last = f"c{i}"
+fc.append(f"[{last}]ass={tmp}/t.ass[vout]")
+run(['ffmpeg', '-y', '-i', V, '-i', AW] + extra + ['-filter_complex', ';'.join(fc), '-map', '[vout]', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15',
      '-pix_fmt', 'yuv420p', '-af', 'loudnorm=I=-14:TP=-1.2:LRA=11', '-ar', str(SR), '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', '-shortest', out])
 print(json.dumps({'out': out, 'dur': round(T, 2), 'cuts': cuts}))
