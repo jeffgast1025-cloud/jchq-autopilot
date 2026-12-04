@@ -1,0 +1,111 @@
+{
+ "beats": [],
+ "counter": {
+  "alt": {
+   "factor": 0.6214,
+   "unit": "MI"
+  },
+  "decimals": 0,
+  "label": "DEPTH",
+  "perSecond": 0,
+  "start": 0,
+  "unit": "KM"
+ },
+ "end": "Follow for SIM #006",
+ "seconds": 28,
+ "sim": 5,
+ "speedUp": 1,
+ "stages": [
+  {
+   "at": 0,
+   "fx": {
+    "sun": 1,
+    "zoom": 0.2,
+    "cut": 1
+   },
+   "label": "0 KM",
+   "text": "You jump. Earth is 12,742 km across.",
+   "value": 0
+  },
+  {
+   "at": 4,
+   "fx": {
+    "sun": 1,
+    "zoom": 0.3,
+    "cut": 1
+   },
+   "label": "12 KM",
+   "text": "Deepest hole humans ever dug: Kola, 12.3 km",
+   "value": 12
+  },
+  {
+   "at": 8,
+   "fx": {
+    "sun": 0.8,
+    "zoom": 0.4,
+    "cut": 1
+   },
+   "label": "35 KM",
+   "text": "Crust done. Under continents it's ~35 km thick",
+   "value": 35
+  },
+  {
+   "at": 12,
+   "fx": {
+    "sun": 0.6,
+    "zoom": 0.6,
+    "cut": 1
+   },
+   "label": "2,900 KM",
+   "text": "Mantle done. Now an ocean of liquid iron",
+   "value": 2900
+  },
+  {
+   "at": 17,
+   "fx": {
+    "sun": 0.4,
+    "zoom": 0.8,
+    "cut": 1
+   },
+   "label": "CENTER",
+   "text": "Center: ~5,200\u00b0C, about as hot as the Sun's surface",
+   "value": 6371
+  },
+  {
+   "at": 22,
+   "fx": {
+    "sun": 1,
+    "zoom": 0.3,
+    "cut": 1
+   },
+   "label": "38 MIN",
+   "text": "You pop out the other side after ~38 minutes",
+   "value": 12742
+  },
+  {
+   "at": 26,
+   "fx": {
+    "sun": 1,
+    "zoom": 0.1,
+    "cut": 1
+   },
+   "label": "FOREVER",
+   "text": "No air drag? You fall back. And back. Forever.",
+   "value": 12742
+  }
+ ],
+ "template": "timeline",
+ "title": "What if you jumped into a hole through the Earth?",
+ "youtube": {
+  "description": "A hole straight through the Earth: 12,742 km of crust, mantle and liquid iron. A 2015 study (Klotz, American Journal of Physics) found the fall takes about 38 minutes. Sources: NASA, Guinness World Records, Klotz 2015.",
+  "tags": [
+   "what if",
+   "earth",
+   "science",
+   "simulation",
+   "physics",
+   "shorts"
+  ],
+  "title": "What if you jumped into a hole through the Earth? #shorts"
+ }
+}

@@ -94,10 +94,22 @@ function create(spec,opt){
   const lights=new THREE.Points(new THREE.BufferGeometry().setFromPoints(Array.from({length:260},()=>{const a=rnd()*6.28,b=(rnd()-.5)*2.2;return new THREE.Vector3(Math.cos(b)*Math.cos(a)*10.12,Math.sin(b)*10.12*.8,Math.cos(b)*Math.sin(a)*10.12)})),new THREE.PointsMaterial({color:0xffd27a,size:.35,transparent:true,opacity:0}));earth.add(lights);
   const amb=new THREE.AmbientLight(0x334466,.25);scene.add(amb);
   const key=new THREE.DirectionalLight(0xfff2d8,1.5);key.position.set(28,16,40);scene.add(key);
+  // cutaway (fx.cut): front half of Earth sliced off, layers + a tunnel pole to pole, a glowing faller rides the counter
+  R.localClippingEnabled=true;const clip=new THREE.Plane(new THREE.Vector3(0,0,-1),0);const cutG=new THREE.Group();scene.add(cutG);
+  const KM=6371;[[10,0x6b4a2e],[9.75,0xd9541a],[3480/KM*10,0xffa41f],[1220/KM*10,0xfff1a8]].forEach(([r,c],k)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,72),new THREE.MeshBasicMaterial({color:c,transparent:true}));m.position.z=.01+k*.01;cutG.add(m)});
+  const glow=new THREE.Mesh(new THREE.CircleGeometry(3480/KM*10*1.15,72),new THREE.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));glow.position.z=.015;cutG.add(glow);
+  const tun=new THREE.Mesh(new THREE.PlaneGeometry(.55,20),new THREE.MeshBasicMaterial({color:0x0b0f1c}));tun.position.z=.06;cutG.add(tun);
+  const fall=new THREE.Mesh(new THREE.SphereGeometry(.55,20,14),new THREE.MeshBasicMaterial({color:0xffffff}));fall.position.z=.5;cutG.add(fall);
+  const fhalo=new THREE.Mesh(new THREE.CircleGeometry(1.3,32),new THREE.MeshBasicMaterial({color:0x7fe8ff,transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false}));fhalo.position.z=.4;cutG.add(fhalo);
+  const trail=[...Array(8)].map((_,k)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(.4-k*.04,16),new THREE.MeshBasicMaterial({color:0x7fe8ff,transparent:true,opacity:.5-k*.06,depthWrite:false}));m.position.z=.3;cutG.add(m);return m});
+  const vmax=Math.max(1,...S0.stages.map(x=>x.v||0)),yOf=tt=>10-20*clamp(value(tt)/vmax,0,1);
   update=t=>{const sunOn=fxAt(t,'sun',1),frz=fxAt(t,'freeze',0),city=fxAt(t,'citylights',0),zoom=fxAt(t,'zoom',0);
    sunM.visible=sunOn>.02;sunM.scale.setScalar(Math.max(.001,sunOn));light.intensity=1.2*sunOn;key.intensity=1.5*sunOn;stars.material.opacity=.35+.5*(1-sunOn);
    ice.material.opacity=frz*.92;atm.material.opacity=.18*(1-frz*.7);lights.material.opacity=city;
    earth.rotation.y=t*.12;ice.rotation.y=earth.rotation.y;amb.intensity=.12+.15*(1-sunOn);
+   const cut=fxAt(t,'cut',0);cutG.visible=cut>.02;cutG.children.forEach(m=>{if(m.material.userData.o==null)m.material.userData.o=m.material.opacity;m.material.opacity=m.material.userData.o*cut;m.material.transparent=cut<.98||m.material.blending===THREE.AdditiveBlending||m.material.userData.o<1});
+   [emat,ice.material,atm.material].forEach(m=>{m.clippingPlanes=cut>.02?[clip]:null});if(cut>.02){sunM.visible=false;earth.rotation.y=0;lights.material.opacity=0}
+   const fy=yOf(t);fall.position.y=fy;fhalo.position.y=fy;fhalo.scale.setScalar(1+.15*Math.sin(t*10));trail.forEach((m,k)=>m.position.y=yOf(Math.max(0,t-(k+1)*.06)));
    // Earth centred between the counter card and captions, never cut off (radius 10 fits width up to zoom 1)
    const d=60-zoom*13;cam.fov=50;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.05)*3,2,d);cam.lookAt(0,2,0)};
  }else if(S0.template==='body'){
@@ -200,7 +212,7 @@ function create(spec,opt){
   g.fillStyle='#ffcf3a';g.font=F(700,46*u,MONO);g.fillText(fmt(v,c.decimals)+(c.unit.startsWith('°')?'':' ')+c.unit,84*u,y0+80*u);
   if(c.alt){g.fillStyle='#cfd6ff';g.font=F(700,18*u,MONO);g.fillText(fmt(v*c.alt.factor+c.alt.offset,c.decimals)+' '+c.alt.unit,84*u,y0+108*u)}
   // stage stamp (timeline/body)
-  const si=stageAt(t);if(si>=0&&S0.stages[si].label&&t<S0.seconds-1.6){const st=S0.stages[si],age=t-st.at,pop=age<.25?1+(.25-age)*1.6:1;g.save();g.translate(W/2,S0.template==='body'?H-385*u:H*.62);g.scale(pop,pop);g.textAlign='center';g.font=F(700,64*u,TITLE);g.lineWidth=12*u;g.strokeStyle='rgba(6,10,20,.95)';g.strokeText(st.label,0,0);g.fillStyle='#ffcf3a';g.fillText(st.label,0,0);g.restore();g.textAlign='left'}
+  const si=stageAt(t);if(si>=0&&S0.stages[si].label&&t<S0.seconds-1.6){const st=S0.stages[si],age=t-st.at,pop=age<.25?1+(.25-age)*1.6:1;g.save();g.translate(W/2,(S0.template==='body'||S0.stages.some(x=>+x.fx.cut>0))?H-385*u:H*.62);g.scale(pop,pop);g.textAlign='center';g.font=F(700,64*u,TITLE);g.lineWidth=12*u;g.lineJoin='round';g.strokeStyle='rgba(6,10,20,.95)';g.strokeText(st.label,0,0);g.fillStyle='#ffcf3a';g.fillText(st.label,0,0);g.restore();g.textAlign='left'}
   // beat caption
   let cur=null;S0.beats.forEach(b=>{if(t>=b.at)cur=b});if(S0.stages.length){cur=si>=0&&S0.stages[si].text?{at:S0.stages[si].at,text:S0.stages[si].text}:null}
   if(cur&&t<S0.seconds-1.6){const age=t-cur.at,a=clamp(age*4,0,1);g.globalAlpha=a;g.font=F(700,40*u,TITLE);g.textAlign='center';
