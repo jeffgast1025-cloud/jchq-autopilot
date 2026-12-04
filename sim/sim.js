@@ -132,7 +132,13 @@ function create(spec,opt){
   update=t=>{root.rotation.y=t*.35;const i=stageAt(t),st=i>=0?S0.stages[i]:null,hot=st?st.parts:[];
    Object.keys(parts).forEach(k=>parts[k].forEach((o,j)=>{const on=hot.includes(k);const pulse=on?.6+.4*Math.sin(t*9):0;o.material.color.setHex(base[k][j]);if(on)o.material.color.lerp(red,.85);o.material.opacity=on?.6+.4*pulse:(hot.length?.25:.6)}));
    const sy=-6.5+((t*.45)%1)*14.5;scan.position.y=sy;bases.forEach((b,k)=>b.rotation.y=t*(k?-.4:.3));
-   const z=hot.length?1:0;cam.fov=42;cam.updateProjectionMatrix();cam.position.set(0,2+z*.3,34-fxAt(t,'zoom',0)*5);cam.lookAt(0,4.2,0)};
+   // close-up camera: glides onto the stage's hot parts (deterministic per t)
+   const [fy,fd]=(()=>{const a=focusOf(i-1),b=focusOf(i),st2=i>=0?S0.stages[i]:null,k=st2?clamp((t-st2.at)/.9,0,1):1,e=k*k*(3-2*k);return [a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e]})();
+   const d=fd-fxAt(t,'zoom',0)*4;cam.fov=42;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.4)*1.2,fy+.6,d);cam.lookAt(0,fy+d*.02,0)};
+  const fc={};const focusOf=i=>{if(fc[i])return fc[i];const st=i>=0?S0.stages[i]:null,hot=st?st.parts:[];let r=[3.4,31];
+   if(hot.length){let lo=1e9,hi=-1e9;hot.forEach(k=>(parts[k]||[]).forEach(o=>{o.geometry.computeBoundingSphere();const bs=o.geometry.boundingSphere,y=bs.center.y*o.scale.y+o.position.y,rr=bs.radius*o.scale.y;lo=Math.min(lo,y-rr);hi=Math.max(hi,y+rr)}));
+    if(hi>lo){const span=hi-lo;r=[(lo+hi)/2,clamp(9+span*1.9,11,32)]}}
+   return fc[i]=r};
  }else{
   const beach=S0.setting!=='city';
   scene.background=new THREE.Color(0x8fd3ff);scene.fog=new THREE.Fog(0x8fd3ff,120,600);
@@ -194,7 +200,7 @@ function create(spec,opt){
   g.fillStyle='#ffcf3a';g.font=F(700,46*u,MONO);g.fillText(fmt(v,c.decimals)+(c.unit.startsWith('°')?'':' ')+c.unit,84*u,y0+80*u);
   if(c.alt){g.fillStyle='#cfd6ff';g.font=F(700,18*u,MONO);g.fillText(fmt(v*c.alt.factor+c.alt.offset,c.decimals)+' '+c.alt.unit,84*u,y0+108*u)}
   // stage stamp (timeline/body)
-  const si=stageAt(t);if(si>=0&&S0.stages[si].label&&t<S0.seconds-1.6){const st=S0.stages[si],age=t-st.at,pop=age<.25?1+(.25-age)*1.6:1;g.save();g.translate(W/2,H*.62);g.scale(pop,pop);g.textAlign='center';g.font=F(700,64*u,TITLE);g.lineWidth=12*u;g.strokeStyle='rgba(6,10,20,.95)';g.strokeText(st.label,0,0);g.fillStyle='#ffcf3a';g.fillText(st.label,0,0);g.restore();g.textAlign='left'}
+  const si=stageAt(t);if(si>=0&&S0.stages[si].label&&t<S0.seconds-1.6){const st=S0.stages[si],age=t-st.at,pop=age<.25?1+(.25-age)*1.6:1;g.save();g.translate(W/2,S0.template==='body'?H-385*u:H*.62);g.scale(pop,pop);g.textAlign='center';g.font=F(700,64*u,TITLE);g.lineWidth=12*u;g.strokeStyle='rgba(6,10,20,.95)';g.strokeText(st.label,0,0);g.fillStyle='#ffcf3a';g.fillText(st.label,0,0);g.restore();g.textAlign='left'}
   // beat caption
   let cur=null;S0.beats.forEach(b=>{if(t>=b.at)cur=b});if(S0.stages.length){cur=si>=0&&S0.stages[si].text?{at:S0.stages[si].at,text:S0.stages[si].text}:null}
   if(cur&&t<S0.seconds-1.6){const age=t-cur.at,a=clamp(age*4,0,1);g.globalAlpha=a;g.font=F(700,40*u,TITLE);g.textAlign='center';
