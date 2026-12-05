@@ -21,7 +21,7 @@ This runbook replaces POSTQ.md: it handles old studio posts too.
 ## Each run
 1. ToolSearch, one call: `select:mcp__claude-artifacts__db_list,mcp__claude-artifacts__db_get,mcp__claude-artifacts__db_write,mcp__claude-artifacts__read_asset,mcp__Buffer__create_post,mcp__Buffer__get_post,mcp__Buffer__get_account,mcp__vidIQ__vidiq_tiktok_profile_videos`.
    Browser tools only if a browser item is due: read the `built-in-browser` skill, then load the `mcp__remote-devices__Claude_Browser__*` tools it names.
-2. `db_list postq` (limit 200). Due = `status=="queued"` and (`at` is null or `at` <= now + 15 min) for the browser engine; for the Buffer engine any queued doc (Buffer schedules future ones itself). Oldest `at` first. Max 6 per run, max 3 browser uploads per run. Nothing due and no queued replies -> stop quietly.
+2. `db_list postq` (limit 200). Due = `status=="queued"` and (`at` is null or `at` <= now + 10 days) for the browser engine (future ones are scheduled with TikTok Studio's own free scheduler, so they go out on time even when Jeff's computer is off); for the Buffer engine any queued doc (Buffer schedules future ones itself). Oldest `at` first. Max 6 per run, max 3 browser uploads per run. Nothing due and no queued replies -> stop quietly.
 3. Get the video once per doc: merge `{status:"posting"}`, `read_asset` (assetId) and save it to a temp file. Missing -> merge `{status:"failed", error:"video missing"}`.
 4. Host it publicly (both engines need it): commit it as `<docId>.mp4` on the orphan branch `postq` of this repo (push access; keep the branch small: delete files of docs `posted` more than 3 days ago). Wait until
    `https://raw.githubusercontent.com/jeffgast1025-cloud/jchq-autopilot/postq/<docId>.mp4` answers 200. Delete the local temp file after.
@@ -40,14 +40,15 @@ This runbook replaces POSTQ.md: it handles old studio posts too.
    merge `accounts/<id>` `{browserReady:false, browserChecked:now}` and the result `{status:"failed", error:"Sign in to @handle in the Claude app browser"}`. Stop that item. Never type credentials.
 3. Load the video into the upload input. Method A (try first): `javascript_tool` on the upload page: `fetch(<raw URL>)` -> Blob -> `new File([blob], "<docId>.mp4", {type:"video/mp4"})` -> put it in a `DataTransfer` -> set `input[type=file].files` and dispatch `change`. Method B if A is blocked: copy the mp4 to Jeff's computer with `device_commit_files` (a connected folder) and pick it through the upload button's file dialog.
 4. Wait until the upload shows done. Put the caption in the description box exactly (select all, then type). Leave everything else default (Who can watch = Everyone). If TikTok shows a "content check" warning, wait for it to finish; if it flags the video, stop and fail with its message.
-5. Click **Post**. Wait for the "uploaded/posted" confirmation.
+5. If `at` is more than 20 minutes away: turn on TikTok Studio's **Schedule** toggle (Creator/Business accounts; window 15 min to 10 days ahead), set the date and time to `at` (TikTok uses the computer's time zone; Jeff is America/Chicago), click **Schedule**, confirm it shows under Posts > Scheduled, and record `{status:"scheduled", platformScheduled:true, at}`. Skip step 6 until a later run finds it live. If there is no Schedule toggle (personal account), wait and post it on time instead (leave it queued).
+   Otherwise click **Post** and wait for the "uploaded/posted" confirmation.
 6. Verify it is live: `vidiq_tiktok_profile_videos` for the handle (or reload `https://www.tiktok.com/@handle`) and find the newest video whose caption starts like ours. Save its URL.
 7. Result `{status:"posted", url, postedAt}`; merge `accounts/<id>` `{browserReady:true, browserChecked:now}`. Captcha or anything unexpected -> fail with a short reason (Jeff taps Retry in Post Hub). Wait at least 2 minutes between two uploads on the same account.
 
 ### Engine `api`
 Skip (status `waiting`) unless `town/posthub.apiReady` is true AND Jeff has given this repo an `API.md` with the app's posting steps. Never call TikTok's API with an unaudited app for public posts.
 
-6. Reconcile `scheduled` docs (max 10): `get_post` for each `bufferId`; when Buffer says sent, set that result to `posted` with the post URL if given, and the doc to `posted`.
+6. Reconcile `scheduled` docs (max 10): browser ones (`platformScheduled`) whose `at` has passed: find the video with `vidiq_tiktok_profile_videos` and set `posted` + url. Buffer ones: `get_post` for each `bufferId`; when Buffer says sent, set that result to `posted` with the post URL if given, and the doc to `posted`.
 7. After a post goes live, bump `accounts/<id>.videos` by 1.
 
 ## Replies (same run, after posts)
