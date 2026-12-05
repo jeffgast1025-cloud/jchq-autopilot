@@ -32,7 +32,7 @@ function create(spec,opt){
  let rs=7;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;
 
  const stageAt=t=>{let i=-1;S0.stages.forEach((x,k)=>{if(t>=x.at)i=k});return i};
- const stageVal=t=>{const st=S0.stages.filter(x=>x.v!=null);if(!st.length)return 0;if(t<=st[0].at)return st[0].v;for(let i=0;i<st.length-1;i++){const a=st[i],b=st[i+1];if(t<b.at){const k=(t-a.at)/(b.at-a.at),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;return a.v+(b.v-a.v)*e}}return st[st.length-1].v};
+ const stageVal=t=>{const st=S0.stages.filter(x=>x.v!=null);if(!st.length)return 0;if(t<=st[0].at)return st[0].v;for(let i=0;i<st.length-1;i++){const a=st[i],b=st[i+1];if(t<b.at){const k=clamp(((t-a.at)/(b.at-a.at)-.3)/.7,0,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;return a.v+(b.v-a.v)*e}}return st[st.length-1].v};
  const fxAt=(t,key,def)=>{let v=def,pv=def,pt=0,nt=null,nv=null;for(const x of S0.stages){if(x.fx[key]==null)continue;if(x.at<=t){pv=+x.fx[key];pt=x.at}else{nt=x.at;nv=+x.fx[key];break}}if(nt==null)return pv;const k=clamp((t-pt)/Math.max(.001,nt-pt),0,1);return pv+(nv-pv)*k*k*(3-2*k)};
  const value=t=>{if(S0.template==='timeline'||S0.template==='body'||S0.stages.some(x=>x.v!=null))return stageVal(t);let v=S0.counter.start+S0.counter.perSecond*t*S0.speedUp;if(S0.counter.min!=null)v=Math.max(S0.counter.min,v);return v};
 
@@ -103,13 +103,15 @@ function create(spec,opt){
   const fhalo=new THREE.Mesh(new THREE.CircleGeometry(1.3,32),new THREE.MeshBasicMaterial({color:0x7fe8ff,transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false}));fhalo.position.z=.4;cutG.add(fhalo);
   const trail=[...Array(8)].map((_,k)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(.4-k*.04,16),new THREE.MeshBasicMaterial({color:0x7fe8ff,transparent:true,opacity:.5-k*.06,depthWrite:false}));m.position.z=.3;cutG.add(m);return m});
   const vmax=Math.max(1,...S0.stages.map(x=>x.v||0)),yOf=tt=>10-20*clamp(value(tt)/vmax,0,1);
+  // fx.bounce (step, per stage): faller swings pole to pole forever (no air drag), starting from where it is
+  const fyAt=tt=>{const i=stageAt(tt),st=i>=0?S0.stages[i]:null;if(!st||!(+st.fx.bounce>0))return yOf(tt);const y0=yOf(st.at),ph=Math.acos(clamp(y0/10,-1,1));return 10*Math.cos(ph+Math.PI*(tt-st.at)/1.7)};
   update=t=>{const sunOn=fxAt(t,'sun',1),frz=fxAt(t,'freeze',0),city=fxAt(t,'citylights',0),zoom=fxAt(t,'zoom',0);
    sunM.visible=sunOn>.02;sunM.scale.setScalar(Math.max(.001,sunOn));light.intensity=1.2*sunOn;key.intensity=1.5*sunOn;stars.material.opacity=.35+.5*(1-sunOn);
    ice.material.opacity=frz*.92;atm.material.opacity=.18*(1-frz*.7);lights.material.opacity=city;
    earth.rotation.y=t*.12;ice.rotation.y=earth.rotation.y;amb.intensity=.12+.15*(1-sunOn);
    const cut=fxAt(t,'cut',0);cutG.visible=cut>.02;cutG.children.forEach(m=>{if(m.material.userData.o==null)m.material.userData.o=m.material.opacity;m.material.opacity=m.material.userData.o*cut;m.material.transparent=cut<.98||m.material.blending===THREE.AdditiveBlending||m.material.userData.o<1});
    [emat,ice.material,atm.material].forEach(m=>{m.clippingPlanes=cut>.02?[clip]:null});if(cut>.02){sunM.visible=false;earth.rotation.y=0;lights.material.opacity=0}
-   const fy=yOf(t);fall.position.y=fy;fhalo.position.y=fy;fhalo.scale.setScalar(1+.15*Math.sin(t*10));trail.forEach((m,k)=>m.position.y=yOf(Math.max(0,t-(k+1)*.06)));
+   const fy=fyAt(t);fall.position.y=fy;fhalo.position.y=fy;fhalo.scale.setScalar(1+.15*Math.sin(t*10));trail.forEach((m,k)=>m.position.y=fyAt(Math.max(0,t-(k+1)*.06)));
    // Earth centred between the counter card and captions, never cut off (radius 10 fits width up to zoom 1)
    const d=60-zoom*13;cam.fov=50;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.05)*3,2,d);cam.lookAt(0,2,0)};
  }else if(S0.template==='body'){

@@ -12,7 +12,7 @@
   "unit": "KM"
  },
  "end": "Follow for SIM #006",
- "seconds": 28,
+ "seconds": 29,
  "sim": 5,
  "speedUp": 1,
  "stages": [
@@ -72,7 +72,7 @@
    "value": 6371
   },
   {
-   "at": 22,
+   "at": 21,
    "fx": {
     "sun": 1,
     "zoom": 0.3,
@@ -83,11 +83,12 @@
    "value": 12742
   },
   {
-   "at": 26,
+   "at": 24.5,
    "fx": {
     "sun": 1,
     "zoom": 0.1,
-    "cut": 1
+    "cut": 1,
+    "bounce": 1
    },
    "label": "FOREVER",
    "text": "No air drag? You fall back. And back. Forever.",
