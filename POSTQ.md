@@ -1,3 +1,5 @@
+> **Replaced on 12-04 by POSTHUB.md (Post Hub).** If a task still points here, follow POSTHUB.md instead: it posts these same `postq` docs and also handles the Browser engine, drafts, and Jeff's comment replies. Do not run both on the same docs.
+
 # POSTQ: post videos Jeff queued in Jeff Creates HQ (through the Buffer connector)
 
 Jeff queues videos from a studio's **Post a video** box in the town (artifact slug `f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70`).
