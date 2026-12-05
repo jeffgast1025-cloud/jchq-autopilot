@@ -1,0 +1,85 @@
+{
+ "beats": [],
+ "counter": {
+  "alt": {
+   "factor": 0.6214,
+   "unit": "MPH"
+  },
+  "decimals": 0,
+  "label": "SPEED",
+  "perSecond": 0,
+  "start": 0,
+  "unit": "KM/H"
+ },
+ "end": "Follow for SIM #007",
+ "seconds": 27,
+ "setting": "track",
+ "sim": 6,
+ "speedUp": 1,
+ "stages": [
+  {
+   "at": 0,
+   "fx": {},
+   "label": "GO",
+   "text": "Santa: 200M homes in one night. Can you keep up?",
+   "value": 0
+  },
+  {
+   "at": 2,
+   "fx": {},
+   "label": "44 KM/H",
+   "text": "Usain Bolt's top speed: 44.72 km/h",
+   "value": 45
+  },
+  {
+   "at": 6,
+   "fx": {},
+   "label": "CHEETAH",
+   "text": "Cheetah sprint: about 100 km/h",
+   "value": 100
+  },
+  {
+   "at": 10,
+   "fx": {},
+   "label": "SONIC BOOM",
+   "text": "Speed of sound: 1,235 km/h. BOOM.",
+   "value": 1235
+  },
+  {
+   "at": 15,
+   "fx": {},
+   "label": "ISS",
+   "text": "Space station speed: 28,000 km/h",
+   "value": 28000
+  },
+  {
+   "at": 20.5,
+   "fx": {},
+   "label": "SANTA",
+   "text": "Santa: 160M km in 34 hours = 4.7M km/h",
+   "value": 4705882
+  },
+  {
+   "at": 23.5,
+   "fx": {},
+   "label": "TOO FAST",
+   "text": "That's 0.4% of light speed. Cookies needed.",
+   "value": 4705882
+  }
+ ],
+ "template": "speed",
+ "title": "What if you ran as fast as Santa has to fly?",
+ "youtube": {
+  "description": "To reach ~200 million homes in one night (34 hours with time zones), Santa covers ~160 million km: about 4.7 million km/h. Compared with Usain Bolt, a cheetah, the speed of sound and the ISS. Sources: BBC Science Focus, Britannica, NASA. Comment the next What If you want to see. #whatif #santa #christmas #science #shorts",
+  "tags": [
+   "what if",
+   "santa",
+   "speed",
+   "science",
+   "simulation",
+   "christmas",
+   "shorts"
+  ],
+  "title": "What if you ran as fast as Santa? #shorts"
+ }
+}

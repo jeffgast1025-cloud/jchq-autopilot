@@ -200,7 +200,7 @@ function create(spec,opt){
  const TITLE='"Fredoka", "Lilita One", system-ui, sans-serif',MONO='"Space Mono", ui-monospace, Menlo, monospace';
  function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
  function wrap(text,max){const w=text.split(/\s+/),lines=[];let l='';w.forEach(x=>{const t=l?l+' '+x:x;if(g.measureText(t).width>max&&l){lines.push(l);l=x}else l=t});if(l)lines.push(l);return lines}
- const fmt=(v,d)=>{const a=Math.abs(v);return (v<0?'-':'')+(a>=1e6?a.toExponential(2):a.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}))};
+ const fmt=(v,d)=>{const a=Math.abs(v);return (v<0?'-':'')+(a>=1e12?a.toExponential(2):a.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}))};
  function overlay(t){const u=W/720;
   // hook card
   g.font=F(700,38*u,TITLE);const lines=wrap(S0.title,560*u).slice(0,3);
@@ -211,7 +211,7 @@ function create(spec,opt){
   const v=value(t),c=S0.counter,y0=70*u+ch+18*u;
   g.fillStyle='rgba(18,20,32,.82)';rr(60*u,y0,420*u,c.alt?122*u:100*u,18*u);g.fill();
   g.fillStyle='#cfd6ff';g.font=F(700,16*u,MONO);g.fillText(c.label,84*u,y0+30*u);
-  g.fillStyle='#ffcf3a';g.font=F(700,46*u,MONO);g.fillText(fmt(v,c.decimals)+(c.unit.startsWith('°')?'':' ')+c.unit,84*u,y0+80*u);
+  g.fillStyle='#ffcf3a';const cs=fmt(v,c.decimals)+(c.unit.startsWith('°')?'':' ')+c.unit;g.font=F(700,46*u,MONO);const cw=g.measureText(cs).width;if(cw>372*u)g.font=F(700,46*u*372*u/cw,MONO);g.fillText(cs,84*u,y0+80*u);
   if(c.alt){g.fillStyle='#cfd6ff';g.font=F(700,18*u,MONO);g.fillText(fmt(v*c.alt.factor+c.alt.offset,c.decimals)+' '+c.alt.unit,84*u,y0+108*u)}
   // stage stamp (timeline/body)
   const si=stageAt(t);if(si>=0&&S0.stages[si].label&&t<S0.seconds-1.6){const st=S0.stages[si],age=t-st.at,pop=age<.25?1+(.25-age)*1.6:1;g.save();g.translate(W/2,(S0.template==='body'||S0.stages.some(x=>+x.fx.cut>0))?H-385*u:H*.62);g.scale(pop,pop);g.textAlign='center';g.font=F(700,64*u,TITLE);g.lineWidth=12*u;g.lineJoin='round';g.strokeStyle='rgba(6,10,20,.95)';g.strokeText(st.label,0,0);g.fillStyle='#ffcf3a';g.fillText(st.label,0,0);g.restore();g.textAlign='left'}
