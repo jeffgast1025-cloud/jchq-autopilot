@@ -5,6 +5,13 @@ This file is the source of truth. Where the scheduled task's prompt differs (e.g
 Channel: YouTube "What If Sim" (@whatifsimdaily), channel id UC0LfYY0bXyQNZQ2i6uhEGNQ, signed in inside the Claude desktop app's built-in browser on Jeff's PC.
 Town (Jeff Creates HQ) artifact slug: f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70 (db: collection `sims`, doc `town/progress`).
 
+## 12-05 change: work AHEAD, the Post Hub posts (read first)
+Jeff wants every What If Sim slot in the Post Hub (12 PM and 6 PM Central, `accounts/youtube.slots`) filled 48 h ahead with a finished video he can watch and swap.
+So this task no longer uploads to YouTube itself. Each run: step 0, then SLOTS.md for account `youtube` (pick per step 1, render per step 2, up to 2 videos), then step 5's repo log (spec in `specs/`, no `results/` until posted). Skip steps 3, 4, 4b and 6.
+The Post Hub poster (POSTHUB.md) posts each slot doc at its time (Buffer, with the YouTube Studio upload in step 4 as its fallback), and logs the Shorts link.
+Numbering: `sim` = highest number already in a postq/sims doc + 1; `end` = "Follow for SIM #<sim+1>".
+`queue/next` stays the What If Studio's review card: when you slot it, merge `{status:"slotted", postq:<doc id>}`; when Jeff marks it `changes`, re-render and update that slot doc's `assetId`.
+
 ## 0. Review and improve (every run, first)
 Read IMPROVE.md and follow "How to review": check the last uploads' stats and frames, find flaws (animations, models, sound effects, music, captions, pacing, hook), fix 1-2 of them in the engine before rendering, test, commit, and log it in IMPROVE.md. Every video must be better than the last.
 
