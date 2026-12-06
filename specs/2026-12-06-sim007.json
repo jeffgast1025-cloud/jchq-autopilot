@@ -36,7 +36,8 @@
    "fx": {
     "sun": 0,
     "citylights": 1,
-    "zoom": 0.3
+    "zoom": 0.3,
+    "blackout": 1
    }
   },
   {

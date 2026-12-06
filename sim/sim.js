@@ -111,8 +111,14 @@ function create(spec,opt){
   const vmax=Math.max(1,...S0.stages.map(x=>x.v||0)),yOf=tt=>10-20*clamp(value(tt)/vmax,0,1);
   // fx.bounce (step, per stage): faller swings pole to pole forever (no air drag), starting from where it is
   const fyAt=tt=>{const i=stageAt(tt),st=i>=0?S0.stages[i]:null;if(!st||!(+st.fx.bounce>0))return yOf(tt);const y0=yOf(st.at),ph=Math.acos(clamp(y0/10,-1,1));return 10*Math.cos(ph+Math.PI*(tt-st.at)/1.7)};
+  // fx.blackout (step): sunlight on Earth holds until this stage, then cuts with a white flash + dark sweep (light delay moments, e.g. 8 min 20 s)
+  const boSt=S0.stages.find(x=>+x.fx.blackout>0);
+  const spoof=new THREE.Mesh(new THREE.RingGeometry(9,12.5,56),new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));spoof.position.copy(sunM.position);scene.add(spoof);
   update=t=>{const sunOn=fxAt(t,'sun',1),frz=fxAt(t,'freeze',0),city=fxAt(t,'citylights',0),zoom=fxAt(t,'zoom',0);
-   sunM.visible=sunOn>.02;sunM.scale.setScalar(Math.max(.001,sunOn));light.intensity=1.2*sunOn;key.intensity=1.5*sunOn;stars.material.opacity=.35+.5*(1-sunOn);
+   // with a blackout stage the Sun pops (sharpened, flash ring) instead of shrinking slowly, and Earth stays lit until the blackout
+   const sk=boSt?clamp((sunOn-.35)/.3,0,1):sunOn,sq=boSt?sk*sk*(3-2*sk):sunOn,sb=boSt?4*sq*(1-sq):0,lit=boSt?(t<boSt.at?1:0):sunOn;
+   sunM.visible=sq>.02;sunM.scale.setScalar(Math.max(.001,sq*(1+.2*sb)));spoof.visible=sb>.02;spoof.material.opacity=sb*.9;spoof.scale.setScalar(1+1.2*(1-sq));
+   light.intensity=1.2*lit;key.intensity=1.5*lit;stars.material.opacity=.35+.5*(1-sunOn);
    ice.material.opacity=frz*.92;atm.material.opacity=.18*(1-frz*.7);lights.material.opacity=city;
    earth.rotation.y=t*.12;ice.rotation.y=earth.rotation.y;amb.intensity=.12+.15*(1-sunOn);
    const cut=fxAt(t,'cut',0);cutG.visible=cut>.02;cutG.children.forEach(m=>{if(m.material.userData.o==null)m.material.userData.o=m.material.opacity;m.material.opacity=m.material.userData.o*cut;m.material.transparent=cut<.98||m.material.blending===THREE.AdditiveBlending||m.material.userData.o<1});
@@ -207,7 +213,7 @@ function create(spec,opt){
  const TITLE='"Fredoka", "Lilita One", system-ui, sans-serif',MONO='"Space Mono", ui-monospace, Menlo, monospace';
  function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
  function wrap(text,max){const w=text.split(/\s+/),lines=[];let l='';w.forEach(x=>{const t=l?l+' '+x:x;if(g.measureText(t).width>max&&l){lines.push(l);l=x}else l=t});if(l)lines.push(l);return lines}
- const fmt=(v,d)=>{const a=Math.abs(v);return (v<0?'-':'')+(a>=1e12?a.toExponential(2):a.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}))};
+ const fmt=(v,d)=>{const a=Math.abs(v);return (v<0&&+a.toFixed(d)>0?'-':'')+(a>=1e12?a.toExponential(2):a.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}))};
  function overlay(t){const u=W/720;
   // hook card
   g.font=F(700,38*u,TITLE);const lines=wrap(S0.title,560*u).slice(0,3);
@@ -231,7 +237,10 @@ function create(spec,opt){
   const e=t-(S0.seconds-1.6);if(e>0){g.globalAlpha=clamp(e*3,0,1);g.fillStyle='rgba(18,20,32,.85)';g.font=F(700,36*u,TITLE);const ew=Math.min(660*u,g.measureText(S0.end).width+70*u);rr(W/2-ew/2,H-250*u,ew,96*u,22*u);g.fill();
    g.fillStyle='#ffcf3a';g.textAlign='center';g.fillText(S0.end,W/2,H-190*u);g.textAlign='left';g.globalAlpha=1}}
 
- function render(t){t=clamp(t,0,S0.seconds);update(t);R.render(scene,cam);g.drawImage(gl,0,0);overlay(t)}
+ function blackout(t){const st=S0.template==='timeline'&&S0.stages.find(x=>+x.fx.blackout>0);if(!st)return;const a=t-st.at;if(a<0||a>1.1)return;
+  if(a<.25){g.fillStyle=`rgba(255,248,225,${.85*(1-a/.25)})`;g.fillRect(0,0,W,H)}
+  const k=clamp(a/.7,0,1),x=W*(1-k*1.4);const gr=g.createLinearGradient(x,0,x+W*.4,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(0,0,0,${.75*(1-clamp((a-.7)/.4,0,1))})`);g.fillStyle=gr;g.fillRect(x,0,W*1.4,H)}
+ function render(t){t=clamp(t,0,S0.seconds);update(t);R.render(scene,cam);g.drawImage(gl,0,0);blackout(t);overlay(t)}
  return {canvas:out,duration:S0.seconds,spec:S0,render,dispose(){R.dispose()}}}
 window.SimEngine={create,norm};
 })();
