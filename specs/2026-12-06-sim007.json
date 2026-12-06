@@ -1,0 +1,103 @@
+{
+ "sim": 7,
+ "template": "timeline",
+ "title": "What if the Sun disappeared right now?",
+ "seconds": 28,
+ "speedUp": 1,
+ "beats": [],
+ "counter": {
+  "label": "AVG TEMP",
+  "unit": "\u00b0C",
+  "start": 15,
+  "perSecond": 0,
+  "decimals": 0,
+  "alt": {
+   "unit": "\u00b0F",
+   "factor": 1.8,
+   "offset": 32
+  }
+ },
+ "stages": [
+  {
+   "at": 0,
+   "label": "NOW",
+   "text": "The Sun vanishes. Nothing happens... yet.",
+   "value": 15,
+   "fx": {
+    "sun": 1,
+    "zoom": 0.2
+   }
+  },
+  {
+   "at": 4,
+   "label": "8 MIN 20 S",
+   "text": "Sunlight takes 8 min 20 s to reach us. Then: dark.",
+   "value": 15,
+   "fx": {
+    "sun": 0,
+    "citylights": 1,
+    "zoom": 0.3
+   }
+  },
+  {
+   "at": 9,
+   "label": "STRAIGHT LINE",
+   "text": "No Sun to orbit. Earth flies off in a straight line.",
+   "value": 10,
+   "fx": {
+    "sun": 0,
+    "citylights": 1,
+    "zoom": 0.6
+   }
+  },
+  {
+   "at": 14,
+   "label": "1 WEEK",
+   "text": "One week: average temperature about -18\u00b0C (0\u00b0F)",
+   "value": -18,
+   "fx": {
+    "sun": 0,
+    "citylights": 0.8,
+    "freeze": 0.5,
+    "zoom": 0.4
+   }
+  },
+  {
+   "at": 19,
+   "label": "1 YEAR",
+   "text": "One year: about -73\u00b0C (-100\u00b0F). Oceans freeze on top",
+   "value": -73,
+   "fx": {
+    "sun": 0,
+    "citylights": 0.4,
+    "freeze": 0.9,
+    "zoom": 0.5
+   }
+  },
+  {
+   "at": 24,
+   "label": "STILL ALIVE",
+   "text": "Deep sea vents keep some life going. Underwater.",
+   "value": -73,
+   "fx": {
+    "sun": 0,
+    "citylights": 0.2,
+    "freeze": 1,
+    "zoom": 0.8
+   }
+  }
+ ],
+ "end": "Follow for SIM #008",
+ "youtube": {
+  "title": "What if the Sun disappeared right now? #shorts",
+  "description": "Sunlight takes about 8 minutes 20 seconds to reach Earth, so we wouldn't notice right away. Then Earth flies off in a straight line, drops to about 0\u00b0F within a week and about -100\u00b0F within a year. Life near deep-sea vents could hang on. Sources: Live Science, Popular Science. Comment the next What If you want to see. #whatif #space #sun #science #shorts",
+  "tags": [
+   "what if",
+   "sun",
+   "space",
+   "science",
+   "simulation",
+   "shorts"
+  ]
+ }
+}

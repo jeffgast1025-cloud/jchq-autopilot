@@ -1,0 +1,93 @@
+{
+ "sim": 9,
+ "template": "timeline",
+ "title": "What if Earth lost its Moon?",
+ "seconds": 28,
+ "speedUp": 1,
+ "beats": [],
+ "counter": {
+  "label": "TIDES",
+  "unit": "%",
+  "start": 100,
+  "perSecond": 0,
+  "decimals": 0
+ },
+ "stages": [
+  {
+   "at": 0,
+   "label": "TONIGHT",
+   "text": "The Moon is gone. Poof.",
+   "value": 100,
+   "fx": {
+    "sun": 1,
+    "zoom": 0.3
+   }
+  },
+  {
+   "at": 4,
+   "label": "DARK NIGHTS",
+   "text": "No moonlight. Every night as dark as a new moon",
+   "value": 100,
+   "fx": {
+    "sun": 0.2,
+    "citylights": 1,
+    "zoom": 0.3
+   }
+  },
+  {
+   "at": 9,
+   "label": "TIDES SHRINK",
+   "text": "Only the Sun pulls the oceans: tides about half as big",
+   "value": 46,
+   "fx": {
+    "sun": 1,
+    "zoom": 0.5
+   }
+  },
+  {
+   "at": 14,
+   "label": "WOBBLE",
+   "text": "The Moon keeps Earth's 23.4\u00b0 tilt steady. Without it, it wobbles",
+   "value": 46,
+   "fx": {
+    "sun": 0.8,
+    "zoom": 0.7
+   }
+  },
+  {
+   "at": 19,
+   "label": "WILD SEASONS",
+   "text": "Over millions of years, seasons swing to extremes",
+   "value": 46,
+   "fx": {
+    "sun": 0.6,
+    "freeze": 0.5,
+    "zoom": 0.6
+   }
+  },
+  {
+   "at": 24,
+   "label": "MISS IT YET?",
+   "text": "Look up tonight and say thanks to the Moon.",
+   "value": 46,
+   "fx": {
+    "sun": 0.3,
+    "citylights": 0.6,
+    "zoom": 0.3
+   }
+  }
+ ],
+ "end": "Follow for SIM #010",
+ "youtube": {
+  "title": "What if Earth lost its Moon? #shorts",
+  "description": "Without the Moon, nights get much darker and only the Sun pulls on the oceans, so tides shrink to under half their size. The Moon also steadies Earth's 23.4\u00b0 tilt; without it, the tilt could wobble and seasons swing to extremes over millions of years. Sources: NASA, Live Science. Comment the next What If you want to see. #whatif #moon #space #science #shorts",
+  "tags": [
+   "what if",
+   "moon",
+   "space",
+   "science",
+   "simulation",
+   "shorts"
+  ]
+ }
+}
