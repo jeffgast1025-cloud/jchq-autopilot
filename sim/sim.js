@@ -94,6 +94,12 @@ function create(spec,opt){
   const lights=new THREE.Points(new THREE.BufferGeometry().setFromPoints(Array.from({length:260},()=>{const a=rnd()*6.28,b=(rnd()-.5)*2.2;return new THREE.Vector3(Math.cos(b)*Math.cos(a)*10.12,Math.sin(b)*10.12*.8,Math.cos(b)*Math.sin(a)*10.12)})),new THREE.PointsMaterial({color:0xffd27a,size:.35,transparent:true,opacity:0}));earth.add(lights);
   const amb=new THREE.AmbientLight(0x334466,.25);scene.add(amb);
   const key=new THREE.DirectionalLight(0xfff2d8,1.5);key.position.set(28,16,40);scene.add(key);
+  // fx.moon (0-1): cratered Moon beside Earth; dropping to 0 makes it pop with a flash ring ("poof"), sharpened so the pop is quick
+  const mc=document.createElement('canvas');mc.width=256;mc.height=128;const mx=mc.getContext('2d');mx.fillStyle='#b9b9c2';mx.fillRect(0,0,256,128);for(let i=0;i<60;i++){mx.fillStyle=i%3?'#8e8e99':'#d4d4dc';mx.beginPath();mx.arc(rnd()*256,rnd()*128,2+rnd()*9,0,7);mx.fill()}
+  const moonM=new THREE.Mesh(new THREE.SphereGeometry(2.7,32,20),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(mc),emissive:0x2a2a33}));moonM.position.set(-7.5,-3.5,10);scene.add(moonM);
+  const mglow=new THREE.Mesh(new THREE.CircleGeometry(4.2,40),new THREE.MeshBasicMaterial({color:0xdfe6ff,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false}));mglow.position.copy(moonM.position);mglow.position.z-=.5;scene.add(mglow);
+  const poof=new THREE.Mesh(new THREE.RingGeometry(2.4,3.4,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));poof.position.copy(moonM.position);scene.add(poof);
+  const useMoon=S0.stages.some(x=>x.fx.moon!=null);
   // cutaway (fx.cut): front half of Earth sliced off, layers + a tunnel pole to pole, a glowing faller rides the counter
   R.localClippingEnabled=true;const clip=new THREE.Plane(new THREE.Vector3(0,0,-1),0);const cutG=new THREE.Group();scene.add(cutG);
   const KM=6371;[[10,0x6b4a2e],[9.75,0xd9541a],[3480/KM*10,0xffa41f],[1220/KM*10,0xfff1a8]].forEach(([r,c],k)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,72),new THREE.MeshBasicMaterial({color:c,transparent:true}));m.position.z=.01+k*.01;cutG.add(m)});
@@ -111,6 +117,7 @@ function create(spec,opt){
    earth.rotation.y=t*.12;ice.rotation.y=earth.rotation.y;amb.intensity=.12+.15*(1-sunOn);
    const cut=fxAt(t,'cut',0);cutG.visible=cut>.02;cutG.children.forEach(m=>{if(m.material.userData.o==null)m.material.userData.o=m.material.opacity;m.material.opacity=m.material.userData.o*cut;m.material.transparent=cut<.98||m.material.blending===THREE.AdditiveBlending||m.material.userData.o<1});
    [emat,ice.material,atm.material].forEach(m=>{m.clippingPlanes=cut>.02?[clip]:null});if(cut>.02){sunM.visible=false;earth.rotation.y=0;lights.material.opacity=0}
+   {const m=useMoon?fxAt(t,'moon',0):0,k=clamp((m-.35)/.3,0,1),q=k*k*(3-2*k),b=useMoon?4*q*(1-q):0;moonM.visible=q>.01&&cut<=.02;moonM.scale.setScalar(Math.max(.001,q*(1+.25*b)));moonM.rotation.y=t*.2;mglow.visible=moonM.visible;mglow.material.opacity=.18*q+.5*b;poof.visible=b>.02&&cut<=.02;poof.material.opacity=b*.9;poof.scale.setScalar(1+1.4*(1-q))}
    const fy=fyAt(t);fall.position.y=fy;fhalo.position.y=fy;fhalo.scale.setScalar(1+.15*Math.sin(t*10));trail.forEach((m,k)=>m.position.y=fyAt(Math.max(0,t-(k+1)*.06)));
    // Earth centred between the counter card and captions, never cut off (radius 10 fits width up to zoom 1)
    const d=60-zoom*13;cam.fov=50;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.05)*3,2,d);cam.lookAt(0,2,0)};

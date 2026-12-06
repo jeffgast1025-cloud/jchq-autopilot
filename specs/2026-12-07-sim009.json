@@ -20,7 +20,8 @@
    "value": 100,
    "fx": {
     "sun": 1,
-    "zoom": 0.3
+    "zoom": 0.3,
+    "moon": 1
    }
   },
   {
@@ -31,7 +32,8 @@
    "fx": {
     "sun": 0.2,
     "citylights": 1,
-    "zoom": 0.3
+    "zoom": 0.3,
+    "moon": 0
    }
   },
   {
