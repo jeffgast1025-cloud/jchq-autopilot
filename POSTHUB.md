@@ -51,7 +51,7 @@ This runbook replaces POSTQ.md: it handles old studio posts too.
 Skip (status `waiting`) unless `town/posthub.apiReady` is true AND Jeff has given this repo an `API.md` with the app's posting steps. Never call TikTok's API with an unaudited app for public posts.
 
 6. Reconcile `scheduled` docs (max 10): browser ones (`platformScheduled`) whose `at` has passed: find the video with `vidiq_tiktok_profile_videos` and set `posted` + url. Buffer ones: `get_post` for each `bufferId`; when Buffer says sent, set that result to `posted` with the post URL if given, and the doc to `posted`.
-7. After a post goes live, bump `accounts/<id>.videos` by 1.
+7. After a post goes live, bump `accounts/<id>.videos` by 1. For an auto `format:"whatif"` doc, also log it like AUTOPILOT.md step 5 (merge the `sims` doc named in `ref` with `{url, status:"posted"}` or add one from the spec in `ref`; `results/DATE.json`; bump `town/progress.posts`). For a kaze doc, set the `editq` doc in `ref` to `status:"posted"`.
 
 ## Replies (same run, after posts)
 - `db_list replyq`: `status=="queued" && by=="jeff"`, oldest first, max 10 per run.
