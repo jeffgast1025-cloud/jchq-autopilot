@@ -1,0 +1,60 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#000"><script src="../sim/three.min.js"></script><script src="../sim/sim.js"></script>
+<script>
+/* What If Sim long-form compositor (16:9). Reuses the Shorts SimEngine (hud off) and draws a landscape HUD:
+   chapter pill, counter card, stage stamp, word-highlight captions, chapter progress bar, chapter/title/end cards. */
+const TITLE='"Fredoka","Lilita One","Anton",system-ui,sans-serif',MONO='"Space Mono","DejaVu Sans Mono",ui-monospace,monospace',BIG='"Anton","Lilita One",system-ui,sans-serif';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=k=>k*k*(3-2*k);
+let P,W,H,g,C,E=[];
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function fmt(v,d){if(Math.abs(v)<.5/Math.pow(10,d))v=0;return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
+window.setup=(plan)=>{P=plan;W=plan.W;H=plan.H;C=document.createElement('canvas');C.width=W;C.height=H;g=C.getContext('2d');document.body.appendChild(C);
+ E=plan.chapters.map(ch=>SimEngine.create(ch.spec,{width:W,height:H,hud:false,fov:ch.fov||0}));return {n:E.length}};
+function simFrame(ci,st,dim){E[ci].render(st);g.fillStyle='#02040a';g.fillRect(0,0,W,H);g.drawImage(E[ci].canvas,0,P.chapters[ci].fov?-H*.07:0);if(dim){g.fillStyle=`rgba(4,8,20,${dim})`;g.fillRect(0,0,W,H)}}
+function vignette(){const gr=g.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=gr;g.fillRect(0,0,W,H)}
+function outlined(text,x,y,font,fill,lw){g.font=font;g.lineJoin='round';g.miterLimit=2;g.lineWidth=lw;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(text,x,y);g.fillStyle=fill;g.fillText(text,x,y)}
+function hud(seg,lt){const u=H/720,ch=P.chapters[seg.ch],sp=E[seg.ch].spec,st=seg.simT0+lt*seg.rate;
+ // chapter pill (top-left)
+ g.textAlign='left';g.textBaseline='middle';g.font=`700 ${22*u}px ${TITLE}`;const pill=`CH ${seg.ch+1}  ·  ${ch.label}`;const pw=g.measureText(pill).width+36*u;
+ g.fillStyle='rgba(14,18,34,.82)';rr(28*u,26*u,pw,46*u,23*u);g.fill();g.fillStyle='#ffcf3a';g.fillText(pill,46*u,49*u);
+ // counter card (top-right)
+ const c=sp.counter,v=E[seg.ch].value(st);if(c&&c.label){const cs=fmt(v,c.decimals)+(c.unit?(c.unit.startsWith('°')?'':' ')+c.unit:'');
+  g.font=`700 ${40*u}px ${MONO}`;let cw=Math.max(g.measureText(cs).width,170*u);const bw=cw+48*u,bx=W-28*u-bw;
+  g.fillStyle='rgba(14,18,34,.82)';rr(bx,22*u,bw,c.alt?124*u:100*u,18*u);g.fill();
+  g.font=`700 ${17*u}px ${TITLE}`;g.fillStyle='#9fb3d9';g.fillText(c.label,bx+24*u,46*u);
+  g.font=`700 ${40*u}px ${MONO}`;g.fillStyle='#ffcf3a';g.fillText(cs,bx+24*u,84*u);
+  if(c.alt){const av=v*c.alt.factor+(c.alt.offset||0);g.font=`700 ${20*u}px ${MONO}`;g.fillStyle='#e8eefc';g.fillText(fmt(av,c.decimals)+' '+c.alt.unit,bx+24*u,121*u)}}
+ // stage stamp: pops when a new stage starts, holds 2.2 s
+ const si=E[seg.ch].stageAt(st);if(si>=0){const s=sp.stages[si];const a=(st-s.at)/seg.rate;if(s.label&&a>=0&&a<2.4&&(a>0.02||si>0||seg.simT0===0)){
+  const k=clamp(a/.22,0,1),out=clamp((a-1.9)/.5,0,1),sc=1+.35*(1-ease(k))+.06*Math.sin(clamp(a/.5,0,1)*Math.PI);
+  g.save();g.globalAlpha=(1-out);g.translate(W/2,H*.2);g.scale(sc,sc);g.rotate(-.03);g.textAlign='center';outlined(s.label,0,0,`${64*u}px ${BIG}`,'#ffffff',10*u);g.restore()}}
+}
+function captions(T){const u=H/720;const cap=P.caps.find(c=>T>=c.t0&&T<c.t1);if(!cap)return;
+ g.font=`700 ${34*u}px ${TITLE}`;const words=cap.text.split(/\s+/);const lines=[];let l=[];
+ words.forEach(w=>{const t=[...l,w].join(' ');if(g.measureText(t).width>W*.74&&l.length){lines.push(l);l=[w]}else l.push(w)});if(l.length)lines.push(l);
+ const shown=lines.slice(0,3);const prog=clamp((T-cap.t0)/Math.max(.3,cap.speak),0,1);const total=words.length;let idx=0;
+ const lh=46*u,y0=H-40*u-lh*shown.length;
+ shown.forEach((ln,li)=>{const full=ln.join(' ');let x=W/2-g.measureText(full).width/2;const y=y0+li*lh+lh/2;g.textAlign='left';
+  ln.forEach(w=>{const on=idx/total<=prog;idx++;outlined(w,x,y,`700 ${34*u}px ${TITLE}`,on?'#ffcf3a':'#ffffff',7*u);x+=g.measureText(w+' ').width})})}
+function progress(T){const u=H/720;const m=P.marks,tot=P.duration;g.fillStyle='rgba(255,255,255,.15)';g.fillRect(0,H-6*u,W,6*u);
+ g.fillStyle='#ffcf3a';g.fillRect(0,H-6*u,W*clamp(T/tot,0,1),6*u);g.fillStyle='rgba(0,0,0,.8)';m.forEach(t=>g.fillRect(W*t/tot-1.5*u,H-6*u,3*u,6*u))}
+function card(seg,lt){const u=H/720,ch=P.chapters[seg.ch];simFrame(seg.ch,0,.62);vignette();const k=ease(clamp(lt/.35,0,1)),out=clamp((lt-(seg.t1-seg.t0-.3))/.3,0,1);
+ g.save();g.globalAlpha=1-out;g.textAlign='center';g.textBaseline='middle';
+ g.font=`700 ${26*u}px ${TITLE}`;g.fillStyle='#ffcf3a';g.fillText(`CHAPTER ${seg.ch+1}  ·  ${ch.label}`,W/2,H*.38-30*u*(1-k));
+ outlined(ch.title.toUpperCase(),W/2,H*.52+20*u*(1-k),`${76*u}px ${BIG}`,'#ffffff',12*u);
+ g.fillStyle='#ffcf3a';g.fillRect(W/2-120*u*k,H*.62,240*u*k,6*u);g.restore()}
+function titleCard(seg,lt){const u=H/720;simFrame(seg.ch,seg.simT,.35);vignette();const k=ease(clamp(lt/.3,0,1)),sc=1.25-.25*k;
+ g.save();g.translate(W/2,H*.47);g.scale(sc,sc);g.textAlign='center';g.textBaseline='middle';g.globalAlpha=k;
+ const words=seg.text.toUpperCase();outlined(words,0,0,`${86*u}px ${BIG}`,'#ffffff',14*u);g.font=`700 ${28*u}px ${TITLE}`;g.fillStyle='#ffcf3a';g.fillText(seg.sub||'',0,80*u);g.restore()}
+function endCard(seg,lt){const u=H/720;simFrame(seg.ch,seg.simT,.55);vignette();g.textAlign='center';g.textBaseline='middle';
+ outlined('WHAT IF SIM',W/2,H*.16,`${54*u}px ${BIG}`,'#ffcf3a',10*u);g.font=`700 ${26*u}px ${TITLE}`;g.fillStyle='#e8eefc';g.fillText(seg.text||'New simulation every day',W/2,H*.27);
+ // empty frames where YouTube end-screen elements sit
+ g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3*u;g.setLineDash([10*u,8*u]);rr(W*.1,H*.38,W*.38,H*.38,16*u);g.stroke();rr(W*.56,H*.38,W*.34,H*.38,16*u);g.stroke();g.setLineDash([])}
+window.frame=(T)=>{const seg=P.segs.find(s=>T>=s.t0&&T<s.t1)||P.segs[P.segs.length-1];const lt=T-seg.t0;
+ if(seg.kind==='sim'){simFrame(seg.ch,seg.simT0+lt*seg.rate);vignette();hud(seg,lt);captions(T);progress(T)}
+ else if(seg.kind==='clip'){simFrame(seg.ch,seg.simT+lt*.6);vignette();const f=clamp(lt/.12,0,1);if(f<1){g.fillStyle=`rgba(255,255,255,${.5*(1-f)})`;g.fillRect(0,0,W,H)}captions(T)}
+ else if(seg.kind==='card')card(seg,lt);
+ else if(seg.kind==='title'){titleCard(seg,lt)}
+ else if(seg.kind==='end'){endCard(seg,lt);captions(T)}
+ return C.toDataURL('image/jpeg',.9)};
+window.still=(ci,st,dim)=>{simFrame(ci,st,dim||0);return C.toDataURL('image/jpeg',.95)};
+</script></body></html>

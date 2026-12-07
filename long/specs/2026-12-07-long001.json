@@ -1,0 +1,687 @@
+{
+ "long": 1,
+ "title": "What If the Sun Disappeared? (Minute by Minute)",
+ "hook": [
+  {
+   "text": "Right now, the Sun vanishes.",
+   "clip": [
+    0,
+    0
+   ]
+  },
+  {
+   "text": "For eight minutes, nothing happens. Then the sky goes black.",
+   "clip": [
+    0,
+    2
+   ]
+  },
+  {
+   "text": "Earth flies off into deep space, and the cold starts falling twenty degrees a day.",
+   "clip": [
+    1,
+    2
+   ]
+  },
+  {
+   "text": "In one year, it's minus seventy-three degrees. The oceans grow a lid of ice.",
+   "clip": [
+    4,
+    2
+   ]
+  },
+  {
+   "text": "But some life, and maybe some people, would still be alive.",
+   "clip": [
+    6,
+    1
+   ]
+  },
+  {
+   "text": "Here is exactly how it plays out, minute by minute.",
+   "clip": [
+    5,
+    2
+   ]
+  }
+ ],
+ "chapters": [
+  {
+   "label": "0 MIN",
+   "title": "Eight minutes of nothing",
+   "sim": {
+    "template": "timeline",
+    "counter": {
+     "label": "TIME SINCE",
+     "unit": "MIN",
+     "start": 0,
+     "decimals": 0
+    }
+   },
+   "lines": [
+    {
+     "text": "Imagine it's a normal afternoon. Then, in one instant, the Sun is simply gone.",
+     "stage": {
+      "label": "0 MIN",
+      "value": 0,
+      "fx": {
+       "sun": 1,
+       "zoom": 0.15
+      }
+     }
+    },
+    {
+     "text": "And here's the strange part. You wouldn't notice. Not yet."
+    },
+    {
+     "text": "Birds keep singing. Traffic keeps moving. The sky is still blue."
+    },
+    {
+     "text": "Because the light you see from the Sun is always about eight minutes old."
+    },
+    {
+     "text": "Sunlight takes about eight minutes and twenty seconds to travel to Earth.",
+     "stage": {
+      "label": "LIGHT IN TRANSIT",
+      "value": 4,
+      "fx": {
+       "sun": 1,
+       "zoom": 0.25
+      }
+     }
+    },
+    {
+     "text": "So the light already on its way keeps arriving, like nothing happened."
+    },
+    {
+     "text": "Gravity travels at the speed of light too. So for eight minutes, Earth keeps orbiting an empty point in space."
+    },
+    {
+     "text": "Astronauts on the space station would see it first. Their solar panels go dead in the same instant."
+    },
+    {
+     "text": "Then the last photons land.",
+     "stage": {
+      "label": "8 MIN 20 S",
+      "value": 8,
+      "fx": {
+       "sun": 0,
+       "citylights": 1,
+       "zoom": 0.3,
+       "blackout": 1
+      }
+     }
+    },
+    {
+     "text": "The daytime half of the planet goes dark at once. Every city lights up at the same moment."
+    }
+   ]
+  },
+  {
+   "label": "8 MIN",
+   "title": "The Moon goes out",
+   "sim": {
+    "template": "timeline",
+    "counter": {
+     "label": "SPEED",
+     "unit": "KM/H",
+     "start": 107000,
+     "decimals": 0
+    }
+   },
+   "lines": [
+    {
+     "text": "Look up, and the Moon is gone too.",
+     "stage": {
+      "label": "8 MIN",
+      "value": 107000,
+      "fx": {
+       "sun": 0,
+       "moon": 1,
+       "citylights": 1,
+       "zoom": 0.35
+      }
+     }
+    },
+    {
+     "text": "The Moon doesn't make its own light. It only reflects the Sun's.",
+     "stage": {
+      "label": "MOON DARK",
+      "value": 107000,
+      "fx": {
+       "sun": 0,
+       "moon": 0,
+       "citylights": 1,
+       "zoom": 0.4
+      }
+     }
+    },
+    {
+     "text": "It's still there, still pulling on the tides. You just can't see it anymore."
+    },
+    {
+     "text": "Meanwhile Earth is moving at about one hundred and seven thousand kilometers per hour."
+    },
+    {
+     "text": "Other planets go dark one by one, as their last sunlight takes its trip across the solar system."
+    },
+    {
+     "text": "With nothing left to orbit, it stops curving and flies off in a straight line.",
+     "stage": {
+      "label": "STRAIGHT LINE",
+      "value": 107000,
+      "fx": {
+       "sun": 0,
+       "citylights": 1,
+       "zoom": 0.7
+      }
+     }
+    },
+    {
+     "text": "Forever. Into the dark between the stars."
+    },
+    {
+     "text": "After one day, Earth is already about two and a half million kilometers from where its orbit used to be."
+    },
+    {
+     "text": "And there is nothing out there to catch it."
+    }
+   ]
+  },
+  {
+   "label": "DAY 1",
+   "title": "The big chill",
+   "sim": {
+    "template": "timeline",
+    "counter": {
+     "label": "AVG TEMP",
+     "unit": "°C",
+     "start": 15,
+     "decimals": 0,
+     "alt": {
+      "unit": "°F",
+      "factor": 1.8,
+      "offset": 32
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "On day one, the temperature starts to fall. Fast.",
+     "stage": {
+      "label": "DAY 1",
+      "value": 15,
+      "fx": {
+       "sun": 0,
+       "citylights": 1,
+       "zoom": 0.4
+      }
+     }
+    },
+    {
+     "text": "Without sunlight, Earth could lose about twenty degrees Celsius every twenty four hours.",
+     "stage": {
+      "label": "-20 °C / DAY",
+      "value": -5,
+      "fx": {
+       "sun": 0,
+       "citylights": 1,
+       "freeze": 0.15,
+       "zoom": 0.45
+      }
+     }
+    },
+    {
+     "text": "Within two or three days, almost the whole planet is below freezing.",
+     "stage": {
+      "label": "DAY 3",
+      "value": -10,
+      "fx": {
+       "sun": 0,
+       "citylights": 1,
+       "freeze": 0.3,
+       "zoom": 0.5
+      }
+     }
+    },
+    {
+     "text": "Power grids strain as billions of people turn on the heat at the same time."
+    },
+    {
+     "text": "Solar panels, of course, produce nothing at all."
+    },
+    {
+     "text": "Wind patterns collapse, because weather on Earth is driven by the Sun heating some places more than others."
+    },
+    {
+     "text": "Instead of storms, the air just gets still, and cold."
+    },
+    {
+     "text": "And stick around, because later we'll meet creatures that wouldn't even notice the Sun was gone."
+    }
+   ]
+  },
+  {
+   "label": "WEEK 1",
+   "title": "Your body in the dark",
+   "sim": {
+    "template": "body",
+    "counter": {
+     "label": "OUTSIDE",
+     "unit": "°C",
+     "start": -18,
+     "decimals": 0,
+     "alt": {
+      "unit": "°F",
+      "factor": 1.8,
+      "offset": 32
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "By the end of the first week, the average temperature is below minus eighteen Celsius. That's zero Fahrenheit.",
+     "stage": {
+      "label": "WEEK 1",
+      "value": -18,
+      "parts": [
+       "skin"
+      ]
+     }
+    },
+    {
+     "text": "Step outside, and your body fights to keep your core at thirty seven degrees.",
+     "stage": {
+      "label": "CORE 37 °C",
+      "value": -18,
+      "parts": [
+       "heart",
+       "skin"
+      ]
+     }
+    },
+    {
+     "text": "Blood vessels in your skin squeeze shut, pulling warm blood toward your heart and brain.",
+     "stage": {
+      "label": "SAVE THE CORE",
+      "value": -18,
+      "parts": [
+       "heart",
+       "brain"
+      ]
+     }
+    },
+    {
+     "text": "In strong wind, exposed skin can get frostbite in about half an hour.",
+     "stage": {
+      "label": "FROSTBITE",
+      "value": -25,
+      "parts": [
+       "skin",
+       "bones"
+      ]
+     }
+    },
+    {
+     "text": "Below thirty five degrees core temperature, that's hypothermia. Your thinking slows down.",
+     "stage": {
+      "label": "HYPOTHERMIA",
+      "value": -25,
+      "parts": [
+       "brain"
+      ]
+     }
+    },
+    {
+     "text": "So from week one on, staying alive means staying inside, and staying warm."
+    },
+    {
+     "text": "Shivering kicks in. Your muscles twitch to burn energy and make heat."
+    },
+    {
+     "text": "That works for a while, but it burns through your fuel quickly."
+    }
+   ]
+  },
+  {
+   "label": "YEAR 1",
+   "title": "Minus seventy three",
+   "sim": {
+    "template": "timeline",
+    "counter": {
+     "label": "AVG TEMP",
+     "unit": "°C",
+     "start": -18,
+     "decimals": 0,
+     "alt": {
+      "unit": "°F",
+      "factor": 1.8,
+      "offset": 32
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Photosynthesis stopped the moment the light did.",
+     "stage": {
+      "label": "WEEKS",
+      "value": -18,
+      "fx": {
+       "sun": 0,
+       "citylights": 0.9,
+       "freeze": 0.5,
+       "zoom": 0.4
+      }
+     }
+    },
+    {
+     "text": "Most plants die within a few weeks. Crops are finished."
+    },
+    {
+     "text": "But big trees are tougher. With slow metabolism and stored sugar, some could last for decades."
+    },
+    {
+     "text": "Grazing animals run out of food next, and then the animals that eat them."
+    },
+    {
+     "text": "Small ponds freeze within a week. Lakes take weeks or months.",
+     "stage": {
+      "label": "MONTHS",
+      "value": -50,
+      "fx": {
+       "sun": 0,
+       "citylights": 0.6,
+       "freeze": 0.75,
+       "zoom": 0.45
+      }
+     }
+    },
+    {
+     "text": "And after one year, the average temperature is around minus seventy three Celsius.",
+     "stage": {
+      "label": "YEAR 1",
+      "value": -73,
+      "fx": {
+       "sun": 0,
+       "citylights": 0.4,
+       "freeze": 0.9,
+       "zoom": 0.5
+      }
+     }
+    },
+    {
+     "text": "That's minus one hundred Fahrenheit. Colder than almost anywhere on Earth today."
+    },
+    {
+     "text": "Snow keeps falling where there's still moisture in the air, then even that stops."
+    }
+   ]
+  },
+  {
+   "label": "DIG DOWN",
+   "title": "The heat under your feet",
+   "sim": {
+    "template": "timeline",
+    "counter": {
+     "label": "DEPTH",
+     "unit": "KM",
+     "start": 0,
+     "decimals": 0
+    }
+   },
+   "lines": [
+    {
+     "text": "So where do humans go? Down.",
+     "stage": {
+      "label": "SURFACE",
+      "value": 0,
+      "fx": {
+       "sun": 0,
+       "freeze": 1,
+       "cut": 1,
+       "zoom": 0.5
+      }
+     }
+    },
+    {
+     "text": "Earth has its own heat, left over from its formation and from radioactive rock."
+    },
+    {
+     "text": "The crust under the continents is only about thirty to fifty kilometers thick.",
+     "stage": {
+      "label": "CRUST",
+      "value": 40,
+      "fx": {
+       "sun": 0,
+       "freeze": 1,
+       "cut": 1,
+       "zoom": 0.55
+      }
+     }
+    },
+    {
+     "text": "Below it, the mantle. And at the center, a core about as hot as the surface of the Sun used to be.",
+     "stage": {
+      "label": "CORE",
+      "value": 6371,
+      "fx": {
+       "sun": 0,
+       "freeze": 1,
+       "cut": 1,
+       "zoom": 0.6
+      }
+     }
+    },
+    {
+     "text": "Iceland already heats about nine out of ten homes with geothermal energy."
+    },
+    {
+     "text": "Scientists say volcanic heat like that could keep small colonies going for hundreds of years."
+    },
+    {
+     "text": "Underground, the rock gets warmer the deeper you go. In most places, around twenty five degrees warmer per kilometer."
+    },
+    {
+     "text": "So the survivors would live in tunnels, mines, and sealed shelters near hot rock."
+    },
+    {
+     "text": "But the strangest survivors wouldn't be people at all. And they wouldn't be on land."
+    }
+   ]
+  },
+  {
+   "label": "100,000 YRS",
+   "title": "Life under the ice",
+   "sim": {
+    "template": "timeline",
+    "counter": {
+     "label": "OCEAN ICE",
+     "unit": "YEARS",
+     "start": 0,
+     "decimals": 0
+    }
+   },
+   "lines": [
+    {
+     "text": "The oceans are the last place on the surface to give up.",
+     "stage": {
+      "label": "OCEANS",
+      "value": 1,
+      "fx": {
+       "sun": 0,
+       "freeze": 0.9,
+       "citylights": 0.2,
+       "zoom": 0.8
+      }
+     }
+    },
+    {
+     "text": "Their top layer freezes into a thick lid of ice."
+    },
+    {
+     "text": "But that ice works like a blanket, trapping heat in the water below."
+    },
+    {
+     "text": "The deep ocean could stay liquid for hundreds of thousands of years.",
+     "stage": {
+      "label": "LIQUID BELOW",
+      "value": 100000,
+      "fx": {
+       "sun": 0,
+       "freeze": 1,
+       "citylights": 0.1,
+       "zoom": 0.85
+      }
+     }
+    },
+    {
+     "text": "Down there, around volcanic vents, there are whole ecosystems that never needed the Sun in the first place."
+    },
+    {
+     "text": "Tube worms, shrimp, and microbes that live on chemicals instead of light. They'd barely notice."
+    },
+    {
+     "text": "Some of the life on Earth that started before plants, may well outlast them."
+    }
+   ]
+  },
+  {
+   "label": "MILLIONS OF YRS",
+   "title": "The final temperature",
+   "sim": {
+    "template": "timeline",
+    "counter": {
+     "label": "AVG TEMP",
+     "unit": "°C",
+     "start": -73,
+     "decimals": 0,
+     "alt": {
+      "unit": "°F",
+      "factor": 1.8,
+      "offset": 32
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Keep going, and Earth keeps cooling.",
+     "stage": {
+      "label": "1,000,000 YRS",
+      "value": -150,
+      "fx": {
+       "sun": 0,
+       "freeze": 1,
+       "zoom": 0.6
+      }
+     }
+    },
+    {
+     "text": "After millions of years, it settles at about minus two hundred and forty Celsius.",
+     "stage": {
+      "label": "-240 °C",
+      "value": -240,
+      "fx": {
+       "sun": 0,
+       "freeze": 1,
+       "zoom": 0.4
+      }
+     }
+    },
+    {
+     "text": "That's the point where the heat leaking out of the core equals the heat lost to space."
+    },
+    {
+     "text": "Somewhere along the way, the air itself gets so cold that oxygen and nitrogen can turn to liquid, and freeze onto the ground."
+    },
+    {
+     "text": "It's about as cold as Pluto, a world forty times farther from where the Sun was."
+    },
+    {
+     "text": "It can never reach absolute zero. Leftover heat from the Big Bang keeps space just above it.",
+     "stage": {
+      "label": "FROZEN",
+      "value": -240,
+      "fx": {
+       "sun": 0,
+       "freeze": 1,
+       "zoom": 0.15
+      }
+     }
+    }
+   ]
+  },
+  {
+   "label": "THE END",
+   "title": "So would we survive?",
+   "sim": {
+    "template": "timeline",
+    "counter": {
+     "label": "SURVIVORS",
+     "unit": "",
+     "start": 0,
+     "decimals": 0
+    }
+   },
+   "lines": [
+    {
+     "text": "So, would anyone survive?",
+     "stage": {
+      "label": "VERDICT",
+      "value": 0,
+      "fx": {
+       "sun": 0,
+       "freeze": 1,
+       "citylights": 0.15,
+       "zoom": 0.3
+      }
+     }
+    },
+    {
+     "text": "Most of the surface dies. But not everything."
+    },
+    {
+     "text": "Deep sea life would carry on. Big trees would hang on for years."
+    },
+    {
+     "text": "And people near volcanic heat, with enough planning, could last for generations."
+    },
+    {
+     "text": "Here's the whole timeline. Eight minutes of normal. One day of falling temperatures. One year at minus seventy three. And millions of years later, a frozen planet drifting between the stars."
+    },
+    {
+     "text": "The good news? The Sun can't actually vanish. It has about five billion years left.",
+     "stage": {
+      "label": "5 BILLION YRS",
+      "value": 0,
+      "fx": {
+       "sun": 1,
+       "zoom": 0.2
+      }
+     }
+    },
+    {
+     "text": "Which what if should we simulate next? Tell me in the comments."
+    }
+   ]
+  }
+ ],
+ "sources": [
+  "Live Science: What would happen to Earth if the sun suddenly vanished?",
+  "Popular Science: If the sun went out, how long could life on Earth survive? (David Stevenson, Caltech; Eric Blackman, U. of Rochester)",
+  "NOAA/NWS wind chill chart",
+  "Mayo Clinic: hypothermia"
+ ],
+ "youtube": {
+  "title": "What If the Sun Disappeared? (Minute by Minute)",
+  "tags": [
+   "what if",
+   "sun",
+   "space",
+   "science",
+   "simulation",
+   "what if the sun disappeared",
+   "earth",
+   "documentary"
+  ]
+ }
+}

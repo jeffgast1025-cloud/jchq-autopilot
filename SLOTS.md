@@ -2,7 +2,7 @@
 
 Jeff 12-05: "There should never be open slots. That way I can go in there and look at the video and change it if I need to before the video actually gets posted. And even if I don't check, the video does get posted."
 
-Who follows this: the What If daily task (AUTOPILOT.md, account `youtube`) and the Kaze slot filler (account `tiktok` = @kaze.amvv).
+Who follows this: the What If daily task (AUTOPILOT.md, account `youtube`), the What If long-form daily task (long/LONG.md, account `youtube-long`, 1 slot/day 16:00) and the Kaze slot filler (account `tiktok` = @kaze.amvv).
 Never for `tiktok-anime` (@yume.amvv: Jeff approves every post) or `tiktok-jc` (LIVE account, no slots).
 Town: artifact `f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70`, collection `postq`.
 

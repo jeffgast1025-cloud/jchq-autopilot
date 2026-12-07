@@ -15,7 +15,7 @@ function norm(s){s=s&&typeof s==='object'?s:{};const c=s.counter||{};
   beats:(Array.isArray(s.beats)?s.beats:[]).slice(0,12).map(b=>{let at=num(b.at,0);const rate=num(c.perSecond,1)*clamp(num(s.speedUp,4),.1,10000);
    if(Number.isFinite(+b.value)&&rate)at=(+b.value-num(c.start,0))/rate;return {at:clamp(at,0,59),text:String(b.text||'').slice(0,70)}}).filter(b=>b.text).sort((a,b)=>a.at-b.at),
   end:String(s.end||'Follow for the next sim').slice(0,40),
-  stages:(Array.isArray(s.stages)?s.stages:[]).slice(0,10).map(x=>({at:clamp(num(x.at,0),0,59),label:String(x.label||'').slice(0,22).toUpperCase(),text:String(x.text||'').slice(0,80),v:Number.isFinite(+x.value)?+x.value:null,fx:x.fx&&typeof x.fx==='object'?x.fx:{},parts:Array.isArray(x.parts)?x.parts.map(String):[]})).sort((a,b)=>a.at-b.at)}}
+  stages:(Array.isArray(s.stages)?s.stages:[]).slice(0,24).map(x=>({at:clamp(num(x.at,0),0,59),label:String(x.label||'').slice(0,22).toUpperCase(),text:String(x.text||'').slice(0,80),v:Number.isFinite(+x.value)?+x.value:null,fx:x.fx&&typeof x.fx==='object'?x.fx:{},parts:Array.isArray(x.parts)?x.parts.map(String):[]})).sort((a,b)=>a.at-b.at)}}
 
 function create(spec,opt){
  const S0=norm(spec),W=(opt&&opt.width)||720,H=(opt&&opt.height)||1280;
@@ -240,7 +240,7 @@ function create(spec,opt){
  function blackout(t){const st=S0.template==='timeline'&&S0.stages.find(x=>+x.fx.blackout>0);if(!st)return;const a=t-st.at;if(a<0||a>1.1)return;
   if(a<.25){g.fillStyle=`rgba(255,248,225,${.85*(1-a/.25)})`;g.fillRect(0,0,W,H)}
   const k=clamp(a/.7,0,1),x=W*(1-k*1.4);const gr=g.createLinearGradient(x,0,x+W*.4,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(0,0,0,${.75*(1-clamp((a-.7)/.4,0,1))})`);g.fillStyle=gr;g.fillRect(x,0,W*1.4,H)}
- function render(t){t=clamp(t,0,S0.seconds);update(t);R.render(scene,cam);g.drawImage(gl,0,0);blackout(t);overlay(t)}
- return {canvas:out,duration:S0.seconds,spec:S0,render,dispose(){R.dispose()}}}
+ function render(t){t=clamp(t,0,S0.seconds);update(t);if(opt&&opt.fov){cam.fov=opt.fov;cam.updateProjectionMatrix()}R.render(scene,cam);g.drawImage(gl,0,0);blackout(t);if(!(opt&&opt.hud===false))overlay(t)}
+ return {canvas:out,duration:S0.seconds,spec:S0,render,value,stageAt,dispose(){R.dispose()}}}
 window.SimEngine={create,norm};
 })();

@@ -4,10 +4,11 @@ Goal: do the same work the town's START SHIFT button does, then save it to the t
 Town artifact slug: f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70 (Claude artifact database tools: db_list, db_get, db_write).
 
 ## Steps
+0. Read `town/staff` (every agent's full brief: building, job, account goal, what good output looks like, readFirst) and give each agent its brief + readFirst docs before it writes. Staffing 12-06: 27 agents (see `town/staff.buildings`).
 1. Read context from the db: `research` (newest 4 docs, ordered by `t`), `shifts` (newest 3, use each agent's `summary` as PREVIOUS SHIFTS), `town/progress` (shopf = Shop account followers, for GROW PHASE vs SHOP PILOT).
-2. Do the shift: follow the AGENT PROMPT below exactly, filling RESEARCH, PREVIOUS SHIFTS, GAMES (['Build a Ski Resort','My Bowling Alley','Run a Car Wash','SNIPED (sniper FPS)','[ABILITIES] Crazy Air Hockey']) and SHOP ACCOUNT. Use web search to check any fact or trend you rely on. Produce all 13 agents.
+2. Do the shift: follow the AGENT PROMPT below exactly, filling RESEARCH, PREVIOUS SHIFTS, GAMES (['Build a Ski Resort','My Bowling Alley','Run a Car Wash','SNIPED (sniper FPS)','[ABILITIES] Crazy Air Hockey']) and SHOP ACCOUNT. Use web search to check any fact or trend you rely on. Produce all 27 agents.
 3. Save with db_write (op set, new doc id = ISO time like `2026-12-03T13-45-00Z`):
-   - `shifts/<id>`: { "t": ISO time, "auto": true, "agents": { "Atlas": {"task","summary","detail"}, ... all 13 } }
+   - `shifts/<id>`: { "t": ISO time, "auto": true, "agents": { "Atlas": {"task","summary","detail"}, ... all 27 } }
    - `sims/<id>`: { "t": ISO time, "src": "shift", "spec": <Sim's spec, schema in AUTOPILOT.md of jeffgast1025-cloud/jchq-autopilot> }
 4. Don't post anything anywhere. Don't message Jeff unless it failed twice.
 
@@ -24,7 +25,7 @@ PREVIOUS SHIFTS (summaries): ${JSON.stringify(prev)}
 SHOP ACCOUNT: ${(+prog.shopf||0)<1000?`GROW PHASE. The TikTok Shop Studio runs a brand-new faceless account with ${+prog.shopf||0} followers. TikTok Shop affiliate unlocks at 1,000 followers (pilot) and full access at 5,000. Until 1,000, NO product posts: grow the account with faceless viral content in one niche (satisfying gameplay like Minecraft parkour backgrounds, music edits, oddly satisfying clips, fun facts over gameplay). Pick the niche that best leads into products later.`:(+prog.shopf||0)<5000?`SHOP PILOT (${prog.shopf} followers): affiliate unlocked, pilot rules apply until 5,000. Mix 1 product post per 3 growth posts.`:`SHOP LIVE (${prog.shopf} followers): full affiliate access.`}
 No live stats are connected yet.
 
-AGENT JOBS:
+AGENT JOBS (any agent without a line here, e.g. Vault, Radar, Kai, Beat, Rio: use its `job` from town/staff):
 - Atlas (Boss): today's focus. Which studio gets priority and why, 3 bullets.
 - Spark (Ideator): 3 new hooks, at least one TikTok Shop and one Roblox, each tied to a research item.
 - Scout (Product Scout): in GROW PHASE: pick today's faceless growth post for the Shop account (niche, format, the viral trend it rides) and name the product category it will lead into later. Otherwise: pick ONE product type from the shop research to post today, why it fits (price band, easy to demo, season), and the angle.
@@ -38,9 +39,18 @@ AGENT JOBS:
   For (A)/(B): One weird power with a rule + limit (e.g. 10 seconds), said in the first 2 seconds. 6-7 people everyone knows (parent, teacher, bully, stranger, grandparent...), each 4 beats: setup, power, payoff, reaction; each bigger than the last; one where the power fails; end on a question to the viewer. ~180 words, kid-friendly, nothing scary or suggestive.
 - Echo (Voice + Timing): voice plan for Quill's script. Captions are 1-4 words at a time (white, thick black outline; key words in red or yellow), synced to the voice. ElevenLabs voice "Roger", one take, then speed 1.5x and pitch +45% for the fast high narrator voice; target length; then Whisper word timings so every cut lands on a word. List the 8 words the biggest cuts should land on.
 - Cutter (Shot Director): build it in Roblox Studio (real Roblox lighting, Jeff has Studio connected) or Blender; fake phone/TikTok UI screens (For You page, comments, post screen) as their own shots. Shot list for the first 10 seconds of Quill's script, a cut every 1-2 seconds: one row per line with camera, action, face expression, location. Rules: whoever the voice talks about is on screen, every face visible, held items big enough to read on a phone.
+- Sora (Kaze Producer): status of @kaze.amvv's Post Hub slots for the next 48 h (real edits vs placeholders), which library edit fills the next empty slot, and the blocker if the Kaze slot filler made nothing.
+- Nami (Sound + Trend Scout): 2 rising anime-edit sounds or anime from RESEARCH (with evidence) and 1 lesson for Kaze from what performed best.
+- Reel (Long-form Director): today's 8-10 min What If long-form video: title, 30-second hook that promises the payoff, 8-10 chapter titles with one sourced number each, the open loop for chapter 3-4.
+- Thumb (Title + Thumbnail): 3 titles for Reel's video (under 60 chars) and the split-contrast thumbnail plan.
+- Lens (Retention Reviewer): the biggest retention problem in the last What If uploads and the one fix the next video must apply.
+- Ops (Ops Manager): every automation (slot fillers, long-form daily, Post Hub poster, stats, research, LIVE watcher): did it run AND produce output? Name anything that ran but made nothing, with the fix (check postq, anime/kaze-queue, research dates).
+- Pulse (Trend Tracker): 3 things rising in the last 48 h (anime sounds, science/What If news, Roblox) and which agent uses each.
+- Watch (Stream Watcher): LIVE uptime, drops and peak viewers (live/status), one fix for the next stream.
+- Tally (Goal Tracker): each account vs its OWN goal (YouTube Partner Program 1,000 subs + 4,000 watch hours before Feb 1 2027; Kaze followers to 1,000; LIVE viewers + gifts; Roblox players).
 - Ledger (Analyst): what this shift produced, what's blocked, the single next action Jeff should take.
 
-OUTPUT FORMAT (strict): one JSON object per line, nothing else (no code fences, no commentary). One line per agent, in this order: Atlas, Spark, Scout, Pixel, Hook, Clipper, Blox, Hype, Sim, Quill, Echo, Cutter, Ledger. Each line:
+OUTPUT FORMAT (strict): one JSON object per line, nothing else (no code fences, no commentary). One line per agent, in this order: Atlas, Spark, Scout, Pixel, Hook, Vault, Radar, Clipper, Blox, Hype, Sim, Quill, Echo, Cutter, Kai, Beat, Rio, Sora, Nami, Reel, Thumb, Lens, Ops, Pulse, Watch, Tally, Ledger. Each line:
 {"agent":"Atlas","task":"3-5 words","summary":"one line, max 90 chars","detail":"the full output, max 450 chars, use \\n for new lines, no raw line breaks"}
 Then one final line with the sim spec for Sim's idea:
 {"spec":{...}}
