@@ -51,7 +51,7 @@ function endCard(seg,lt){const u=H/720;simFrame(seg.ch,seg.simT,.55);vignette();
  g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3*u;g.setLineDash([10*u,8*u]);rr(W*.1,H*.38,W*.38,H*.38,16*u);g.stroke();rr(W*.56,H*.38,W*.34,H*.38,16*u);g.stroke();g.setLineDash([])}
 window.frame=(T)=>{const seg=P.segs.find(s=>T>=s.t0&&T<s.t1)||P.segs[P.segs.length-1];const lt=T-seg.t0;
  if(seg.kind==='sim'){simFrame(seg.ch,seg.simT0+lt*seg.rate);vignette();hud(seg,lt);captions(T);progress(T)}
- else if(seg.kind==='clip'){simFrame(seg.ch,seg.simT+lt*.6);vignette();const f=clamp(lt/.12,0,1);if(f<1){g.fillStyle=`rgba(255,255,255,${.5*(1-f)})`;g.fillRect(0,0,W,H)}captions(T)}
+ else if(seg.kind==='clip'){simFrame(seg.ch,seg.simT+lt*1.2);vignette();const f=clamp(lt/.12,0,1);if(f<1){g.fillStyle=`rgba(255,255,255,${.5*(1-f)})`;g.fillRect(0,0,W,H)}captions(T)}
  else if(seg.kind==='card')card(seg,lt);
  else if(seg.kind==='title'){titleCard(seg,lt)}
  else if(seg.kind==='end'){endCard(seg,lt);captions(T)}

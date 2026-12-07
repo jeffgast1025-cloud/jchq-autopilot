@@ -7,6 +7,7 @@ Post Hub account: `accounts/youtube-long` (same Buffer channel as `youtube`, slo
 ## Setup (each run, fresh container)
 - `pip install piper-tts numpy` ; voice: download `en_GB-alan-medium.onnx` + `.onnx.json` from
   `https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alan/medium/` into `/home/claude/voices/`.
+- Caption font: `curl -sSL -o ~/.fonts/Fredoka.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/fredoka/Fredoka%5Bwdth%2Cwght%5D.ttf" && fc-cache -f` (without it captions fall back to Anton).
 - Playwright chromium + ffmpeg as for render.py. (edge-tts does NOT work here: WebSocket is blocked by the proxy.)
 
 ## Each run (in this order)
@@ -28,7 +29,7 @@ Post Hub account: `accounts/youtube-long` (same Buffer channel as `youtube`, slo
    (timeline / body / scale / speed / cut) inside the video for variety. Schema = `long/specs/2026-12-07-long001.json`:
    `title`, `hook` [{text, clip:[chapter, stage]}] (25-35 s, promise the payoff), `chapters` [{label (stamp like "DAY 1"), title, sim{template, counter...},
    lines [{text, stage?{label, value, fx, parts}}]}] (8-10 chapters, ~110-150 words each, one open loop in chapter 3 or 4), `sources`, `youtube` {title, tags}.
-   Total narration 950-1200 words -> 8-10 min (8:00+ so mid-roll ads are allowed once monetized). Numbers only from sources you checked today (web search).
+   Every chapter's `sim.counter` needs a real `unit` (an empty unit shows "KM"). Total narration 950-1200 words -> 8-10 min (8:00+ so mid-roll ads are allowed once monetized). Numbers only from sources you checked today (web search).
 6. **Render** `python3 long/longform.py long/specs/<spec>.json /home/claude/lf/<id>.mp4` (~25 min). It also writes `<id>.json` (chapters) and 3 stills.
    Watch 8 frames + 2 audio slices. Fix and re-render anything broken.
 7. **Thumbnail** `python3 long/thumb.py <sunny still> <frozen still> "<LEFT WORD>" "<RIGHT WORD>" <out.jpg>`: split contrast, DAY-style stamp,

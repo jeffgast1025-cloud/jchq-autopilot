@@ -10,11 +10,19 @@ FONT = "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf"
 def font(s):
     try: return ImageFont.truetype(FONT, s)
     except Exception: return ImageFont.load_default()
-def subject(path, tint, boost):
+def subject(path, icy):
     im = Image.open(path).convert("RGB")
-    w, h = im.size; s = int(h * .78); cx, cy = w // 2, int(h * .40)
-    im = im.crop((cx - s // 2, cy - s // 2, cx + s // 2, cy + s // 2)).resize((700, 700), Image.LANCZOS)
-    im = ImageEnhance.Contrast(im).enhance(1.25); im = ImageEnhance.Color(im).enhance(boost); im = ImageEnhance.Brightness(im).enhance(1.15)
+    w, h = im.size; s = int(h * .66); cx, cy = w // 2, int(h * .40)
+    im = im.crop((cx - s // 2, cy - s // 2, cx + s // 2, cy + s // 2)).resize((640, 640), Image.LANCZOS)
+    lum = im.convert("L")
+    alpha = lum.point(lambda v: 0 if v < 14 else min(255, (v - 14) * 12))  # key out the black of space
+    alpha = alpha.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(2))
+    if icy:
+        im = ImageEnhance.Brightness(im).enhance(2.6)
+        im = Image.blend(im, Image.new("RGB", im.size, (200, 235, 255)), .45)
+    else:
+        im = ImageEnhance.Color(ImageEnhance.Contrast(im).enhance(1.2)).enhance(1.35)
+    im.putalpha(alpha)
     return im
 bg = Image.new("RGB", (W, H))
 L = Image.linear_gradient("L").rotate(90).resize((W, H))
@@ -25,12 +33,13 @@ mask = Image.new("L", (W, H), 0); d = ImageDraw.Draw(mask)
 pts = [(W * .52, 0), (W * .47, H * .33), (W * .55, H * .38), (W * .46, H * .70), (W * .53, H * .74), (W * .48, H)]
 d.polygon([(0, 0)] + pts + [(0, H)], fill=255)
 bg = Image.composite(warm, cold, mask)
-li, ri = subject(a.left, None, 1.35), subject(a.right, None, .8)
-cm = Image.new("L", (700, 700), 0); ImageDraw.Draw(cm).ellipse((40, 40, 660, 660), fill=255); cm = cm.filter(ImageFilter.GaussianBlur(6))
-lp = Image.new("RGB", (W, H)); lp.paste(li, (-40, 60)); lm = Image.new("L", (W, H)); lm.paste(cm, (-40, 60))
-rp = Image.new("RGB", (W, H)); rp.paste(ri, (W - 640, 60)); rm = Image.new("L", (W, H)); rm.paste(cm, (W - 640, 60))
-bg.paste(lp, (0, 0), Image.composite(lm, Image.new("L", (W, H)), mask))
-bg.paste(rp, (0, 0), Image.composite(rm, Image.new("L", (W, H)), ImageOps.invert(mask)))
+li, ri = subject(a.left, False), subject(a.right, True)
+L_ = Image.new("RGBA", (W, H)); L_.paste(li, (-10, 70), li)
+R_ = Image.new("RGBA", (W, H)); R_.paste(ri, (W - 640, 70), ri)
+bg = bg.convert("RGBA")
+bg.alpha_composite(Image.composite(L_, Image.new("RGBA", (W, H)), mask))
+bg.alpha_composite(Image.composite(R_, Image.new("RGBA", (W, H)), ImageOps.invert(mask)))
+bg = bg.convert("RGB")
 d = ImageDraw.Draw(bg)
 d.line(pts, fill=(255, 255, 255), width=10, joint="curve")
 def stamp(text, xy, fill, anchor):

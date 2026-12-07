@@ -616,8 +616,8 @@
    "sim": {
     "template": "timeline",
     "counter": {
-     "label": "SURVIVORS",
-     "unit": "",
+     "label": "SUN'S LIFE LEFT",
+     "unit": "BN YRS",
      "start": 0,
      "decimals": 0
     }
@@ -652,9 +652,11 @@
      "text": "The good news? The Sun can't actually vanish. It has about five billion years left.",
      "stage": {
       "label": "5 BILLION YRS",
-      "value": 0,
+      "value": 5,
       "fx": {
        "sun": 1,
+       "freeze": 0,
+       "citylights": 0,
        "zoom": 0.2
       }
      }
