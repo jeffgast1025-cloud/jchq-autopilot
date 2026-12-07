@@ -32,7 +32,7 @@ function create(spec,opt){
  let rs=7;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;
 
  const stageAt=t=>{let i=-1;S0.stages.forEach((x,k)=>{if(t>=x.at)i=k});return i};
- const stageVal=t=>{const st=S0.stages.filter(x=>x.v!=null);if(!st.length)return 0;if(t<=st[0].at)return st[0].v;for(let i=0;i<st.length-1;i++){const a=st[i],b=st[i+1];if(t<b.at){const k=clamp(((t-a.at)/(b.at-a.at)-.3)/.7,0,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;return(a.v>0&&b.v>0&&Math.max(a.v,b.v)/Math.min(a.v,b.v)>8)?a.v*Math.pow(b.v/a.v,e):a.v+(b.v-a.v)*e}}return st[st.length-1].v};
+ const stageVal=t=>{const st=S0.stages.filter(x=>x.v!=null);if(!st.length)return 0;if(t<=st[0].at)return st[0].v;for(let i=0;i<st.length-1;i++){const a=st[i],b=st[i+1];if(t<b.at){const lg=a.v>0&&b.v>0&&Math.max(a.v,b.v)/Math.min(a.v,b.v)>8,hd=lg?.55:.3,k=clamp(((t-a.at)/(b.at-a.at)-hd)/(1-hd),0,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;return(a.v>0&&b.v>0&&Math.max(a.v,b.v)/Math.min(a.v,b.v)>8)?a.v*Math.pow(b.v/a.v,e):a.v+(b.v-a.v)*e}}return st[st.length-1].v};
  const fxAt=(t,key,def)=>{let v=def,pv=def,pt=0,nt=null,nv=null;for(const x of S0.stages){if(x.fx[key]==null)continue;if(x.at<=t){pv=+x.fx[key];pt=x.at}else{nt=x.at;nv=+x.fx[key];break}}if(nt==null)return pv;const k=clamp((t-pt)/Math.max(.001,nt-pt),0,1);return pv+(nv-pv)*k*k*(3-2*k)};
  let heat=0;
  const value=t=>{if(S0.template==='timeline'||S0.template==='body'||S0.stages.some(x=>x.v!=null))return stageVal(t);let v=S0.counter.start+S0.counter.perSecond*t*S0.speedUp;if(S0.counter.min!=null)v=Math.max(S0.counter.min,v);return v};
