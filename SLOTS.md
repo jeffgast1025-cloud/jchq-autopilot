@@ -9,6 +9,7 @@ Town: artifact `f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70`, collection `postq`.
 ## Slots
 - An account's slots = `accounts/<id>.slots` (["HH:MM"], America/Chicago); missing = `["12:00","18:00"]`.
 - Window = every slot time from now + 70 min to now + 48 h. (Slots closer than 70 min belong to the poster.)
+  Yume (`tiktok-anime`): now + 70 min to now + 72 h = the next 6 slots, max 3 new edits per run (Jeff 12-07: "it should fill up to like 6 slots in advance. So that way I can look at all of them.").
 - A slot is filled when a `postq` doc for that account has `at` within 1 min of it and status not `failed`.
   A doc with `placeholder:true` counts as EMPTY for producers (replace it), but as filled for the page.
 
