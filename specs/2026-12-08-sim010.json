@@ -1,0 +1,79 @@
+{
+ "beats": [],
+ "counter": {
+  "alt": {
+   "factor": 0.6214,
+   "unit": "MI"
+  },
+  "decimals": 0,
+  "label": "DISTANCE",
+  "perSecond": 0,
+  "start": 149600000,
+  "unit": "KM"
+ },
+ "end": "Follow for SIM #011",
+ "seconds": 26,
+ "setting": "beach",
+ "sim": 10,
+ "speedUp": 1,
+ "stages": [
+  {
+   "at": 0,
+   "fx": {},
+   "label": "150M KM",
+   "text": "The Sun is 150 million km away. Let's pull it closer.",
+   "value": 149600000
+  },
+  {
+   "at": 4,
+   "fx": {},
+   "label": "VENUS",
+   "text": "At Venus's distance: sunlight almost 2x stronger",
+   "value": 108200000
+  },
+  {
+   "at": 9,
+   "fx": {},
+   "label": "MERCURY",
+   "text": "Mercury's distance: 6.7x the sunlight. Its day side: 430\u00b0C",
+   "value": 57900000
+  },
+  {
+   "at": 15,
+   "fx": {},
+   "label": "PARKER",
+   "text": "NASA's Parker probe flew 6.1M km from it on Dec 24, 2024",
+   "value": 6900000
+  },
+  {
+   "at": 19.5,
+   "fx": {},
+   "label": "MOON DISTANCE",
+   "text": "The Sun's radius is 696,000 km. Earth would be INSIDE it.",
+   "value": 384400
+  },
+  {
+   "at": 22.3,
+   "fx": {},
+   "label": "GAME OVER",
+   "text": "Oceans boil, Earth melts. Good thing it stays put.",
+   "value": 384400
+  }
+ ],
+ "subject": "sun",
+ "template": "scale",
+ "title": "What if the Sun moved closer to Earth every second?",
+ "youtube": {
+  "description": "The Sun is 149.6 million km away. Pull it to Venus's distance and sunlight nearly doubles; at Mercury's it's 6.7x. NASA's Parker Solar Probe passed 6.1 million km from its surface on Dec 24, 2024. At the Moon's distance, Earth would be inside the Sun (radius 696,000 km). Sources: NASA. Comment the next What If you want to see. #whatif #sun #space #science #shorts",
+  "tags": [
+   "what if",
+   "sun",
+   "space",
+   "science",
+   "simulation",
+   "parker solar probe",
+   "shorts"
+  ],
+  "title": "What if the Sun came closer every second? #shorts"
+ }
+}

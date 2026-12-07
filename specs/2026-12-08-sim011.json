@@ -1,0 +1,25 @@
+{
+ "sim": 11,
+ "title": "What if you could run at the speed of light?",
+ "template": "speed",
+ "setting": "city",
+ "seconds": 26,
+ "speedUp": 1,
+ "counter": {"label": "SPEED", "unit": "KM/H", "start": 0, "perSecond": 0, "decimals": 0, "alt": {"unit": "MPH", "factor": 0.6214}},
+ "beats": [],
+ "stages": [
+  {"at": 0, "fx": {}, "label": "GO", "text": "Light: 300,000 km every second. Let's catch it.", "value": 0},
+  {"at": 2, "fx": {}, "label": "BOLT", "text": "Usain Bolt's top speed: 44.72 km/h", "value": 45},
+  {"at": 5.5, "fx": {}, "label": "F1 CAR", "text": "Fastest F1 car in a race: about 372 km/h", "value": 372},
+  {"at": 9, "fx": {}, "label": "BULLET", "text": "A rifle bullet: around 3,000 km/h", "value": 3000},
+  {"at": 13, "fx": {}, "label": "PARKER", "text": "Fastest thing humans built: Parker probe, 692,000 km/h", "value": 692000},
+  {"at": 17.5, "fx": {}, "label": "LIGHT", "text": "Light speed: 1,079,252,849 km/h", "value": 1079252849},
+  {"at": 21.5, "fx": {}, "label": "7.5 LAPS", "text": "7.5 laps around Earth in ONE second. Blink. Gone.", "value": 1079252849}
+ ],
+ "end": "Follow for SIM #012",
+ "youtube": {
+  "title": "What if you could run at the speed of light? #shorts",
+  "description": "Light moves 299,792 km every second: 1,079,252,849 km/h, enough to circle Earth about 7.5 times per second. Compared with Usain Bolt (44.72 km/h), the fastest F1 race speed (~372 km/h), a rifle bullet and NASA's Parker Solar Probe (692,000 km/h, the fastest object ever built). Sources: NASA, NIST, Guinness. Comment the next What If you want to see. #whatif #speedoflight #space #science #shorts",
+  "tags": ["what if", "speed of light", "speed", "space", "science", "simulation", "parker solar probe", "shorts"]
+ }
+}
