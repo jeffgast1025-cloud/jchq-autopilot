@@ -396,7 +396,7 @@ def main():
     wav = tmp / "mix.wav"
     with wave.open(str(wav), "w") as w_: w_.setnchannels(1); w_.setsampwidth(2); w_.setframerate(SR); w_.writeframes((mix * 32767).astype(np.int16).tobytes())
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", str(wav),
-                            "-vf", "vignette=angle=0.55,noise=alls=5:allf=t", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest",
+                            "-vf", "vignette=angle=0.55,noise=alls=2:allf=t", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-maxrate", "14M", "-bufsize", "28M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest",
                             "-movflags", "+faststart", a.out], stdin=subprocess.PIPE)
     nf = int(TOTAL * FPS)
     for fi in range(nf):
