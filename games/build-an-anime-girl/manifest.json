@@ -40,6 +40,10 @@
     "class": "Script"
   },
   {
+    "path": "StarterPlayer/StarterPlayerScripts/ClientMain",
+    "class": "LocalScript"
+  },
+  {
     "path": "StarterPlayer/StarterPlayerScripts/ClientMain/HUD",
     "class": "ModuleScript"
   },
