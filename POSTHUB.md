@@ -29,6 +29,12 @@ This runbook replaces POSTQ.md: it handles old studio posts too.
    `https://raw.githubusercontent.com/jeffgast1025-cloud/jchq-autopilot/postq/<docId>.mp4` answers 200. Delete the local temp file after.
 5. Post it per account (`results.<accountId>` holds each outcome; doc `status` = `posted` if all posted, `scheduled` if any are scheduled and none failed, else `failed` with the first error):
 
+### Slideshows (`format:"slides"`, SLIDES.md)
+- The post is the images in `images[]` (cover first), not a video. Step 3/4: `read_asset` each image and commit them as `<docId>/NN.jpg` on the `postq` branch; wait until every raw URL answers 200.
+- Buffer: `assets` = one `{image:{url, metadata:{altText:"<character> slide NN"}}}` per image, in order. TikTok photo posts allow up to 35 images; if Buffer refuses the count, retry once with the cover + first 19 and note it in the result. `metadata.tiktok.title` = caption line 1.
+- Browser engine: TikTok Studio upload accepts the images the same way (switch the upload to Photos).
+- After it is live, set the `anime/slides-queue` day for that doc to `status:"posted"`.
+
 ### Engine `buffer`
 - `create_post`: `channelId` = the account's `bufferChannelId`, `schedulingType:"automatic"`, `text` = caption, `assets:[{video:{url:<raw URL>}}]`.
   `mode:"shareNow"` when `at` is null or past; else `mode:"customScheduled"`, `dueAt` = `at` in America/Chicago with its offset (get_account `currentTime` shows the offset).

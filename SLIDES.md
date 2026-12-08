@@ -1,0 +1,38 @@
+# SLIDES: "one character a day" slideshows for @kaze.amvv + @yume.amvv
+
+Jeff 12-07: "instead of doing 2 edits a day on the accounts, let's do 1 edit a day and then 1 slideshow a day. And if the slideshows start to get more traction, we'll drift into more slideshows."
+Reference: vault `💯 AIOS\🎬 Anime Edits Studio\References\ref22 - one character a day slideshow\` (20 slides + Study md). Town artifact `f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70`.
+
+## Which slots
+`accounts/<id>.slotKinds` maps a slot time to `edit` or `slides` (now `12:00` edit, `18:00` slides for `tiktok` and `tiktok-anime`). This producer fills only `slides` slots, window now+70 min to now+48 h, max 2 slideshows per run (one per account). The edit fillers never touch `slides` slots.
+
+## Series rules
+- Each account runs its own series: `anime/slides-<accountId>` = `{nextDay, done:[{day, character, anime, postq, at}]}`. Day numbers count up by 1 per post, never skip, never reuse.
+- A character is used once ever across BOTH accounts (check both `done` lists + `anime/slides-queue`). Female characters with real screen time only.
+- Never a character who looks or reads as a child (e.g. Kaede Azusagawa, Anya, young Ruby/Aqua flashbacks are out). Skip a frame if it is suggestive in any way: no swimsuit/bath/underwear/fan-service shots, no low angles or body-focused crops. Faces and upper bodies, normal clothes.
+- Pick order: `anime/slides-queue.days` (planned, status `planned`) first, then the most popular unused character from the vault Library (Jeff's taste: shows he finished, see `anime/slides-pool`).
+
+## Make one slideshow
+1. Episodes: vault `🎬 Anime Edits Studio\Library\<show>\` (stage with device_stage_files; never use a shell on Jeff's computer). If the show has no episodes in the vault, mark the queue day `needs-show` and take the next character.
+2. Frames: ffmpeg scene-change sampling (`select='gt(scene,0.3)'`) over the episodes where she appears, ~300 candidates. Keep frames where she is the clear subject: one face, sharp (Laplacian variance high, no motion blur), not mid-blink, no subtitles burned in, no other big face dominating.
+   Variety: cluster by look (outfit/colour histogram + expression) and take the best of each cluster so no two slides look alike: smiling, laughing, smug, pouting, crying/serious, different outfits, different places. Story order roughly follows the show.
+3. Slides 2..25 (24 images): square 1080x1080 crops centred on her face (face detection: anime-face cascade `lbpcascade_animeface` or the largest skin-tone blob near the top; head in the upper-middle third). No AI upscaling (Jeff 12-04). JPEG q92. Small `@kaze.amvv` / `@yume.amvv` watermark bottom-right, white 50% opacity, ~28 px.
+4. Slide 1 (cover) 1080x1440 (3:4): her best full or half-body shot (brightest, most colourful frame).
+   Text, centred and readable on a phone, white with a thick black outline (no glow, no shine):
+   - top: `1 ANIME GIRL A DAY` in Bangers ~96 px; under it `DAY <n>` in Bangers ~150 px.
+   - middle-low: her name in a bold script ~120 px gold #FFD34D with a dark brown #5A2E0E outline, then `( <Anime> )` ~48 px.
+   Our own look, not a copy of the reference's "100+100 DAY" text.
+5. Self-check every image before upload (Image Safety Checklist in the vault): open each slide, drop any that is suggestive, blurry, or shows another character more than her. Need at least 15 slides after checks; otherwise mark the day `needs-show`.
+6. Caption (long, Jeff: "proper hashtags and a long description"): line 1 `Day <n> · <Name> (<Anime>)`; 2-3 short lines about her in our own words (who she is, why fans love her, no spoilers past the first arc); a question to drive comments (`Who should be Day <n+1>? 👇`); then 8-10 hashtags (#<name> #<anime> #anime #animegirl #waifu #animeedit #fyp #<account-style tag> …). Max 2200 chars.
+
+## Queue it
+- `upload_asset` each image (files under /home/claude). Write `postq/<accountId>-<YYYYMMDD>-1800`:
+  `{t, studio:"anime", src:"auto", producer:"slides", auto:true, slot:true, format:"slides", images:[{assetId, w, h}], assetId:<cover assetId>, caption, channels:[accountId], engines:{accountId:"buffer"}, at, status:"queued", results:{}, title:"Day <n> · <Name>", character, anime, day:<n>, whatsNew}`.
+  Replace a placeholder in that slot with ifVersion. Never touch a doc Jeff edited (`edited:true` / `src:"posthub"`). A real edit already sitting in a slides slot stays (it posts as is).
+- Update `anime/slides-<accountId>` (nextDay + done) and the matching `anime/slides-queue.days[]` entry to `status:"slotted"` with `postq` and `at`. Keep 6 planned days ahead in `anime/slides-queue` (add from the pool, alternating accounts).
+- Can't make it (computer offline, no episodes): placeholder doc per SLOTS.md step 5 (`format:"slides"`, `placeholder:true`), so the poster skips it.
+
+## Learn
+Each run read both accounts' `videoList` in `accounts/<id>` (slideshow posts have titles starting `Day `) and write 1-2 lessons to `anime/slides-lessons` (max 15): which characters/anime/cover styles got the most views, saves and comments per view, and how slideshows compare with the same account's edits. If slideshows beat edits on views/post for 5+ posts in a row on an account, set `council/alert` with `{t, kind:"slides-winning", account}` so the council can shift that account to 2 slideshows a day (Jeff's own words: "we'll drift into more slideshows").
+
+End with one line per account: Day n, character, slides kept, slot time (or why not).
