@@ -1,0 +1,24 @@
+{
+ "sim": 13,
+ "title": "What if you were thrown into space without a suit?",
+ "template": "body",
+ "seconds": 26,
+ "speedUp": 1,
+ "counter": {"label": "IN VACUUM", "unit": "SEC", "start": 0, "perSecond": 0, "decimals": 0},
+ "beats": [],
+ "stages": [
+  {"at": 0, "label": "15 SEC LEFT", "value": 0, "parts": ["brain", "lungs"], "text": "No suit. You have about 15 seconds. Count with me.", "fx": {"danger": 0.25}},
+  {"at": 2.5, "label": "EXHALE!", "value": 2, "parts": ["lungs"], "text": "Hold your breath and your lungs tear. Breathe out!", "fx": {"danger": 0.4}},
+  {"at": 6.5, "label": "SALIVA BOILS", "value": 9, "parts": ["skin", "skull"], "text": "No pressure: water on your tongue boils at body heat", "fx": {"danger": 0.6}},
+  {"at": 10.5, "label": "14 SEC", "value": 14, "parts": ["brain"], "text": "Brain runs out of oxygen. Lights out (NASA test, 1966)", "fx": {"danger": 0.85}},
+  {"at": 14.5, "label": "SWELLING", "value": 45, "parts": ["skin", "stomach"], "text": "Body water turns to gas. You swell up, skin holds", "fx": {"danger": 0.95}},
+  {"at": 18.5, "label": "90 SEC", "value": 90, "parts": ["heart"], "text": "Test animals survived up to 90 s in vacuum", "fx": {"danger": 1}},
+  {"at": 22, "label": "PULLED IN!", "value": 90, "parts": ["heart", "lungs"], "text": "Air back within ~90 s and you can still make it", "fx": {"danger": 0}}
+ ],
+ "end": "Follow for SIM #014",
+ "youtube": {
+  "title": "What if you were thrown into space without a suit? #shorts",
+  "description": "No suit, no pressure: you'd stay conscious for only about 10-15 seconds. You must breathe out or your lungs get damaged, saliva boils on your tongue, body water turns to gas and you swell (your skin holds you together). In a 1966 NASA vacuum chamber accident, Jim LeBlanc passed out in about 14 seconds and survived after quick repressurization. In 1960s tests, animals survived up to about 90 seconds of vacuum. Sources: Scientific American, NASA, Live Science, Aerospaceweb. Comment the next What If you want to see. #whatif #space #body #science #shorts",
+  "tags": ["what if", "space without a suit", "vacuum", "space", "body", "science", "simulation", "shorts"]
+ }
+}

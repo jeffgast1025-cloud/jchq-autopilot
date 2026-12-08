@@ -138,7 +138,10 @@ function create(spec,opt){
   const mat=(c,o)=>new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o,blending:ADD,depthWrite:false});
   const cy=mat(0x3ff0ff,.8),dim=mat(0x1fb8d0,.35);
   const parts={};const reg=(k,o)=>{(parts[k]=parts[k]||[]).push(o);return o};
-  const Wf=(geo,m,pos,scl,k)=>{const o=new THREE.LineSegments(new THREE.WireframeGeometry(geo),m.clone());o.position.set(...pos);if(scl)o.scale.set(...scl);root.add(o);if(k)reg(k,o);return o};
+  const Wf=(geo,m,pos,scl,k)=>{const o=new THREE.LineSegments(new THREE.WireframeGeometry(geo),m.clone());o.position.set(...pos);if(scl)o.scale.set(...scl);root.add(o);if(k)reg(k,o);
+   // organs get a solid glowing fill under the wireframe so they read as real shapes, not empty cages
+   if(['brain','heart','lungs','stomach'].includes(k)){const f=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:m.color.getHex(),transparent:true,opacity:.14,blending:ADD,depthWrite:false}));f.position.copy(o.position);f.scale.copy(o.scale);f.userData.fill=1;root.add(f);reg(k,f)}
+   return o};
   const Ed=(geo,m,pos,k)=>{const o=new THREE.LineSegments(new THREE.EdgesGeometry(geo),m.clone());o.position.set(...pos);root.add(o);if(k)reg(k,o);return o};
   const crv=(pts,m,k)=>{const o=new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.CatmullRomCurve3(pts).getPoints(36)),m.clone());root.add(o);if(k)reg(k,o);return o};
   const V=(a,b,c)=>new THREE.Vector3(a,b,c);
@@ -161,8 +164,9 @@ function create(spec,opt){
   const scan=ring(2.4),bases=[ring(2.6),ring(3.1)];bases.forEach(b=>b.position.y=-6.6);
   const base={};Object.keys(parts).forEach(k=>base[k]=parts[k].map(o=>o.material.color.getHex()));
   const red=new THREE.Color(0xff3b4f);
-  update=t=>{root.rotation.y=t*.35;const i=stageAt(t),st=i>=0?S0.stages[i]:null,hot=st?st.parts:[];
-   Object.keys(parts).forEach(k=>parts[k].forEach((o,j)=>{const on=hot.includes(k);const pulse=on?.6+.4*Math.sin(t*9):0;o.material.color.setHex(base[k][j]);if(on)o.material.color.lerp(red,.85);o.material.opacity=on?.6+.4*pulse:(hot.length?.25:.6)}));
+  const vio=new THREE.Color(0x9a3cff);
+  update=t=>{root.rotation.y=t*.35;const i=stageAt(t),st=i>=0?S0.stages[i]:null,hot=st?st.parts:[],dg=fxAt(t,'danger',0);
+   Object.keys(parts).forEach(k=>parts[k].forEach((o,j)=>{const on=hot.includes(k);const pulse=on?.6+.4*Math.sin(t*9):0;o.material.color.setHex(base[k][j]);if(on)o.material.color.lerp(red,.85);else if(dg>0)o.material.color.lerp(vio,dg*.7);o.material.opacity=o.userData.fill?(on?.3+.25*pulse:(hot.length?.05:.13)):(on?.6+.4*pulse:(hot.length?.25:.6))}));
    const sy=-6.5+((t*.45)%1)*14.5;scan.position.y=sy;bases.forEach((b,k)=>b.rotation.y=t*(k?-.4:.3));
    // close-up camera: glides onto the stage's hot parts (deterministic per t)
    const [fy,fd]=(()=>{const a=focusOf(i-1),b=focusOf(i),st2=i>=0?S0.stages[i]:null,k=st2?clamp((t-st2.at)/.9,0,1):1,e=k*k*(3-2*k);return [a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e]})();
@@ -249,10 +253,12 @@ function create(spec,opt){
    g.fillStyle='#ffcf3a';g.textAlign='center';g.fillText(S0.end,W/2,H-190*u);g.textAlign='left';g.globalAlpha=1}}
 
  function sunGlow(t){if(heat<.55)return;const a=clamp((heat-.55)/.45,0,1)*(.55+.08*Math.sin(t*9));const gr=g.createRadialGradient(W/2,H*.3,0,W/2,H*.3,H*.9);gr.addColorStop(0,`rgba(255,250,235,${a})`);gr.addColorStop(.6,`rgba(255,190,90,${a*.7})`);gr.addColorStop(1,`rgba(255,120,40,${a*.5})`);g.fillStyle=gr;g.fillRect(0,0,W,H)}
+ // fx.danger (0-1, any template): pulsing red edge vignette, faster as it rises (oxygen running out, vacuum, heat)
+ function danger(t){const d=fxAt(t,'danger',0);if(d<=.01)return;const a=d*(.55+.45*Math.sin(t*(4+d*8)));const gr=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);gr.addColorStop(0,'rgba(255,30,50,0)');gr.addColorStop(1,'rgba(255,30,50,'+(.7*a).toFixed(3)+')');g.fillStyle=gr;g.fillRect(0,0,W,H)}
  function blackout(t){const st=S0.template==='timeline'&&S0.stages.find(x=>+x.fx.blackout>0);if(!st)return;const a=t-st.at;if(a<0||a>1.1)return;
   if(a<.25){g.fillStyle=`rgba(255,248,225,${.85*(1-a/.25)})`;g.fillRect(0,0,W,H)}
   const k=clamp(a/.7,0,1),x=W*(1-k*1.4);const gr=g.createLinearGradient(x,0,x+W*.4,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(0,0,0,${.75*(1-clamp((a-.7)/.4,0,1))})`);g.fillStyle=gr;g.fillRect(x,0,W*1.4,H)}
- function render(t){t=clamp(t,0,S0.seconds);update(t);if(opt&&opt.fov){cam.fov=opt.fov;cam.updateProjectionMatrix()}R.render(scene,cam);g.drawImage(gl,0,0);blackout(t);sunGlow(t);if(!(opt&&opt.hud===false))overlay(t)}
+ function render(t){t=clamp(t,0,S0.seconds);update(t);if(opt&&opt.fov){cam.fov=opt.fov;cam.updateProjectionMatrix()}R.render(scene,cam);g.drawImage(gl,0,0);blackout(t);danger(t);sunGlow(t);if(!(opt&&opt.hud===false))overlay(t)}
  return {canvas:out,duration:S0.seconds,spec:S0,render,value,stageAt,dispose(){R.dispose()}}}
 window.SimEngine={create,norm};
 })();
