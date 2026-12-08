@@ -2,6 +2,7 @@
 local Players=game:GetService("Players")
 local Marketplace=game:GetService("MarketplaceService")
 local Policy=game:GetService("PolicyService")
+local Run=game:GetService("RunService")
 local M={}
 local C,H,R,D,ctx
 local rng=Random.new()
@@ -9,7 +10,7 @@ local randomAllowed={}
 local passPrompts={}
 local productPrompts={}
 local function day() return math.floor(os.time()/86400) end
-function M:CanRandom(pl) return randomAllowed[pl]==true end
+function M:CanRandom(pl) return (Run:IsStudio() and D:IsMemoryMode(pl)) or randomAllowed[pl]==true end
 local function verifyPolicy(pl)
  local ok,info=pcall(Policy.GetPolicyInfoForPlayerAsync,Policy,pl)
  randomAllowed[pl]=ok and info and info.ArePaidRandomItemsRestricted==false or false
@@ -30,7 +31,7 @@ local function event(pl,name,amount,isPass,key)
  if amount>=500 then ctx.SystemChat("[DONATION] "..pl.DisplayName.." spent R$"..C.FormatNumber(amount).."!",C.UI.Gold) end
  end
  local board=ctx.GetService("LeaderboardService")
- if board then board:RecordPurchase(pl,data) end
+ if board then local ok,err=pcall(board.RecordPurchase,board,pl,data) if not ok then warn("[Monetization] Board purchase update:",err) end end
 end
 local function rare(pl,id)
  local chair=H.Get(id)
@@ -64,7 +65,7 @@ local function productAllowed(pl,key)
  if not p or not def then return false,"Unknown product" end
  if def.id<=0 then return false,"This product is not configured" end
  if not D:CanPurchase(pl) then return false,"Purchases unavailable in this session" end
- if (def.randomizedBenefit or key=="Reroll3" or key=="DealRerolls") and not M:CanRandom(pl) then return false,"Paid random items unavailable for this account" end
+ if (def.randomizedBenefit or key=="Reroll3" or key=="DealRerolls" or def.reward.powerups and def.reward.powerups.REROLL) and not M:CanRandom(pl) then return false,"Paid random items unavailable for this account" end
  local offer=getOffer(p)
  if def.oneTimeGroup=="StarterPack" and (offer.starterPurchased or offer.starterKey~=key) then return false,"Offer expired or already owned" end
  if key=="DealRerolls" or key=="DealChair" then if offer.dealKey~=key or p.dealClaims[tostring(offer.dealRotation)] then return false,"Deal expired or already claimed" end end
