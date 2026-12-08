@@ -3,7 +3,7 @@ local C = {}
 local rgb=Color3.fromRGB
 C.GameName="Build an Anime Girl"
 C.Season="CHRISTMAS"
-C.Version=3
+C.Version=4
 C.TableCount=6
 C.Modes={1,2,3}
 C.TablesPerMode=2
@@ -11,7 +11,8 @@ C.GuidanceDistance=180
 C.BoardPreviewInStudio=true
 C.QueueTimeout=8
 C.MatchCountdown=3
-C.TurnDuration=12
+C.TurnDuration=10
+C.StudioQueueTimeout=5
 C.TurnsPerPlayer=5
 C.RematchTimeout=30
 C.RollDuration=2.2
@@ -30,8 +31,8 @@ C.StartingXP=0
 C.StartingChair="classic"
 C.BotPrefix="[BOT] "
 C.AFKMissedTurns=2
-C.StatOrder={"CUTENESS","AURA","BRAINS","STRENGTH","RIZZ"}
-C.StatColors={CUTENESS=rgb(255,105,180),AURA=rgb(168,100,255),BRAINS=rgb(64,185,255),STRENGTH=rgb(255,83,90),RIZZ=rgb(255,196,65)}
+C.StatOrder={"LOOKS","IQ","AURA","RIZZ","STRENGTH"}
+C.StatColors={LOOKS=rgb(255,105,180),AURA=rgb(168,100,255),IQ=rgb(64,185,255),STRENGTH=rgb(255,83,90),RIZZ=rgb(255,196,65)}
 C.Rewards={WinCoins=100,WinXP=40,LoseCoins=25,LoseXP=10,DrawCoins=50,DrawXP=20,VIPCoinMultiplier=1.5,MinimumRewardTurns=5,RewardBotMatches=true,CountBotWinsOnLeaderboard=true}
 C.WinStreakRewards={[5]={coins=250,chair="champion",title="streak5"},[10]={coins=750,chair="royal",title="streak10"},[25]={coins=2500,chair="celestial",title="streak25"}}
 C.LevelBaseXP=100
@@ -46,27 +47,31 @@ function C.GetLevel(xp)
 end
 C.Grades={{name="S+",minimum=95,color=rgb(255,215,65)},{name="S",minimum=90,color=rgb(255,80,140)},{name="A",minimum=80,color=rgb(174,90,255)},{name="B",minimum=70,color=rgb(70,160,255)},{name="C",minimum=60,color=rgb(75,220,140)},{name="D",minimum=0,color=rgb(165,170,185)}}
 function C.GetGrade(s) for _,g in ipairs(C.Grades) do if s>=g.minimum then return g.name,g.color end end return "D",C.Grades[6].color end
-C.CardRarityOrder={"Common","Rare","Epic","Legendary","Mythical","TROLL","CORRUPTED"}
+C.CardRarityOrder={"Common","Rare","Epic","Legendary","Mythic","GOD","TROLL","CORRUPTED"}
 C.Rarities={}
 local function rarity(n,w,s,a,b,col,rank) C.Rarities[n]={weight=w,stars=s,minStat=a,maxStat=b,color=col,rank=rank} end
-rarity("Common",55,1,20,55,rgb(164,170,183),1)
+rarity("Common",54.5,1,20,55,rgb(164,170,183),1)
 rarity("Rare",25,2,40,70,rgb(55,150,255),2)
 rarity("Epic",12,3,55,82,rgb(173,80,255),3)
 rarity("Legendary",5,4,70,92,rgb(255,194,43),4)
-rarity("Mythical",1.5,5,85,100,rgb(255,45,125),5)
+rarity("Mythic",1.5,5,85,100,rgb(255,45,125),5)
+rarity("GOD",.5,6,95,110,rgb(255,225,110),6)
+rarity("Mythical",0,5,85,100,rgb(255,45,125),5)
 rarity("TROLL",1,1,1,15,rgb(103,220,80),0)
 rarity("CORRUPTED",.5,6,1,120,rgb(255,38,75),6)
 rarity("Secret",0,6,85,100,rgb(65,255,220),6)
 C.Rarities.Mythical.rainbow=true
+C.Rarities.Mythic.rainbow=true
+C.Rarities.GOD.rainbow=true
 C.Rarities.Secret.rainbow=true
 C.Rarities.CORRUPTED.glitch=true
 local rainbow={}
 for i=0,6 do table.insert(rainbow,ColorSequenceKeypoint.new(i/6,Color3.fromHSV(i/6,.85,1))) end
 C.RainbowColors=ColorSequence.new(rainbow)
-C.Luck={PassMultiplier=2,BoostMultiplier=2,BoostDuration=900,MaximumMultiplier=4,BoostedRarities={Legendary=true,Mythical=true,CORRUPTED=true}}
-C.PowerupOrder={"REROLL","STEAL","LOCK","REVEAL"}
+C.Luck={PassMultiplier=2,BoostMultiplier=2,BoostDuration=900,MaximumMultiplier=4,BoostedRarities={Legendary=true,Mythic=true,GOD=true,CORRUPTED=true}}
+C.PowerupOrder={"REROLL","PEEK","STEAL"}
 C.Powerups={}
-for i,k in ipairs(C.PowerupOrder) do C.Powerups[k]={name=k,description=({"Replace current roll","Swap matching filled rows","Protect a filled row","Preview next roll"})[i],color=({rgb(80,155,255),rgb(255,75,95),rgb(255,195,65),rgb(160,90,255)})[i],coinPrice=({150,350,125,100})[i],defaultCount=1} end
+for i,k in ipairs(C.PowerupOrder) do C.Powerups[k]={name=k,description=({"Replace current roll","Reveal one stat","Swap matching filled rows"})[i],color=({rgb(80,155,255),rgb(160,90,255),rgb(255,75,95)})[i],coinPrice=({150,100,350})[i],defaultCount=1} end
 C.NormalPowerupUses=1
 C.ExtraPowerupUses=2
 C.PassOrder={"VIP","DoubleLuck","ExtraPowerups","AllPasses"}
@@ -75,8 +80,8 @@ C.Products={}
 local function product(k,n,p,r,d,random,group) C.Products[k]={id=0,name=n,price=p,reward=r,destination=d,randomizedBenefit=random,oneTimeGroup=group} end
 product("Reroll3","3 Rerolls",19,{powerups={REROLL=3}},"Powerups")
 product("Steal1","1 Steal",29,{powerups={STEAL=1}},"Powerups")
-product("Lock1","1 Lock",9,{powerups={LOCK=1}},"Powerups")
-product("Reveal3","3 Reveals",9,{powerups={REVEAL=3}},"Powerups")
+product("Lock1","1 Peek",9,{powerups={PEEK=1}},"Powerups")
+product("Reveal3","3 Peeks",9,{powerups={PEEK=3}},"Powerups")
 product("LuckBoost","15 Minute Luck Boost",49,{luckSeconds=900},"Shop",true)
 product("Coins1000","1,000 Coins",19,{coins=1000},"Coins")
 product("Coins5000","5,000 Coins",79,{coins=5000},"Coins")
@@ -106,7 +111,7 @@ local function prize(n,w,r,reward) table.insert(C.SpinPrizes,{name=n,weight=w,ra
 prize("250 Coins",30,"Common",{coins=250})
 prize("500 Coins",22,"Rare",{coins=500})
 prize("3 Rerolls",15,"Rare",{powerups={REROLL=3}})
-prize("2 Locks",10,"Rare",{powerups={LOCK=2}})
+prize("2 Peeks",10,"Rare",{powerups={PEEK=2}})
 prize("15m Luck Boost",10,"Epic",{luckSeconds=900})
 prize("Snow Chair",7,"Common",{chair="snow"})
 prize("Gingerbread Chair",4,"Epic",{chair="gingerbread"})
@@ -181,6 +186,10 @@ C.Sounds={
  QuestComplete="rbxassetid://9125644410",
  NewCard="rbxassetid://9125644410",
 }
+C.Sounds.Mythic=C.Sounds.Mythical
+C.Sounds.GOD=C.Sounds.Mythical
+C.Sounds.Peek=C.Sounds.Reveal
+C.Images.LOOKS="" C.Images.IQ="" C.Images.PEEK="" C.Images.Mythic="" C.Images.GOD=""
 C.MusicVolume=.2
 C.SoundVolume=.65
 C.UIVolume=.55
