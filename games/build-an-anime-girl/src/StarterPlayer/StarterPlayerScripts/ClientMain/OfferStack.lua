@@ -17,7 +17,9 @@ function O.Start(U)
  local wheel=U.Panel("LuckySpin","LUCKY SPIN",C.UI.Purple,UDim2.fromOffset(650,650))
  local disk=U.New("Frame",wheel.content,{Size=UDim2.fromOffset(400,400),AnchorPoint=Vector2.new(.5,0),Position=UDim2.new(.5,0,0,0),BackgroundColor3=C.UI.Secondary,BorderSizePixel=0}) U.Round(disk,200)
  U.New("UIStroke",disk,{Thickness=6,Color=C.UI.Gold})
- for i,p in ipairs(C.SpinPrizes) do local a=(i-1)*math.pi*2/#C.SpinPrizes local tile=U.New("Frame",disk,{Size=UDim2.fromOffset(115,60),AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5+math.sin(a)*.34,.5-math.cos(a)*.34),Rotation=math.deg(a),BackgroundColor3=C.Rarities[p.rarity].color,BorderSizePixel=0}) U.Round(tile,9) U.Text(tile,p.name,UDim2.fromScale(.96,.9),UDim2.fromScale(.02,.05),C.UI.Panel) end
+ -- Equal visual wedges; the displayed weights give actual prize probabilities.
+ for i=0,107 do local angle=i*2*math.pi/108 local index=math.floor((i+6)%108/12)+1 local prize=C.SpinPrizes[index] local ray=U.New("Frame",disk,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5+math.sin(angle)*.235,.5-math.cos(angle)*.235),Size=UDim2.fromOffset(13,188),Rotation=math.deg(angle),BackgroundColor3=C.Rarities[prize.rarity].color:Lerp(C.UI.Panel,.28),BorderSizePixel=0}) end
+ for i,p in ipairs(C.SpinPrizes) do local a=(i-1)*math.pi*2/#C.SpinPrizes local tile=U.New("Frame",disk,{Size=UDim2.fromOffset(115,60),AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5+math.sin(a)*.34,.5-math.cos(a)*.34),Rotation=math.deg(a),BackgroundColor3=C.Rarities[p.rarity].color,BorderSizePixel=0}) U.Round(tile,9) U.Text(tile,p.name.."\n"..p.weight.."%",UDim2.fromScale(.96,.9),UDim2.fromScale(.02,.05),C.UI.Panel) end
  U.Text(wheel.content,"▼",UDim2.fromOffset(45,45),UDim2.new(.5,-22,0,-16),C.UI.Gold).ZIndex=3
  local prize=U.Text(wheel.content,"",UDim2.new(1,0,0,40),UDim2.fromOffset(0,407),C.UI.Gold)
  local busy=false
@@ -41,9 +43,11 @@ function O.Start(U)
  offer("StarterPack","STARTER PACK",C.UI.Gold,function(f)
  local p=U.profile if not p then return end
  if p.starterPack.purchased then line(f,"OWNED") return end
- local key=os.time()-p.firstJoin<C.StarterPackDuration and "StarterPack" or "StarterFinal"
- U.Icon(f,"StarterPack",UDim2.new(1,0,0,110),nil,C.UI.Gold)
- line(f,"Candy Cane Chair  •  1,000 coins  •  3 rerolls")
+ local age=os.time()-p.firstJoin
+ if age>=C.StarterPackDuration+C.StarterFinalDuration then line(f,"OFFER EXPIRED") return end
+ local key=age<C.StarterPackDuration and "StarterPack" or "StarterFinal"
+ local rewards=U.New("Frame",f,{Size=UDim2.new(1,0,0,150),BackgroundTransparency=1})
+ for i,k in ipairs({"Inventory","Coin","REROLL"}) do U.Icon(rewards,k,UDim2.new(1/3,-12,0,100),UDim2.new((i-1)/3,6,0,0),C.UI.Gold) U.Text(rewards,({"RARE","1,000","×3"})[i],UDim2.new(1/3,-12,0,35),UDim2.new((i-1)/3,6,0,105),C.UI.Gold) end
  U.Button(f,"R$"..C.Products[key].price,UDim2.new(1,0,0,55),nil,C.UI.Gold,function() U.Request(R.Actions.BuyProduct,{key=key}) end)
  end)
  offer("TinyDeal","R$3 DEAL",C.UI.Accent,function(f) local key=C.GetDeal(os.time()) U.Icon(f,"TinyDeal",UDim2.new(1,0,0,110),nil,C.UI.Accent) line(f,C.Products[key].name) U.Button(f,"R$3",UDim2.new(1,0,0,55),nil,C.UI.Accent,function() U.Request(R.Actions.BuyProduct,{key=key}) end) end)
