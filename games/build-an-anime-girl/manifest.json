@@ -32,6 +32,10 @@
     "class": "ModuleScript"
   },
   {
+    "path": "ServerScriptService/LeaderboardService",
+    "class": "ModuleScript"
+  },
+  {
     "path": "ServerScriptService/Main",
     "class": "Script"
   },
