@@ -4,7 +4,8 @@ Left = before (warm), right = after (cold), jagged split, DAY-style stamps top c
 import sys, argparse
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance, ImageOps
 ap = argparse.ArgumentParser(); ap.add_argument("left"); ap.add_argument("right"); ap.add_argument("ls"); ap.add_argument("rs"); ap.add_argument("out")
-ap.add_argument("--top", default=""); a = ap.parse_args()
+ap.add_argument("--top", default=""); ap.add_argument("--full", action="store_true", help="scene frames (sky, ground): fill each side with the frame instead of keying a subject out of black space")
+a = ap.parse_args()
 W, H = 1280, 720
 FONT = "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf"
 def font(s):
@@ -33,12 +34,23 @@ mask = Image.new("L", (W, H), 0); d = ImageDraw.Draw(mask)
 pts = [(W * .52, 0), (W * .47, H * .33), (W * .55, H * .38), (W * .46, H * .70), (W * .53, H * .74), (W * .48, H)]
 d.polygon([(0, 0)] + pts + [(0, H)], fill=255)
 bg = Image.composite(warm, cold, mask)
-li, ri = subject(a.left, False), subject(a.right, True)
-L_ = Image.new("RGBA", (W, H)); L_.paste(li, (-10, 70), li)
-R_ = Image.new("RGBA", (W, H)); R_.paste(ri, (W - 640, 70), ri)
-bg = bg.convert("RGBA")
-bg.alpha_composite(Image.composite(L_, Image.new("RGBA", (W, H)), mask))
-bg.alpha_composite(Image.composite(R_, Image.new("RGBA", (W, H)), ImageOps.invert(mask)))
+def fill(path, side_x, zoom=1.6, fx=.5, fy=.3):
+    """frame scaled by zoom, its focus point (fx, fy) (the subject) placed at the centre of its half"""
+    im = Image.open(path).convert("RGB"); w, h = im.size; s = max(W / w, H / h) * zoom
+    im = im.resize((int(w * s), int(h * s)), Image.LANCZOS)
+    out = Image.new("RGB", (W, H)); out.paste(im, (int(side_x - im.width * fx), int(H * .5 - im.height * fy)))
+    return ImageEnhance.Color(ImageEnhance.Contrast(out).enhance(1.15)).enhance(1.3)
+if a.full:
+    bg = Image.composite(fill(a.left, W * .25, 1.15, .5, .45), fill(a.right, W * .75, 1.4, .5, .38), mask).convert("RGBA")
+    li = ri = None
+else:
+    li, ri = subject(a.left, False), subject(a.right, True)
+if li is not None:
+    L_ = Image.new("RGBA", (W, H)); L_.paste(li, (-10, 70), li)
+    R_ = Image.new("RGBA", (W, H)); R_.paste(ri, (W - 640, 70), ri)
+    bg = bg.convert("RGBA")
+    bg.alpha_composite(Image.composite(L_, Image.new("RGBA", (W, H)), mask))
+    bg.alpha_composite(Image.composite(R_, Image.new("RGBA", (W, H)), ImageOps.invert(mask)))
 bg = bg.convert("RGB")
 d = ImageDraw.Draw(bg)
 d.line(pts, fill=(255, 255, 255), width=10, joint="curve")

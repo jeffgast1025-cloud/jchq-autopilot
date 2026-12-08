@@ -7,7 +7,7 @@ function norm(s){s=s&&typeof s==='object'?s:{};const c=s.counter||{};
  const tpl=['speed','scale','timeline','body'].includes(s.template)?s.template:'speed';
  return {sim:clamp(Math.round(num(s.sim,1)),1,9999),title:String(s.title||'What if you ran 1 km/h faster every second?').slice(0,90),
   template:tpl,setting:['track','city','beach'].includes(s.setting)?s.setting:(tpl==='speed'?'track':'beach'),
-  subject:['moon','sun','ball','planet'].includes(s.subject)?s.subject:'moon',
+  subject:['moon','sun','ball','planet'].includes(s.subject)?s.subject:'moon',ref:Number.isFinite(+s.ref)&&+s.ref>0?+s.ref:null,brkMin:clamp(num(s.brkMin,0),0,1),brkMax:clamp(num(s.brkMax,1),0,1),
   seconds:clamp(num(s.seconds,24),8,60),speedUp:clamp(num(s.speedUp,4),.1,10000),
   counter:{label:String(c.label||(tpl==='speed'?'SPEED':'DISTANCE')).slice(0,26).toUpperCase(),unit:String(c.unit||(tpl==='speed'?'KM/H':'KM')).slice(0,10).toUpperCase(),
    start:num(c.start,0),perSecond:num(c.perSecond,1),decimals:clamp(Math.round(num(c.decimals,1)),0,3),
@@ -179,7 +179,7 @@ function create(spec,opt){
    B(40,.42,6,0xd8c490,0,0,-30);for(let i=0;i<10;i++){const p=new THREE.Group();p.position.set(-40+i*9+rnd()*3,0,-10-rnd()*18);scene.add(p);B(.5,7,.5,0x9a6b3a,0,3.5,0,p);for(let k=0;k<5;k++){const lf=B(4,.2,1,0x2f9a3a,Math.cos(k*1.25)*1.6,7,Math.sin(k*1.25)*1.6,p);leaves.push(lf);lf.rotation.y=-k*1.25;lf.rotation.z=.3}}
    B(.4,10,.4,0x666666,14,5,-4);B(3,.3,.6,0x666666,14,10,-4);
    const fw=new THREE.Group();fw.position.set(40,0,-45);scene.add(fw);const wheel=new THREE.Mesh(new THREE.TorusGeometry(12,.5,8,40),L(0xff5c8a));wheel.position.y=14;fw.add(wheel);
-  }else{for(let i=0;i<40;i++){const h=8+rnd()*40,x=(i%10-5)*14+rnd()*4,z=-30-Math.floor(i/10)*22;B(10,h,10,[0x2f5bd8,0x8e5cf7,0x16b8a6,0xff8a1f][i%4],x,h/2,z)}}
+  }else{const wide=W>H;for(let i=0;i<40;i++){const h=8+rnd()*40,x=(i%10-5)*14+rnd()*4,z=-30-Math.floor(i/10)*22;if(wide&&Math.abs(x+4)<34)continue;/* 16:9 long-form: open sky lane so the Moon is never behind towers */B(10,wide?h*.7:h,10,[0x2f5bd8,0x8e5cf7,0x16b8a6,0xff8a1f][i%4],wide?x*1.35:x,(wide?h*.7:h)/2,z)}}
   const people=[];for(let i=0;i<60;i++){const a=avatar([0xff3d6e,0x2f7bff,0xffd23f,0x2fd16a,0xffffff][i%5]);a.scale.setScalar(.45);a.position.set((rnd()-.5)*50,0,-2-rnd()*26);a.rotation.y=rnd()*6.28;scene.add(a);people.push({a,ph:rnd()*6,dir:a.rotation.y})}
   const col={moon:0xd9d9e0,sun:0xffc23a,ball:0xff6a3d,planet:0x6fa8ff}[S0.subject];
   const orb=new THREE.Group();scene.add(orb);
@@ -197,12 +197,12 @@ function create(spec,opt){
   const roche=S0.stages.find(x=>x.v!=null&&x.v<=18400*1.01),tR=roche?roche.at:1e9,tEnd=S0.seconds-1.6;
   body.material.transparent=true;
   update=t=>{const k=t/S0.seconds;let e=Math.pow(k,2.2);const staged=S0.stages.some(x=>x.v!=null);
-   if(staged){const v=Math.max(1,value(t)),v0=S0.stages[0].v||v;e=clamp(Math.log(v0/v)/Math.log(v0/1500),0,1)}
-   const brk=staged?clamp((t-tR)/Math.max(.5,tEnd-tR),0,1):0;
+   if(staged){const v=Math.max(1,value(t)),v0=S0.ref||S0.stages[0].v||v;e=clamp(Math.log(v0/v)/Math.log(v0/1500),0,1)}
+   const brk=clamp(staged?clamp((t-tR)/Math.max(.5,tEnd-tR),0,1):0,S0.brkMin,S0.brkMax);
    ringM.children.forEach(m=>m.material.opacity=m.userData.o*clamp((brk-.25)/.6,0,1));
    cracks.forEach((c,i)=>c.material.opacity=clamp(brk*3-i*.15,0,1)*(.75+.25*Math.sin(t*14+i)));
    body.material.opacity=1;halo.material.opacity=.55*(1-brk);
-   let size=.06*Math.pow(60,e);if(staged){const v0=S0.stages[0].v||1;size=1.6*Math.pow(v0/Math.max(1,value(t)),.29)*(1-.45*brk)}orb.scale.setScalar(size);orb.position.set(-8+e*6,40+e*20,-260+e*120);orb.rotation.y=t*.1;
+   let size=.06*Math.pow(60,e);if(staged){const v0=S0.ref||S0.stages[0].v||1;size=1.6*Math.pow(v0/Math.max(1,value(t)),.29)*(1-.45*brk)}orb.scale.setScalar(size);orb.position.set(-8+e*6,40+e*20,-260+e*120);orb.rotation.y=t*.1;
    debris.forEach((d,i)=>{const on=brk>i/140;d.m.visible=on;if(!on)return;const q=clamp(brk-i/140,0,1);const r=size*10*(.9+q*5*d.sp);d.m.position.set(orb.position.x+d.dir.x*r,orb.position.y+d.dir.y*r,orb.position.z+d.dir.z*r);d.m.rotation.set(t*d.rx,t*d.ry,0);d.m.scale.setScalar(size*1.3)});
    scene.background.setHSL(.56-e*.08,.75,.78-e*.25);scene.fog.color.copy(scene.background);
    hemi.intensity=.7-e*.25;

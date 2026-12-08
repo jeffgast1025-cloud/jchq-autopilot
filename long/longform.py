@@ -17,12 +17,13 @@ here = Path(__file__).parent.resolve()
 spec = json.load(open(a.spec))
 tmp = Path(tempfile.mkdtemp())
 SR = 44100
-GAP, CARD, TITLE, END, TAIL = 0.5, 3.0, 3.2, 7.0, 1.2
+GAP, CARD, TITLE, END, TAIL = 0.5, 2.4, 2.2, 7.0, 1.2   # 12-07: shorter title/chapter cards (AVD 13% on LONG #001: dead air early)
+EMPH_PAUSE, EMPH_SLOW = 0.4, 1.12  # line.emph: beat of silence before a payoff line + slower read
 
 # ---------- narration (one wav per line, so captions + stages sync to the voice)
-def tts(text, i):
+def tts(text, i, slow=1.0):
     p = tmp / f"v{i:03d}.wav"
-    subprocess.run([sys.executable, "-m", "piper", "-m", a.voice, "--length-scale", str(a.speed), "--sentence-silence", "0.1", "-f", str(p)],
+    subprocess.run([sys.executable, "-m", "piper", "-m", a.voice, "--length-scale", str(round(a.speed * slow, 3)), "--sentence-silence", "0.1", "-f", str(p)],
                    input=text.encode(), check=True, capture_output=True)
     w = wave.open(str(p)); x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768; sr = w.getframerate()
     # resample to 44.1k (linear) and trim silence edges
@@ -36,9 +37,10 @@ caps = []           # {t0,t1,text,speak}
 segs, marks, chapters = [], [], []
 T, li = 0.0, 0
 
-def say(text):
+def say(text, emph=False):
     global T, li
-    x = tts(text, li); li += 1; d = len(x) / SR
+    if emph: T += EMPH_PAUSE
+    x = tts(text, li, EMPH_SLOW if emph else 1.0); li += 1; d = len(x) / SR
     voice.append((T, x)); caps.append({"t0": T, "t1": T + d + GAP * .8, "text": text, "speak": d})
     T += d + GAP
     return d
@@ -54,7 +56,7 @@ for ci, ch in enumerate(spec["chapters"]):
 # 1) hook: fast clips of later chapters under the hook narration
 hook_lines = spec.get("hook", [])
 for h in hook_lines:
-    t0 = T; d = say(h["text"]); cidx, st = h.get("clip", [0, 0])
+    t0 = T; d = say(h["text"], h.get("emph", False)); cidx, st = h.get("clip", [0, 0])
     segs.append({"kind": "clip", "t0": t0, "t1": T, "ch": min(cidx, len(plan_ch) - 1), "stage": int(st)})
 # 2) title card
 segs.append({"kind": "title", "t0": T, "t1": T + TITLE, "ch": 0, "simT": 0.5, "text": spec["title"].split("?")[0] + "?", "sub": spec["title"].split("?")[1].strip(" ()") if "?" in spec["title"] else ""})
@@ -65,7 +67,7 @@ for ci, ch in enumerate(spec["chapters"]):
     segs.append({"kind": "card", "t0": T, "t1": T + CARD, "ch": ci}); T += CARD
     start = T; starts = []
     for ln in ch["lines"]:
-        starts.append(T); say(ln["text"])
+        starts.append(T + (EMPH_PAUSE if ln.get("emph") else 0)); say(ln["text"], ln.get("emph", False))
     dur = T - start + TAIL; T += TAIL
     simsec = min(59.0, max(8.0, dur)); rate = simsec / dur
     stages = []
@@ -182,7 +184,7 @@ with sync_playwright() as p:
         ff.stdin.write(base64.b64decode(d.split(",")[1]))
         if i % 1800 == 0: print(f"frame {i}/{nfr}", flush=True)
     # thumbnail stills: chapter 1 sunny Earth and the frozen final chapter (for the split thumbnail)
-    for nm, ci, st in (("sunny", 0, 0.5), ("frozen", 4, 50.0), ("final", len(plan_ch) - 2, 30.0)):
+    for nm, ci, st in spec.get("stills") or (("sunny", 0, 0.5), ("frozen", 4, 50.0), ("final", len(plan_ch) - 2, 30.0)):
         d = pg.evaluate("a=>still(a[0],a[1],0)", [ci, st]); Path(a.out).with_name(Path(a.out).stem + f"_still_{nm}.jpg").write_bytes(base64.b64decode(d.split(",")[1]))
     b.close()
     if errs: print("page errors:", errs[:5])

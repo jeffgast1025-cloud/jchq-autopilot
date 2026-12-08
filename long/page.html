@@ -9,7 +9,14 @@ function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.
 function fmt(v,d){if(Math.abs(v)<.5/Math.pow(10,d))v=0;return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
 window.setup=(plan)=>{P=plan;W=plan.W;H=plan.H;C=document.createElement('canvas');C.width=W;C.height=H;g=C.getContext('2d');document.body.appendChild(C);
  E=plan.chapters.map(ch=>SimEngine.create(ch.spec,{width:W,height:H,hud:false,fov:ch.fov||0}));return {n:E.length}};
-function simFrame(ci,st,dim){E[ci].render(st);g.fillStyle='#02040a';g.fillRect(0,0,W,H);g.drawImage(E[ci].canvas,0,P.chapters[ci].fov?-H*.07:0);if(dim){g.fillStyle=`rgba(4,8,20,${dim})`;g.fillRect(0,0,W,H)}}
+function simFrame(ci,st,dim,cz){E[ci].render(st);g.fillStyle='#02040a';g.fillRect(0,0,W,H);const z=cz?cz.z:1,ox=cz?cz.x:0,oy=cz?cz.y:0;
+ g.save();g.translate(W/2+ox,H/2+oy);g.scale(z,z);g.drawImage(E[ci].canvas,-W/2,-H/2+(P.chapters[ci].fov?-H*.07:0));g.restore();if(dim){g.fillStyle=`rgba(4,8,20,${dim})`;g.fillRect(0,0,W,H)}}
+/* 2D camera (LESSONS 12-07): every chapter drifts in its own direction (push in / pull out / pan) so no two chapters look alike,
+   each stage hit adds a short punch-in, hook clips open on a hard punch-zoom. Zoom never drops below 1 (no black edges). */
+function camOf(seg,lt){const dur=Math.max(1,seg.t1-seg.t0),p=clamp(lt/dur,0,1),d=seg.ch%4,u=H/720;
+ let z=d===1?1.14-.10*p:1.04+.10*p;const x=(d===2?-1:d===3?1:0)*40*u*(p-.5),y=(d===0?-14:d===1?10:0)*u*p;
+ (seg.stageTimes||[]).forEach(ts=>{const a=seg.t0+lt-ts;if(a>=0&&a<.6)z+=.05*Math.sin(Math.PI*clamp(a/.6,0,1))*(1-a/.6+.2)});
+ const maxPan=(z-1)*W/2;return {z,x:clamp(x,-maxPan,maxPan),y:clamp(y,-(z-1)*H/2,(z-1)*H/2)}}
 function vignette(){const gr=g.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=gr;g.fillRect(0,0,W,H)}
 function outlined(text,x,y,font,fill,lw){g.font=font;g.lineJoin='round';g.miterLimit=2;g.lineWidth=lw;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(text,x,y);g.fillStyle=fill;g.fillText(text,x,y)}
 function hud(seg,lt){const u=H/720,ch=P.chapters[seg.ch],sp=E[seg.ch].spec,st=seg.simT0+lt*seg.rate;
@@ -50,8 +57,8 @@ function endCard(seg,lt){const u=H/720;simFrame(seg.ch,seg.simT,.55);vignette();
  // empty frames where YouTube end-screen elements sit
  g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3*u;g.setLineDash([10*u,8*u]);rr(W*.1,H*.38,W*.38,H*.38,16*u);g.stroke();rr(W*.56,H*.38,W*.34,H*.38,16*u);g.stroke();g.setLineDash([])}
 window.frame=(T)=>{const seg=P.segs.find(s=>T>=s.t0&&T<s.t1)||P.segs[P.segs.length-1];const lt=T-seg.t0;
- if(seg.kind==='sim'){simFrame(seg.ch,seg.simT0+lt*seg.rate);vignette();hud(seg,lt);captions(T);progress(T)}
- else if(seg.kind==='clip'){simFrame(seg.ch,seg.simT+lt*1.2);vignette();const f=clamp(lt/.12,0,1);if(f<1){g.fillStyle=`rgba(255,255,255,${.5*(1-f)})`;g.fillRect(0,0,W,H)}captions(T)}
+ if(seg.kind==='sim'){simFrame(seg.ch,seg.simT0+lt*seg.rate,0,camOf(seg,lt));vignette();hud(seg,lt);captions(T);progress(T)}
+ else if(seg.kind==='clip'){const pk=1-ease(clamp(lt/.45,0,1));simFrame(seg.ch,seg.simT+lt*1.2,0,{z:1.06+.22*pk+.025*lt,x:0,y:0});vignette();const f=clamp(lt/.12,0,1);if(f<1){g.fillStyle=`rgba(255,255,255,${.5*(1-f)})`;g.fillRect(0,0,W,H)}captions(T)}
  else if(seg.kind==='card')card(seg,lt);
  else if(seg.kind==='title'){titleCard(seg,lt)}
  else if(seg.kind==='end'){endCard(seg,lt);captions(T)}
