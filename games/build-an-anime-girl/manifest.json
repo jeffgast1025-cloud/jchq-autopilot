@@ -28,6 +28,10 @@
     "class": "ModuleScript"
   },
   {
+    "path": "ServerScriptService/MonetizationService",
+    "class": "ModuleScript"
+  },
+  {
     "path": "ServerScriptService/Main",
     "class": "Script"
   },
