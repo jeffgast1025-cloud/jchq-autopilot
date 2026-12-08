@@ -38,5 +38,25 @@
   {
     "path": "StarterPlayer/StarterPlayerScripts/ClientMain/OfferStack",
     "class": "ModuleScript"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/ClientMain/MatchUI",
+    "class": "ModuleScript"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/ClientMain/Shop",
+    "class": "ModuleScript"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/ClientMain/Inventory",
+    "class": "ModuleScript"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/ClientMain/Collection",
+    "class": "ModuleScript"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/ClientMain/Quests",
+    "class": "ModuleScript"
   }
 ]
