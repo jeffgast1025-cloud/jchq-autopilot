@@ -122,13 +122,30 @@ D.Changed:Connect(function(pl,p,reason) if reason=="title" then title(pl,p) end 
 assert(#G.NormalPool==40 and #G.Index==86 and #H.List==31)
 D:Start()
 task.spawn(function()
- local names={"LeaderboardService","MonetizationService","MatchService"}
- for _,n in ipairs(names) do if not SS:FindFirstChild(n) then print("[Main] Foundation ready; missing "..n) return end end
- local world=workspace:WaitForChild(C.World.FolderName,30) if not world then return end
- local deadline=os.clock()+30 while not world:GetAttribute("Ready") and os.clock()<deadline do task.wait(.1) end
- if not world:GetAttribute("Ready") then return end
+ local world=workspace:WaitForChild(C.World.FolderName,30)
+ if not world then warn("[Main] Match map missing: "..C.World.FolderName) return end
+ local deadline=os.clock()+20
+ while not world:FindFirstChild("Tables") and os.clock()<deadline do task.wait(.1) end
+ if not world:FindFirstChild("Tables") then warn("[Main] Tables folder missing; gameplay not registered") return end
+ if not world:GetAttribute("Ready") and game:GetService("RunService"):IsRunning() then
+ local endTime=os.clock()+3
+ while not world:GetAttribute("Ready") and os.clock()<endTime do task.wait(.1) end
+ end
  ctx.World=world
- for _,n in ipairs(names) do ctx.Services[n]=require(SS[n]) end
- for _,n in ipairs(names) do ctx.Services[n]:Start(ctx) end
- ctx.Ready=true RS:SetAttribute("AnimeGirlReady",true)
+ local names={"MatchService","MonetizationService","LeaderboardService"}
+ for _,n in ipairs(names) do
+ local module=SS:FindFirstChild(n)
+ if module then local ok,service=pcall(require,module) if ok then ctx.Services[n]=service else warn("[Main] Require "..n..": "..tostring(service)) end end
+ end
+ -- Match is independent of board rendering or marketplace availability.
+ for _,n in ipairs(names) do
+ local service=ctx.Services[n]
+ if service then
+ local ok,err=pcall(function() service:Start(ctx) end)
+ if ok then
+ print("[Main] "..n.." started")
+ if n=="MatchService" then ctx.Ready=true RS:SetAttribute("AnimeGirlReady",true) end
+ else ctx.Services[n]=nil warn("[Main] "..n.." failed: "..tostring(err)) end
+ end
+ end
 end)
