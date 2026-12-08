@@ -26,5 +26,17 @@
   {
     "path": "ServerScriptService/Main",
     "class": "Script"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/ClientMain/HUD",
+    "class": "ModuleScript"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/ClientMain/RewardFlow",
+    "class": "ModuleScript"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/ClientMain/OfferStack",
+    "class": "ModuleScript"
   }
 ]
