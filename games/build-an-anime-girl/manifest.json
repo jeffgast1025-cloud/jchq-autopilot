@@ -36,6 +36,10 @@
     "class": "ModuleScript"
   },
   {
+    "path": "ServerScriptService/SoundSetup",
+    "class": "Script"
+  },
+  {
     "path": "ServerScriptService/Main",
     "class": "Script"
   },
@@ -73,6 +77,18 @@
   },
   {
     "path": "StarterPlayer/StarterPlayerScripts/ClientMain/Quests",
+    "class": "ModuleScript"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/ClientMain/Sound",
+    "class": "ModuleScript"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/ClientMain/SnowFX",
+    "class": "ModuleScript"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/ClientMain/PurchaseFeed",
     "class": "ModuleScript"
   }
 ]
