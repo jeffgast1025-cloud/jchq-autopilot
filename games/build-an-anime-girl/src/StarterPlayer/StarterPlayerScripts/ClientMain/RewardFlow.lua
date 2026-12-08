@@ -5,24 +5,24 @@ local F={queue={},running=false}
 local U
 local function point(o) local a=o.AbsolutePosition+o.AbsoluteSize/2 return a end
 local function localPoint(p) local s=U.canvas.AbsoluteSize return (p-U.canvas.AbsolutePosition)/Vector2.new(math.max(s.X,1),math.max(s.Y,1)) end
-local function fly(key,source,target,color,done)
- local f=U.Icon(U.canvas,key,UDim2.fromOffset(52,52),nil,color) f.AnchorPoint=Vector2.new(.5,.5) f.ZIndex=40
+local function fly(key,source,target,color,done,card)
+ local f=card and U.Card(U.canvas,card,UDim2.fromOffset(90,120),nil,true) or U.Icon(U.canvas,key,UDim2.fromOffset(52,52),nil,color) f.AnchorPoint=Vector2.new(.5,.5) f.ZIndex=40
  local a=localPoint(source) local b=localPoint(point(target))
  local mid=(a+b)/2+Vector2.new(0,-.14)
  local start=os.clock()
  while f.Parent and os.clock()-start<C.RewardFX.CoinFlightTime do
  local t=math.clamp((os.clock()-start)/C.RewardFX.CoinFlightTime,0,1)
  local p=a*(1-t)^2+mid*2*(1-t)*t+b*t*t
- f.Position=UDim2.fromScale(p.X,p.Y) f.Size=UDim2.fromOffset(52-28*t,52-28*t)
+ f.Position=UDim2.fromScale(p.X,p.Y) f.Size=card and UDim2.fromOffset(90-65*t,120-95*t) or UDim2.fromOffset(52-28*t,52-28*t)
  task.wait()
  end
  f:Destroy() if done then done() end
 end
-local function punch(o) local s=o:FindFirstChild("RewardPunch") or U.New("UIScale",o,{Name="RewardPunch"}) s.Scale=1.25 U.Tween(s,.18,{Scale=1},Enum.EasingStyle.Back) end
+local function punch(o) local s=o:FindFirstChildOfClass("UIScale") or U.New("UIScale",o,{Name="RewardPunch"}) s.Scale=1.25 U.Tween(s,.18,{Scale=1},Enum.EasingStyle.Back) end
 function F.Start(ui) U=ui end
 function F.Discovery(card,source)
  local target=U.buttons.Collection if not target then return end
- U.Play("NewCard") task.spawn(function() fly("Collection",source or point(U.canvas),target,C.UI.Purple,function() punch(target) U.Play("Coin") end) end)
+ U.Play("NewCard") task.spawn(function() fly("Collection",source or point(U.canvas),target,C.UI.Purple,function() punch(target) U.Play("Coin") end,card) end)
 end
 function F.Push(event)
  table.insert(F.queue,event) if F.running then return end F.running=true
@@ -46,7 +46,7 @@ function F.Push(event)
  if new.level>old.level then U.Play("LevelUp") punch(U.xp) end end
  U.SetCounters(new)
  end
- local target=r.chair or r.tableSkin or r.winEffect and "Inventory" or nil
+ local target=nil
  if r.chair or r.tableSkin or r.winEffect then target="Inventory" elseif next(r.powerups or {}) or (r.luckSeconds or 0)>0 then target="Shop" elseif (r.paidSpins or 0)>0 then target="LuckySpin" elseif (r.paidCrates or 0)>0 then target="Inventory" elseif r.title then target="Titles" end
  if target and U.buttons[target] then task.spawn(function() fly(target,point(U.canvas),U.buttons[target],C.UI.Purple,function() punch(U.buttons[target]) U.Play("Purchase") end) end) end
  end
