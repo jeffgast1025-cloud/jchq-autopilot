@@ -36,7 +36,7 @@ end
 function D:RecordRoll(p,card)
  if not G.IndexById[card.id] then return false end
  local fresh=p.collection[card.id]==nil
- if fresh then p.collection[card.id]={firstAt=os.time(),count=1,stats=copy(card.stats)} self:TrackQuest(p,"new",1)
+ if fresh then p.collection[card.id]={firstAt=os.time(),count=1} self:TrackQuest(p,"new",1)
  else p.collection[card.id].count+=1 end
  if G.IsRare(card) then self:TrackQuest(p,"rare",1) end
  return fresh
@@ -47,6 +47,8 @@ function D:CollectionProgress(p,anime)
  return found,total
 end
 local function normalize(p)
+ if (p.schemaVersion or 0)<4 then p.powerups.PEEK=(p.powerups.PEEK or 0)+(p.powerups.REVEAL or 0)+(p.powerups.LOCK or 0) p.powerups.REVEAL=nil p.powerups.LOCK=nil end
+ for _,entry in pairs(p.collection) do if type(entry)=="table" then entry.stats=nil end end
  for _,k in ipairs({"coins","xp","wins","losses","draws","matchesPlayed","streak","bestStreak","robuxSpent","luckBoostUntil","spinNextAt","paidSpins","paidCrates","totalPlaytime","firstJoin","lastJoin","lastSave"}) do p[k]=math.floor(number(p[k],0,0,9e12)) end
  p.highScore=number(p.highScore,0,0,120)
  p.bestStreak=math.max(p.bestStreak,p.streak)
@@ -61,7 +63,7 @@ local function normalize(p)
  D:RefreshPeriods(p)
  return p
 end
-local function public(p) local v=copy(p) v.receipts=nil v.passSpendRecorded=nil return v end
+local function public(p) local v=copy(p) v.receipts=nil v.passSpendRecorded=nil for _,entry in pairs(v.collection) do if type(entry)=="table" then entry.stats=nil end end return v end
 local function publish(pl,e,reason)
  e.revision+=1 local p=public(e.data)
  if pl.Parent==Players and not e.closing then R.State:FireClient(pl,{profile=p,revision=e.revision,reason=reason,memoryMode=e.memoryMode,serverTime=os.time()}) end
