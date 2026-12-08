@@ -24,6 +24,10 @@
     "class": "Script"
   },
   {
+    "path": "ServerScriptService/MatchService",
+    "class": "ModuleScript"
+  },
+  {
     "path": "ServerScriptService/Main",
     "class": "Script"
   },
