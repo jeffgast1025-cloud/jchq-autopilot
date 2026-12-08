@@ -48,7 +48,7 @@ end
 local function snapshot(t,pl)
  local i,s=slotIndex(t,pl)
  local v={phase=t.phase,tableId=t.id,mode=t.mode,round=t.round or 0,activeSlot=t.phase=="turn" and s and not s.placed and i or nil,ownSlot=i,deadline=t.phase=="turn" and s and s.deadline or t.deadline,turnId=t.turnId,slots={},revealedRows=t.revealedRows}
- for j,p in ipairs(t.slots) do v.slots[j]={name=p.player and p.name or p.bot and p.name or "Empty",team=p.team,userId=p.userId,bot=p.bot and t.phase~="queue",afk=p.afk,rows=publicRows(t,p.rows),placed=p.placed} end
+ for j,p in ipairs(t.slots) do v.slots[j]={name=p.player and p.name or (t.phase~="queue" and p.bot and p.name or "Empty"),team=p.team,userId=p.userId,bot=p.bot and t.phase~="queue",afk=p.afk,rows=publicRows(t,p.rows),placed=p.placed} end
  if s and t.phase=="turn" and not s.placed and not s.afk then
  v.card=s.card and G.CopyCard(s.card) v.rollSerial=s.rollSerial v.rollDuration=s.rollDuration v.rollEnd=s.rollEnd
  v.uses=s.uses v.newCard=s.newCard v.peek=s.peek
@@ -112,7 +112,7 @@ end
 local function luck(s)
  if not s.player then return 1 end
  local monet=ctx.GetService("MonetizationService")
- if monet and monet.CanRandom and not monet:CanRandom(s.player) then return 1 end
+ if not Run:IsStudio() and monet and monet.CanRandom and not monet:CanRandom(s.player) then return 1 end
  return D:GetLuckMultiplier(s.player)
 end
 local function revealRoll(t,s,card)
@@ -170,6 +170,7 @@ local function begin(t)
  for i=1,#t.seats do
  if not t.slots[i] or not t.slots[i].player then t.slots[i]=bot(t.seats[i]:GetAttribute("Team") or (i<=t.mode and 1 or 2)) end
  t.seats[i]:SetAttribute("Reserved",true)
+ if not t.slots[i].player then t.seats[i].Disabled=true end
  end
  t.round=0 t.revealedRows=0 t.phase="countdown" t.deadline=now()+C.MatchCountdown publish(t)
  task.spawn(function() task.wait(C.MatchCountdown) if t.generation==gen then runMatch(t,gen) end end)
@@ -229,13 +230,15 @@ end
 local function occupancy(t,i)
  local seat=t.seats[i] local pl=playerFor(seat) local old=t.slots[i]
  if isLive(t) then
- if old and old.player and old.player~=pl then detach(t,i,false) old.bot=true old.afk=true end
+ if old and old.player and old.player~=pl then detach(t,i,false) old.bot=true old.afk=true seat.Disabled=true end
  if pl and (not old or old.player~=pl) then local hum=seat.Occupant if hum then hum.Sit=false end end
  return
  end
  if old and old.player and old.player~=pl then detach(t,i,false) end
  local team=seat:GetAttribute("Team") or (i<=t.mode and 1 or 2)
  if pl and D:IsLoaded(pl) and (not assigned[pl] or assigned[pl]==t) then
+ local previous=slotIndex(t,pl)
+ if previous and previous~=i then detach(t,previous,false) t.slots[previous]=bot(t.seats[previous]:GetAttribute("Team") or (previous<=t.mode and 1 or 2)) end
  t.slots[i]=newHuman(pl,team) assigned[pl]=t pl:SetAttribute("InMatch",true)
  local profile=D:GetPublic(pl) visual(t,i,profile.equipped.chair)
  else
@@ -258,12 +261,16 @@ function M:Start(context)
  local count=0 for _,seat in ipairs(model:GetChildren()) do if seat:IsA("Seat") and seat.Name:match("^Seat%d+$") then count+=1 end end
  if count<2 then continue end
  if count~=mode*2 then mode=math.clamp(math.floor(count/2),1,3) end
- local t={id=model:GetAttribute("TableId"),mode=mode,model=model,seats={},slots={},phase="idle",generation=0,votes={},rollSerial=0}
+ local valid=true for i=1,mode*2 do local seat=model:FindFirstChild("Seat"..i) if not seat or not seat:IsA("Seat") then valid=false break end end
+ if not valid then warn("[MatchService] Invalid seat names at "..model.Name) continue end
+ local t={id=model:GetAttribute("TableId") or model.Name,mode=mode,model=model,seats={},slots={},phase="idle",generation=0,votes={},rollSerial=0}
  for i=1,mode*2 do t.seats[i]=model:FindFirstChild("Seat"..i) t.slots[i]=bot(t.seats[i]:GetAttribute("Team") or (i<=mode and 1 or 2)) end
  tables[t.id or model.Name]=t
+ model:SetAttribute("State","Idle")
  for i,seat in ipairs(t.seats) do seat:GetPropertyChangedSignal("Occupant"):Connect(function() occupancy(t,i) end) end
  for i,seat in ipairs(t.seats) do if seat.Occupant then task.defer(occupancy,t,i) end end
  end
+ local registered=0 for _ in pairs(tables) do registered+=1 end print("[MatchService] Registered "..registered.." tables")
  ctx.RegisterState("match",function(pl) local t=assigned[pl] return t and snapshot(t,pl) or {phase="idle"} end)
  ctx.RegisterAction(R.Actions.MatchState,function(pl) local t=assigned[pl] return true,t and snapshot(t,pl) or {phase="idle"} end)
  ctx.RegisterAction(R.Actions.PlaceCard,function(pl,a)
