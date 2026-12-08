@@ -21,7 +21,7 @@ function K.Start(U)
  local b=U.Button(p.content,m.."%  "..(done and "✓" or can and "🎁" or "🔒"),UDim2.new(.25,-6,0,42),UDim2.new((i-1)*.25,0,0,104),done and C.UI.Green or can and C.UI.Purple or C.UI.Raised,function() U.Request(R.Actions.ClaimCollection,{anime=anime,milestone=m}) end) end
  local scroll=U.Scroll(p.content,UDim2.fromOffset(0,160),UDim2.new(1,0,1,-160))
  U.New("UIGridLayout",scroll,{CellSize=UDim2.fromOffset(162,218),CellPadding=UDim2.fromOffset(12,12)})
- for _,card in ipairs(filtered) do local c=G.GetIndexCard(card.id) local entry=profile.collection[c.id] if entry then c.stats=entry.stats or c.stats end U.Card(scroll,c,UDim2.fromOffset(162,218),nil,entry~=nil) end
+ for _,card in ipairs(filtered) do local c=G.GetIndexCard(card.id) local entry=profile.collection[c.id] U.Card(scroll,c,UDim2.fromOffset(162,218),nil,entry~=nil) end
  end
 end
 return K
