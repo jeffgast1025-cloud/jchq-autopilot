@@ -20,6 +20,10 @@
     "class": "ModuleScript"
   },
   {
+    "path": "ServerScriptService/World",
+    "class": "Script"
+  },
+  {
     "path": "ServerScriptService/Main",
     "class": "Script"
   }
