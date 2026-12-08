@@ -1,0 +1,26 @@
+[
+  {
+    "path": "ReplicatedStorage/Shared/Config",
+    "class": "ModuleScript"
+  },
+  {
+    "path": "ReplicatedStorage/Shared/Girls",
+    "class": "ModuleScript"
+  },
+  {
+    "path": "ReplicatedStorage/Shared/Chairs",
+    "class": "ModuleScript"
+  },
+  {
+    "path": "ReplicatedStorage/Shared/Remotes",
+    "class": "ModuleScript"
+  },
+  {
+    "path": "ServerScriptService/DataService",
+    "class": "ModuleScript"
+  },
+  {
+    "path": "ServerScriptService/Main",
+    "class": "Script"
+  }
+]
