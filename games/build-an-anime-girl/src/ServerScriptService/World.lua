@@ -47,7 +47,7 @@ local function beam(parent,name,a,b,width,color,mat)
  return part(parent,name,V(width,width,distance),CFrame.lookAt((a+b)/2,b),color,mat,nil,false)
 end
 local function light(parent,color,brightness,range)
- local l=Instance.new("PointLight") l.Color=color l.Brightness=brightness l.Range=range l.Shadows=false l.Parent=parent return l
+ local l=Instance.new("PointLight") l.Color=color l.Brightness=brightness l.Range=range l.Shadows=brightness>=1.5 l.Parent=parent return l
 end
 local function round(parent,radius)
  local c=Instance.new("UICorner") c.CornerRadius=UDim.new(0,radius or 12) c.Parent=parent
@@ -96,14 +96,21 @@ local function gift(parent,pos,size,color,ribbon)
  return m
 end
 -- Lighting and atmospheric backdrop.
-Lighting.ClockTime=W.ClockTime Lighting.Brightness=W.Brightness
-Lighting.Ambient=rgb(85,96,140) Lighting.OutdoorAmbient=rgb(95,115,165)
-Lighting.EnvironmentDiffuseScale=.5 Lighting.EnvironmentSpecularScale=.8
-Lighting.GlobalShadows=true Lighting.FogColor=rgb(40,61,105) Lighting.FogStart=115 Lighting.FogEnd=350
-for _,n in ipairs({"ChristmasAtmosphere","ChristmasColor","ChristmasBloom"}) do local v=Lighting:FindFirstChild(n) if v then v:Destroy() end end
-local atmosphere=Instance.new("Atmosphere") atmosphere.Name="ChristmasAtmosphere" atmosphere.Density=.22 atmosphere.Offset=.15 atmosphere.Color=rgb(162,192,240) atmosphere.Decay=rgb(54,65,115) atmosphere.Glare=0 atmosphere.Haze=1.2 atmosphere.Parent=Lighting
-local cc=Instance.new("ColorCorrectionEffect") cc.Name="ChristmasColor" cc.Brightness=.025 cc.Contrast=.08 cc.Saturation=.08 cc.TintColor=rgb(225,236,255) cc.Parent=Lighting
-local bloom=Instance.new("BloomEffect") bloom.Name="ChristmasBloom" bloom.Intensity=.12 bloom.Size=18 bloom.Threshold=1.5 bloom.Parent=Lighting
+pcall(function() Lighting.Technology=Enum.Technology.Future end)
+pcall(function() Lighting.LightingStyle=Enum.LightingStyle.Realistic end)
+pcall(function() Lighting.PrioritizeLightingQuality=true end)
+Lighting.ClockTime=17.1 Lighting.GeographicLatitude=35 Lighting.Brightness=2.25
+Lighting.ExposureCompensation=.05
+Lighting.Ambient=rgb(105,110,137) Lighting.OutdoorAmbient=rgb(125,137,165)
+Lighting.EnvironmentDiffuseScale=.75 Lighting.EnvironmentSpecularScale=.8
+Lighting.GlobalShadows=true Lighting.ShadowSoftness=.35 Lighting.FogColor=rgb(40,61,105) Lighting.FogStart=115 Lighting.FogEnd=350
+for _,n in ipairs({"ChristmasAtmosphere","ChristmasColor","ChristmasBloom","ChristmasSky","ChristmasSunRays"}) do local v=Lighting:FindFirstChild(n) if v then v:Destroy() end end
+local atmosphere=Instance.new("Atmosphere") atmosphere.Name="ChristmasAtmosphere" atmosphere.Density=.30 atmosphere.Offset=.12 atmosphere.Color=rgb(212,228,250) atmosphere.Decay=rgb(135,159,202) atmosphere.Glare=.08 atmosphere.Haze=1.35 atmosphere.Parent=Lighting
+local cc=Instance.new("ColorCorrectionEffect") cc.Name="ChristmasColor" cc.Brightness=.025 cc.Contrast=.12 cc.Saturation=.12 cc.TintColor=rgb(235,242,255) cc.Parent=Lighting
+local bloom=Instance.new("BloomEffect") bloom.Name="ChristmasBloom" bloom.Intensity=.09 bloom.Size=16 bloom.Threshold=2 bloom.Parent=Lighting
+local sky=Instance.new("Sky") sky.Name="ChristmasSky" sky.StarCount=1000 sky.SunAngularSize=12 sky.Parent=Lighting
+local rays=Instance.new("SunRaysEffect") rays.Name="ChristmasSunRays" rays.Intensity=.035 rays.Spread=.7 rays.Parent=Lighting
+local clouds=workspace.Terrain:FindFirstChild("WinterClouds") if not clouds then clouds=Instance.new("Clouds") clouds.Name="WinterClouds" clouds.Parent=workspace.Terrain end clouds.Cover=.35 clouds.Density=.5 clouds.Color=rgb(220,229,245)
 -- Plaza ground and colored pathways.
 part(scenery,"SnowGround",W.GroundSize,V(0,0,0),W.SnowColor,M.Snow)
 part(scenery,"MainPath",V(12,.14,150),V(0,1.07,10),rgb(184,207,228),M.SmoothPlastic)
@@ -271,11 +278,11 @@ for key,info in pairs(C.Leaderboards) do
  local bg=Instance.new("Frame") bg.Name="Panel" bg.BackgroundColor3=rgb(24,27,40) bg.BorderSizePixel=0 bg.Size=UDim2.fromScale(1,1) bg.Parent=g round(bg,30)
  local head=Instance.new("Frame") head.Name="Header" head.Size=UDim2.fromScale(.96,.12) head.Position=UDim2.fromScale(.02,.015) head.BackgroundColor3=info.color head.Parent=bg round(head,24)
  text(head,"Title",info.title,UDim2.fromScale(.02,.04),UDim2.fromScale(.96,.92),rgb(19,24,33),C.UI.BigFont)
- local tick=text(bg,"Ticker",key=="Robux" and "LAST DONATION  •  —" or "LIVE RANKINGS",UDim2.fromScale(.025,.14),UDim2.fromScale(.95,.045),info.color)
+ local tick=text(bg,"Ticker",key=="Robux" and "PREVIEW  •  LAST DONATION" or "PREVIEW  •  RANKINGS",UDim2.fromScale(.025,.14),UDim2.fromScale(.95,.045),info.color)
  local rows=Instance.new("Frame") rows.Name="Rows" rows.BackgroundTransparency=1 rows.Position=UDim2.fromScale(.025,.255) rows.Size=UDim2.fromScale(.95,.725) rows.Parent=bg
  local y=0
  for i=1,10 do
- local h=i==1 and .15 or .094
+ local h=i==1 and .15 or (.85/9)
  local row=Instance.new("Frame") row.Name="Row"..i row.Position=UDim2.fromScale(0,y) row.Size=UDim2.fromScale(1,h-.006) y+=h
  row.BackgroundColor3=C.MedalColors[i] or (i%2==0 and rgb(48,52,72) or rgb(39,43,61)) row.BorderSizePixel=0 row.Parent=rows round(row,14)
  local fg=i<=3 and rgb(33,29,35) or C.UI.Text
@@ -354,7 +361,10 @@ local function cabin(pos,look,col)
  end
  part(m,"Ridge",V(.55,.5,12.1),cf*CF(0,10.8,0),W.SnowColor,M.Snow)
  for i=0,10 do local x=-6.5+i*1.3 local p=cf:PointToWorldSpace(V(x,7.05,-5.15)) ball(m,"Garland",V(1.5,.6,.55),p,rgb(34,112,68),M.SmoothPlastic,false) bulb(m,p-V(0,.15,.3),palette[i%5+1],.25) end
- local glow=ball(m,"WarmLantern",.6,cf:PointToWorldSpace(V(0,6,-4.8)),W.WarmLight,M.Neon,false) light(glow,W.WarmLight,2,17)
+ local glow=ball(m,"WarmLantern",.6,cf:PointToWorldSpace(V(0,6,-4.8)),W.WarmLight,M.Neon,false) light(glow,W.WarmLight,2.4,18)
+ local spot=Instance.new("SpotLight") spot.Face=Enum.NormalId.Bottom spot.Angle=100 spot.Range=18 spot.Brightness=2 spot.Color=W.WarmLight spot.Shadows=true spot.Parent=glow
+ local chimney=part(m,"Chimney",V(1.5,2.7,1.5),cf*CF(3.2,10.5,2.5),rgb(139,79,65),M.Brick)
+ local smoke=Instance.new("Smoke") smoke.Color=rgb(205,217,230) smoke.Opacity=.19 smoke.RiseVelocity=2.5 smoke.Size=1.65 smoke.Parent=chimney
  for i=1,4 do local z=cf:PointToWorldSpace(V(-5+i*2.1,3.3,-4.15)) gift(m,z,V(1.15,1.2,1),palette[i],rgb(245,201,75)) end
  for _,x in ipairs({-7,7}) do drift(m,cf:PointToWorldSpace(V(x,0,-4.7)),2.2) end
 end
