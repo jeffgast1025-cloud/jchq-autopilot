@@ -10,6 +10,8 @@ Reference: vault `💯 AIOS\🎬 Anime Edits Studio\References\ref22 - one chara
 - Each account runs its own series: `anime/slides-<accountId>` = `{nextDay, done:[{day, character, anime, postq, at}]}`. Day numbers count up by 1 per post, never skip, never reuse.
 - A character is used once ever across BOTH accounts (check both `done` lists + `anime/slides-queue`). Female characters with real screen time only.
 - Never a character who looks or reads as a child (e.g. Kaede Azusagawa, Anya, young Ruby/Aqua flashbacks are out). Skip a frame if it is suggestive in any way: no swimsuit/bath/underwear/fan-service shots, no low angles or body-focused crops. Faces and upper bodies, normal clothes.
+- **Rotate anime every day (Jeff 12-07: "make sure we're constantly switching between animes")**: never the same anime two days running on an account, never the same anime on both accounts the same day, and spread a show's girls out (at least 3 days between two girls from one show).
+- **Christmas season (Jeff 12-07, until Dec 26):** try Santa hats on the slides via ChatGPT image edit in the built-in browser (never ForgeGUI). Keep her face and art style untouched; if an edit changes her face, looks AI or off-model, use the original frame. Cover first, then as many slides as time allows.
 - Pick order: `anime/slides-queue.days` (planned, status `planned`) first, then the most popular unused character from the vault Library (Jeff's taste: shows he finished, see `anime/slides-pool`).
 
 ## Make one slideshow
