@@ -3,8 +3,12 @@ local C = {}
 local rgb=Color3.fromRGB
 C.GameName="Build an Anime Girl"
 C.Season="CHRISTMAS"
-C.Version=2
+C.Version=3
 C.TableCount=6
+C.Modes={1,2,3}
+C.TablesPerMode=2
+C.GuidanceDistance=180
+C.BoardPreviewInStudio=true
 C.QueueTimeout=8
 C.MatchCountdown=3
 C.TurnDuration=12
@@ -144,6 +148,6 @@ C.GroupReward={coins=500}
 C.FriendInviteReward={coins=250}
 C.Titles={collector={name="Collector",color=rgb(185,90,255)},streak5={name="On Fire",color=rgb(255,140,65)},streak10={name="Unstoppable",color=rgb(255,190,65)},streak25={name="Legend",color=rgb(255,75,145)},spender100={name="Supporter",color=rgb(70,240,120)},spender1000={name="Patron",color=rgb(255,195,45)},spender5000={name="Christmas Angel",color=rgb(85,255,220)}}
 C.SpendingTitles={[100]="spender100",[1000]="spender1000",[5000]="spender5000"}
-C.DefaultSettings={music=true,sfx=true,lowGraphics=false}
-function C.FormatNumber(n) local s=tostring(math.floor(math.abs(tonumber(n) or 0))):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","") return (n<0 and "-" or "")..s end
+C.DefaultSettings={music=true,sfx=true,ui=true,lowGraphics=false}
+function C.FormatNumber(n) n=tonumber(n) or 0 local s=tostring(math.floor(math.abs(tonumber(n) or 0))):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","") return (n<0 and "-" or "")..s end
 return C
