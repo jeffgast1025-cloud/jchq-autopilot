@@ -21,8 +21,9 @@ Reference: vault `💯 AIOS\🎬 Anime Edits Studio\References\ref22 - one chara
 3. Slides 2..25 (24 images): square 1080x1080 crops centred on her face (face detection: anime-face cascade `lbpcascade_animeface` or the largest skin-tone blob near the top; head in the upper-middle third). No AI upscaling (Jeff 12-04). JPEG q92. Small `@kaze.amvv` / `@yume.amvv` watermark bottom-right, white 50% opacity, ~28 px.
 4. Slide 1 (cover) 1080x1440 (3:4): her best full or half-body shot (brightest, most colourful frame).
    Text, centred and readable on a phone, white with a thick black outline (no glow, no shine):
-   - top: `1 ANIME GIRL A DAY` in Bangers ~96 px; under it `DAY <n>` in Bangers ~150 px.
-   - middle-low: her name in a bold script ~120 px gold #FFD34D with a dark brown #5A2E0E outline, then `( <Anime> )` ~48 px.
+   - top (below TikTok's Following/For You bar, ~6% down): `1 ANIME GIRL A DAY` in Bangers ~96 px.
+   - her name in a bold script ~120 px gold #FFD34D with a dark brown #5A2E0E outline, then `( <Anime> )` ~48 px, with `DAY <n>` right above the name. This block sits between 45% and 68% of the height: TikTok's caption, handle and music line cover the bottom ~25% and the right rail covers the right ~15% (checked in the Post Hub TikTok preview 12-07). Nothing important below 72% or in the right 15%.
+   - Check the cover in the Post Hub's TikTok preview before slotting.
    Our own look, not a copy of the reference's "100+100 DAY" text.
 5. Self-check every image before upload (Image Safety Checklist in the vault): open each slide, drop any that is suggestive, blurry, or shows another character more than her. Need at least 15 slides after checks; otherwise mark the day `needs-show`.
 6. Caption (Jeff 12-07: "the description is super long, because a super long description about the desired slideshow does increase views a lot. Make sure it has 5 good hashtags."):
