@@ -25,7 +25,11 @@ Reference: vault `💯 AIOS\🎬 Anime Edits Studio\References\ref22 - one chara
    - middle-low: her name in a bold script ~120 px gold #FFD34D with a dark brown #5A2E0E outline, then `( <Anime> )` ~48 px.
    Our own look, not a copy of the reference's "100+100 DAY" text.
 5. Self-check every image before upload (Image Safety Checklist in the vault): open each slide, drop any that is suggestive, blurry, or shows another character more than her. Need at least 15 slides after checks; otherwise mark the day `needs-show`.
-6. Caption (long, Jeff: "proper hashtags and a long description"): line 1 `Day <n> · <Name> (<Anime>)`; 2-3 short lines about her in our own words (who she is, why fans love her, no spoilers past the first arc); a question to drive comments (`Who should be Day <n+1>? 👇`); then 8-10 hashtags (#<name> #<anime> #anime #animegirl #waifu #animeedit #fyp #<account-style tag> …). Max 2200 chars.
+6. Caption (Jeff 12-07: "the description is super long, because a super long description about the desired slideshow does increase views a lot. Make sure it has 5 good hashtags."):
+   - Line 1: `Day <n> · <Name> (<Anime>) 🌸`.
+   - Then a LONG description about her, 1,500-2,000 characters, in short readable paragraphs (2-3 lines each), our own words: who she is, her personality, her best moments and quotes paraphrased (no spoilers past the first half of the show), why fans love her, fun facts (voice actor, design details, name meaning), what makes her different from other girls in the series, and a line on the anime itself. Naturally repeat the searchable words (her full name, nickname, anime title, "anime girl").
+   - End with a comment hook: `Who should be Day <n+1>? 👇` and one easy question about her.
+   - Exactly 5 hashtags on the last line, strongest first: her name, the anime, then 3 broad ones that fit (#anime #animegirl #waifu or #animeedit). Never more than 5. Total caption under 2,200 characters.
 
 ## Queue it
 - `upload_asset` each image (files under /home/claude). Write `postq/<accountId>-<YYYYMMDD>-1800`:
