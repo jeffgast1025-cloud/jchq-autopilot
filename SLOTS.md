@@ -14,6 +14,7 @@ Town: artifact `f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70`, collection `postq`.
   A doc with `placeholder:true` counts as EMPTY for producers (replace it), but as filled for the page.
 
 ## Each producer run
+0. **Council + variety first** (COUNCIL.md, Jeff 12-07: "never a video that is the exact same as the last"): `db_get directives/<producer>` and `variety/<producer>` (producer = `kaze|yume|whatif|long|bible`). Apply every `doNow`, avoid every `avoid`. The new video must differ from each of the last 3 on 3+ of: topic/anime, hook, song/music, length, pacing, look, ending. If `council/alert` is newer than the newest `council` doc and you have time, run COUNCIL.md's council run yourself first (it takes a few minutes and is worth it). After queueing: write `whatsNew` on the postq doc and push the fingerprint to `variety/<producer>.last` (keep 10).
 1. `db_list postq` (limit 200). List the empty slots in the window for your account.
 2. Replace placeholders first, then fill empty slots, soonest first (so the next post is always real). Max 2 new videos per run.
 3. Make the video with your own pipeline (What If: AUTOPILOT.md steps 0-2; Kaze + Yume: AUTOEDIT.md + its quality gate, default recipe = anime/rules.defaultRecipe).

@@ -11,6 +11,7 @@ Post Hub account: `accounts/youtube-long` (same Buffer channel as `youtube`, slo
 - Playwright chromium + ffmpeg as for render.py. (edge-tts does NOT work here: WebSocket is blocked by the proxy.)
 
 ## Each run (in this order)
+0. **Council first:** read `directives/long` + `variety/long` in the town db (COUNCIL.md) and apply them; the new video differs from the last on 3+ of topic, hook, length, music, look, structure. After queueing write `whatsNew` + the fingerprint.
 1. **Read lessons first.** `long/LESSONS.md`: the "Fix next" note of the last video + the Rules. Apply all of them.
 2. **Stats -> lessons (self-review).** For every posted long video (postq docs `youtube-long-*` with `results.youtube-long.url`):
    open YouTube Studio in the built-in browser (channel check as AUTOPILOT.md step 4), video > Analytics: views, avg view duration, avg % viewed,

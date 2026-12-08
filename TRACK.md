@@ -35,3 +35,6 @@ Claude desktop app's built-in browser on Jeff's computer. YouTube channel stats 
 
 ## Finish
 One line per account: `@handle followers (+change) · views · new comments` (or why it was skipped). No message to Jeff unless every account failed twice in a row (check the previous `town/tracker`).
+
+## Breakout alert (Jeff 12-07, COUNCIL.md)
+After writing the numbers, apply COUNCIL.md's breakout rule to every account you updated. Any new breakout (not already in the newest `council` doc or `council/alert`): merge it into `council/alert` `{t, items:[{acct, id, title, url, views, ratio}]}`. The next producer run or daily shift holds a council on it.

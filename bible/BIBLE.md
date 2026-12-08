@@ -36,6 +36,7 @@ Image rule (all channels): images are made with **ChatGPT in the built-in browse
 - Draft / fallback: piper `en_US-ryan-high` at length scale 1.12 (automatic, cached in `/home/claude/bible/tts`).
 
 ## Make a video
+0. **Council first:** read `directives/bible` + `variety/bible` in the town db (COUNCIL.md) and apply them; never repeat the last video's structure or hook. After queueing write `whatsNew` + the fingerprint.
 1. **Script:** `bible/specs/NNN-<slug>.py` builds the `.json` (copy 001). 1,450-1,650 words. Beats are `{say, img | map | verse}`. Map places: Nazareth, Cana, Capernaum, Bethlehem, Jerusalem, Jericho, Bethany, Jordan, Egypt (add to `PLACES` in bible.py when needed).
 2. **Images:** run every prompt in `images` (plus the suffix) through ChatGPT in the browser, then save them to `bible/assets/<id>/`.
 3. **Voice:** ElevenLabs per beat, saved to `vo/`. Without it, piper runs automatically.

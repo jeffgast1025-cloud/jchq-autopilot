@@ -13,6 +13,7 @@ Numbering: `sim` = highest number already in a postq/sims doc + 1; `end` = "Foll
 `queue/next` stays the What If Studio's review card: when you slot it, merge `{status:"slotted", postq:<doc id>}`; when Jeff marks it `changes`, re-render and update that slot doc's `assetId`.
 
 ## 0. Review and improve (every run, first)
+First read `directives/whatif` + `variety/whatif` (COUNCIL.md) and obey them: the new Short must differ from the last 3 on 3+ of topic, hook, template, length, music, look, ending, and apply every `doNow`.
 Read IMPROVE.md and follow "How to review": check the last uploads' stats and frames, find flaws (animations, models, sound effects, music, captions, pacing, hook), fix 1-2 of them in the engine before rendering, test, commit, and log it in IMPROVE.md. Every video must be better than the last.
 
 ## 1. Pick today's video (Jeff's queue first)

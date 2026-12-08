@@ -6,11 +6,12 @@ Town artifact slug: f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70 (Claude artifact databa
 ## Steps
 0. Read `town/staff` (every agent's full brief: building, job, account goal, what good output looks like, readFirst) and give each agent its brief + readFirst docs before it writes. Staffing 12-06: 27 agents (see `town/staff.buildings`).
 1. Read context from the db: `research` (newest 4 docs, ordered by `t`), `shifts` (newest 3, use each agent's `summary` as PREVIOUS SHIFTS), `town/progress` (shopf = Shop account followers, for GROW PHASE vs SHOP PILOT).
-2. Do the shift: follow the AGENT PROMPT below exactly, filling RESEARCH, PREVIOUS SHIFTS, GAMES (['Build a Ski Resort','My Bowling Alley','Run a Car Wash','SNIPED (sniper FPS)','[ABILITIES] Crazy Air Hockey']) and SHOP ACCOUNT. Use web search to check any fact or trend you rely on. Produce all 27 agents.
+2. Do the shift: follow the AGENT PROMPT below exactly, filling RESEARCH, PREVIOUS SHIFTS, GAMES (['SNIPED (sniper FPS)'] - Jeff 12-07: SNIPED is his only game; never plan work for any other game) and SHOP ACCOUNT. Use web search to check any fact or trend you rely on. Produce all 27 agents.
+2b. **Council** (Jeff 12-07): run COUNCIL.md's "Council run" in full AFTER the agent lines exist, so the agents react to each other's shift output and the real numbers. Save the `council/<id>` doc + `directives/*`. This is the step that turns a winner into more wins - never skip it.
 3. Save with db_write (op set, new doc id = ISO time like `2026-12-03T13-45-00Z`):
    - `shifts/<id>`: { "t": ISO time, "auto": true, "agents": { "Atlas": {"task","summary","detail"}, ... all 27 } }
    - `sims/<id>`: { "t": ISO time, "src": "shift", "spec": <Sim's spec, schema in AUTOPILOT.md of jeffgast1025-cloud/jchq-autopilot> }
-4. Don't post anything anywhere. Don't message Jeff unless it failed twice.
+4. Agents' `detail` lines must name what they take from the newest `council` doc (or argue against it). Don't post anything anywhere. Don't message Jeff unless it failed twice.
 
 ## AGENT PROMPT (from the town, keep in sync)
 ```
