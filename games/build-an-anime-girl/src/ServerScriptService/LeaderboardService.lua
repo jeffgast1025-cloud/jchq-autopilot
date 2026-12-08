@@ -46,7 +46,7 @@ local function getRows(key)
  return rows
 end
 local function getPanel(key)
- local model=ctx.World.Boards:FindFirstChild(key)
+ local model=ctx.World:FindFirstChild("Boards") and ctx.World.Boards:FindFirstChild(key)
  local board=model and model:FindFirstChild("Board")
  local gui=board and board:FindFirstChild("BoardGui")
  return gui and gui:FindFirstChild("Panel")
@@ -55,26 +55,27 @@ local function format(key,v)
  if key=="Robux" then return "R$"..C.FormatNumber(v) elseif key=="Score" then return string.format("%.2f",v/100) end return C.FormatNumber(v)
 end
 local function draw(key)
- local panel=getPanel(key) if not panel then return end
+ local panel=getPanel(key) if not panel or not panel:FindFirstChild("Rows") then return end
  local rows=getRows(key)
  local preview=#rows==0 and Run:IsStudio() and C.BoardPreviewInStudio
- panel.Ticker.Text=key=="Robux" and (lastPurchase and ("LAST DONATION  •  "..lastPurchase.name.."  R$"..C.FormatNumber(lastPurchase.amount)) or (preview and "PREVIEW • LAST DONATION" or "LAST DONATION  •  —")) or (preview and "PREVIEW • RANKINGS" or "LIVE RANKINGS")
+ local ticker=panel:FindFirstChild("Ticker")
+ if ticker then ticker.Text=key=="Robux" and (lastPurchase and ("LAST DONATION  •  "..lastPurchase.name.."  R$"..C.FormatNumber(lastPurchase.amount)) or (preview and "PREVIEW • LAST DONATION" or "LAST DONATION  •  —")) or (preview and "PREVIEW • RANKINGS" or "LIVE RANKINGS") end
  local previewLabel=panel:FindFirstChild("Preview") if previewLabel then previewLabel.Visible=preview end
- if key=="Robux" then panel.ServerTab.BackgroundColor3=currentTab=="Server" and C.UI.Green or C.UI.Raised panel.AllTimeTab.BackgroundColor3=currentTab=="AllTime" and C.UI.Green or C.UI.Raised end
+ if key=="Robux" and panel:FindFirstChild("ServerTab") and panel:FindFirstChild("AllTimeTab") then panel.ServerTab.BackgroundColor3=currentTab=="Server" and C.UI.Green or C.UI.Raised panel.AllTimeTab.BackgroundColor3=currentTab=="AllTime" and C.UI.Green or C.UI.Raised end
  if preview then return end
  for i=1,C.LeaderboardSize do
  local row=panel.Rows:FindFirstChild("Row"..i)
- if row then
+ if row and row:FindFirstChild("PlayerName") and row:FindFirstChild("Value") and row:FindFirstChild("Avatar") then
  local entry=rows[i]
  row:SetAttribute("UserId",entry and entry.id or 0)
  row.PlayerName.Text=entry and (entry.name or "…") or "—"
  row.Value.Text=entry and format(key,entry.value) or "—"
  row.Avatar.Image=entry and (avatarCache[entry.id] or "") or ""
- row.Avatar.Initial.Text=entry and (entry.name or "?"):sub(1,1) or ""
- row.Avatar.Initial.Visible=row.Avatar.Image==""
+ local initials=row.Avatar:FindFirstChild("Initial")
+ if initials then initials.Text=entry and (entry.name or "?"):sub(1,1) or "" initials.Visible=row.Avatar.Image=="" end
  if entry then task.spawn(function()
  local id=entry.id local n=entry.name or userName(id) local img=avatar(id)
- if row.Parent and row:GetAttribute("UserId")==id then row.PlayerName.Text=n row.Avatar.Image=img row.Avatar.Initial.Text=n:sub(1,1) row.Avatar.Initial.Visible=img=="" end
+ if row.Parent and row:GetAttribute("UserId")==id then row.PlayerName.Text=n row.Avatar.Image=img if initials then initials.Text=n:sub(1,1) initials.Visible=img=="" end end
  end) end
  end end
 end
@@ -126,7 +127,7 @@ function L:RecordPurchase(pl,data)
  lastPurchase=data
  draw("Robux") crown()
  local panel=getPanel("Robux")
- if panel then
+ if panel and panel:FindFirstChild("Rows") then
  for _,row in ipairs(panel.Rows:GetChildren()) do
  if row:IsA("Frame") and row:GetAttribute("UserId")==pl.UserId then
  local pos=row.Position local col=row.BackgroundColor3
@@ -134,7 +135,7 @@ function L:RecordPurchase(pl,data)
  row.BackgroundColor3=Color3.fromRGB(90,255,150)
  Tween:Create(row,TweenInfo.new(.35,Enum.EasingStyle.Back),{Position=pos,BackgroundColor3=col}):Play()
  end end
- if data.amount>=100 then
+ if data.amount>=100 and panel:FindFirstChild("Header") then
  local old=panel.Header.BackgroundColor3 panel.Header.BackgroundColor3=C.UI.Gold
  Tween:Create(panel.Header,TweenInfo.new(.8),{BackgroundColor3=old}):Play()
  end
@@ -152,7 +153,7 @@ function L:Start(context)
  D.Changed:Connect(function(pl,p,reason) if reason~="roll" and reason~="tutorial" and reason~="settings" then mark(pl,p) schedule() end end)
  D.Removing:Connect(function(pl,p) mark(pl,p) sessionSpent[pl.UserId]=nil task.defer(schedule) end)
  for _,pl in ipairs(D:GetLoadedPlayers()) do local p=D:GetPublic(pl) if p then loaded(pl,p) end end
- local board=ctx.World.Boards:FindFirstChild("Robux")
+ local board=ctx.World:FindFirstChild("Boards") and ctx.World.Boards:FindFirstChild("Robux")
  local function switch(tab) currentTab=tab draw("Robux") end
  if board then for _,tab in ipairs({"Server","AllTime"}) do local a=board:FindFirstChild(tab.."Selector") local p=a and a:FindFirstChildOfClass("ProximityPrompt") if p then p.Triggered:Connect(function() switch(tab) end) end end end
  ctx.RegisterAction(R.Actions.SetBoardTab,function(pl,a) if a.tab~="Server" and a.tab~="AllTime" then return false,"Invalid tab" end
