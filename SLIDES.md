@@ -18,16 +18,16 @@ Reference: vault `💯 AIOS\🎬 Anime Edits Studio\References\ref22 - one chara
 1. Episodes: vault `🎬 Anime Edits Studio\Library\<show>\` (stage with device_stage_files; never use a shell on Jeff's computer). If the show has no episodes in the vault, mark the queue day `needs-show` and take the next character.
 2. Frames: ffmpeg scene-change sampling (`select='gt(scene,0.3)'`) over the episodes where she appears, ~300 candidates. Keep frames where she is the clear subject: one face, sharp (Laplacian variance high, no motion blur), not mid-blink, no subtitles burned in, no other big face dominating.
    Variety: cluster by look (outfit/colour histogram + expression) and take the best of each cluster so no two slides look alike: smiling, laughing, smug, pouting, crying/serious, different outfits, different places. Story order roughly follows the show.
-3. Slides 2..25 (24 images): square 1080x1080 crops centred on her face (face detection: anime-face cascade `lbpcascade_animeface` or the largest skin-tone blob near the top; head in the upper-middle third). No AI upscaling (Jeff 12-04). JPEG q92. Small `@kaze.amvv` / `@yume.amvv` watermark bottom-right, white 50% opacity, ~28 px.
-4. Slide 1 (cover) 1080x1440 (3:4): her best full or half-body shot (brightest, most colourful frame).
-   Text, centred and readable on a phone, white with a thick black outline (no glow, no shine):
-   - top (below TikTok's Following/For You bar, ~6% down): `1 ANIME GIRL A DAY` in Bangers ~96 px.
-   - her name in a bold script ~120 px gold #FFD34D with a dark brown #5A2E0E outline, then `( <Anime> )` ~48 px, with `DAY <n>` right above the name. This block sits between 45% and 68% of the height: TikTok's caption, handle and music line cover the bottom ~25% and the right rail covers the right ~15% (checked in the Post Hub TikTok preview 12-07). Nothing important below 72% or in the right 15%.
+3. **Full TikTok ratio, every slide (Jeff 12-07: "make sure these images take up the entire screen. We're not doing 4:3. The slideshow should be the full TikTok ratio")**: slides 2..25 are 1080x1920 (9:16). Trim black letterbox bars first, then cut a 9:16 column from the 16:9 frame centred on her (70% face centre + 30% her hair/colour mass, so her face is never cut). Resize with Lanczos only: no AI upscaling (Jeff 12-04). JPEG q92. Small `@kaze.amvv` / `@yume.amvv` watermark top-left at ~16% height (white, ~50% opacity, ~30 px), outside TikTok's caption and button rail.
+4. Slide 1 (cover) is also 1080x1920, her best full or half-body frame, cropped the same way. Text, centred, white or colour with a thick black outline (no glow, no shine), all inside TikTok's safe zone (below the top bar, above the bottom 28%, clear of the right 15%):
+   - ~10% down: `1 ANIME GIRL A DAY` in Bangers ~104 px, white.
+   - right under it: `<n> / 365` in Bangers ~96 px, hot pink #FF4FA3 (Jeff 12-07: "1 anime girl a day, and beneath that it's like 1 out of 365"). This is the day counter; n = the account's day number.
+   - ~47% down: her name in a bold script ~150 px, gold #FFD34D with a dark brown #5A2E0E outline; under it `( <Anime> )` ~54 px white.
+   - Soft dark gradient bands behind the two text blocks so they read on any frame.
    - Check the cover in the Post Hub's TikTok preview before slotting.
-   Our own look, not a copy of the reference's "100+100 DAY" text.
 5. Self-check every image before upload (Image Safety Checklist in the vault): open each slide, drop any that is suggestive, blurry, or shows another character more than her. Need at least 15 slides after checks; otherwise mark the day `needs-show`.
 6. Caption (Jeff 12-07: "the description is super long, because a super long description about the desired slideshow does increase views a lot. Make sure it has 5 good hashtags."):
-   - Line 1: `Day <n> · <Name> (<Anime>) 🌸`.
+   - Line 1: `Day <n>/365 · <Name> (<Anime>) 🌸`.
    - Then a LONG description about her, 1,500-2,000 characters, in short readable paragraphs (2-3 lines each), our own words: who she is, her personality, her best moments and quotes paraphrased (no spoilers past the first half of the show), why fans love her, fun facts (voice actor, design details, name meaning), what makes her different from other girls in the series, and a line on the anime itself. Naturally repeat the searchable words (her full name, nickname, anime title, "anime girl").
    - End with a comment hook: `Who should be Day <n+1>? 👇` and one easy question about her.
    - Exactly 5 hashtags on the last line, strongest first: her name, the anime, then 3 broad ones that fit (#anime #animegirl #waifu or #animeedit). Never more than 5. Total caption under 2,200 characters.
