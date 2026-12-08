@@ -58,7 +58,7 @@ function H.BuildModel(id,parent,pivot)
  local a,b,t=c.primary,c.secondary,c.trim
  local V=Vector3.new
  local neon=Enum.Material.Neon
- local cushion=p("SeatCushion",V(2.65,.4,2.5),0,1.6,0,a)
+ local cushion=p("SeatCushion",V(2.65,.4,2.5),0,1.6,0,a,nil,nil,Enum.PartType.Ball)
  p("SeatBase",V(2.7,.18,2.55),0,1.31,0,b)
  p("FrontTrim",V(2.5,.1,.07),0,1.48,-1.27,t,neon)
  if c.style=="Float" or c.style=="Secret" then
@@ -68,13 +68,16 @@ function H.BuildModel(id,parent,pivot)
  else for _,x in ipairs({-1,1}) do for _,z in ipairs({-1,1}) do p("Leg",V(.3,1.3,.3),x,.65,z,b) p("LegTrim",V(.34,.13,.34),x,.2,z,t,neon) end end end
  local tall=c.style=="Throne" or c.style=="Wing" or c.style=="Secret"
  local h=tall and 3.25 or c.style=="Gaming" and 2.95 or 2.45
- p("BackFrame",V(2.75,h,.45),0,1.65+h/2,1.12,b)
- p("BackCushion",V(2.36,h-.32,.25),0,1.65+h/2,.85,a)
+ if c.style=="Classic" or c.style=="Rounded" then
+ for i=0,12 do local q=math.pi*i/12 local x=math.cos(q)*1.19 local y=2.45+math.sin(q)*1.4 p("BentwoodArc",V(.24,.29,.34),x,y,1.06,b,nil,CFrame.Angles(0,0,q),Enum.PartType.Ball) end
+ for _,s in ipairs({-1,1}) do p("BackPost",V(.22,1.65,.25),s*1.19,2.42,1.06,b,nil,CFrame.Angles(.09,0,s*.06)) end
+ p("PaddedBack",V(2.25,1.34,.46),0,3.05,.94,a,nil,nil,Enum.PartType.Ball)
+ else p("BackFrame",V(2.75,h,.45),0,1.65+h/2,1.12,b) p("BackCushion",V(2.36,h-.32,.35),0,1.65+h/2,.85,a,nil,nil,Enum.PartType.Ball) end
  for _,s in ipairs({-1,1}) do
- p("BackTrim",V(.08,h-.12,.09),s*1.3,1.65+h/2,.86,t,neon)
+ if c.style~="Classic" and c.style~="Rounded" then p("BackTrim",V(.08,h-.12,.09),s*1.3,1.65+h/2,.86,t,neon) end
  if c.style~="Classic" and c.style~="Rounded" then p("ArmSupport",V(.25,.8,.3),s*1.15,2.05,.2,b) p("Armrest",V(.4,.22,1.65),s*1.15,2.48,.05,a) end
  end
- p("TopTrim",V(2.7,.13,.36),0,1.65+h,1.1,t,neon)
+ if c.style~="Classic" and c.style~="Rounded" then p("TopTrim",V(2.7,.13,.36),0,1.65+h,1.1,t,neon) end
  if c.style=="Rounded" then p("Headrest",V(2.1,.65,.7),0,1.65+h,1,a,nil,nil,Enum.PartType.Ball)
  elseif c.style=="Candy" then for i=1,6 do p("Stripe",V(.3,.23,.1),-1.15+i*.33,3.65,.68,Color3.new(1,1,1),nil,CFrame.Angles(0,0,-.6)) end
  elseif c.style=="Gaming" then for _,s in ipairs({-1,1}) do p("Shoulder",V(.55,1.1,.5),s*1.03,3.75,.65,b,nil,CFrame.Angles(0,0,-s*.26)) end
