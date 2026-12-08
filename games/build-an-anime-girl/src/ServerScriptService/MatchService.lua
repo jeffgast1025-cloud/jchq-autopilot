@@ -1,6 +1,8 @@
 -- ServerScriptService/MatchService (ModuleScript)
 local Players=game:GetService("Players")
 local Http=game:GetService("HttpService")
+local Run=game:GetService("RunService")
+local Stats=require(script.Parent.GirlStats)
 local M={}
 local C,G,H,R,D,ctx
 local tables,assigned={},{}
@@ -20,26 +22,62 @@ local function teams(t,revealed)
 end
 local function isLive(t) return t.phase~="idle" and t.phase~="queue" end
 local function slotIndex(t,pl) for i,s in ipairs(t.slots) do if s.player==pl then return i,s end end end
-local function publicRows(rows) local a={} for k,row in pairs(rows) do a[k]={card=row.card,value=row.value,locked=row.locked==true} end return a end
+local function publicRows(t,rows)
+ local a={}
+ for k,row in pairs(rows) do
+ local index=table.find(C.StatOrder,k)
+ local reveal=t.phase=="result" or (t.phase=="showdown" and index and index<=(t.revealedRows or 0))
+ a[k]={card=G.CopyCard(row.card),value=reveal and row.value or nil}
+ end
+ return a
+end
+local function categories(t,reveal)
+ local result={} local wins={0,0}
+ for i,k in ipairs(C.StatOrder) do
+ if i<=reveal then
+ local totals={0,0}
+ for _,s in ipairs(t.slots) do local row=s.rows[k] if row then totals[s.team]+=row.value end end
+ local a,b=totals[1]/t.mode,totals[2]/t.mode
+ local winner=a==b and 0 or a>b and 1 or 2
+ if winner~=0 then wins[winner]+=1 end
+ result[k]={values={a,b},winner=winner}
+ end
+ end
+ return result,wins
+end
 local function snapshot(t,pl)
  local i,s=slotIndex(t,pl)
- local v={phase=t.phase,tableId=t.id,mode=t.mode,activeSlot=t.active,ownSlot=i,deadline=t.deadline,turnId=t.turnId,rollSerial=t.rollSerial,rollDuration=t.rollDuration,slots={},revealedRows=t.revealedRows}
- for j,p in ipairs(t.slots) do v.slots[j]={name=p.name,team=p.team,userId=p.userId,bot=p.bot,afk=p.afk,rows=publicRows(p.rows)} end
- if i and i==t.active and t.phase=="turn" and not s.afk then v.card=t.card v.preview=t.revealed and t.nextCard or nil v.uses=s.uses v.newCard=t.newCard end
- if t.phase=="showdown" or t.phase=="result" then v.teamScores=teams(t,t.phase=="showdown" and (t.revealedRows or 0) or nil) v.personalScore=s and personal(s) or 0 end
+ local v={phase=t.phase,tableId=t.id,mode=t.mode,round=t.round or 0,activeSlot=t.phase=="turn" and s and not s.placed and i or nil,ownSlot=i,deadline=t.phase=="turn" and s and s.deadline or t.deadline,turnId=t.turnId,slots={},revealedRows=t.revealedRows}
+ for j,p in ipairs(t.slots) do v.slots[j]={name=p.player and p.name or p.bot and p.name or "Empty",team=p.team,userId=p.userId,bot=p.bot and t.phase~="queue",afk=p.afk,rows=publicRows(t,p.rows),placed=p.placed} end
+ if s and t.phase=="turn" and not s.placed and not s.afk then
+ v.card=s.card and G.CopyCard(s.card) v.rollSerial=s.rollSerial v.rollDuration=s.rollDuration v.rollEnd=s.rollEnd
+ v.uses=s.uses v.newCard=s.newCard v.peek=s.peek
+ end
+ if t.phase=="showdown" or t.phase=="result" then
+ local n=t.phase=="result" and 5 or (t.revealedRows or 0)
+ v.categories,v.categoryWins=categories(t,n)
+ v.teamScores=teams(t,n)
+ if t.phase=="result" then v.personalScore=s and personal(s) or 0 end
+ end
  if t.phase=="result" and s then v.outcome=t.winner==0 and "DRAW" or t.winner==s.team and "WIN" or "LOSE" v.voted=t.votes[pl]==true end
  return v
 end
 local function spectators(t)
  local board=t.model:FindFirstChild("SpectatorBoard")
  if not board then return end
+ local legacy={LOOKS="CUTENESS",IQ="BRAINS"}
  for _,gui in ipairs(board:GetChildren()) do if gui:IsA("SurfaceGui") then
  gui.Enabled=t.phase=="turn" or t.phase=="showdown" or t.phase=="result"
  local p=gui:FindFirstChild("Panel")
  if p then for team=1,2 do
  local names={} for _,s in ipairs(t.slots) do if s.team==team then table.insert(names,s.name..(s.bot and " • BOT" or "")) end end
- p["Player"..team].Text=table.concat(names," / ")
- for _,stat in ipairs(C.StatOrder) do local vals={} for _,s in ipairs(t.slots) do if s.team==team then table.insert(vals,s.rows[stat] and tostring(s.rows[stat].value) or "—") end end p["P"..team.."_"..stat].Text=stat.."   "..table.concat(vals," / ") end
+ local label=p:FindFirstChild("Player"..team) if label then label.Text=table.concat(names," / ") end
+ for i,stat in ipairs(C.StatOrder) do
+ local vals={} local reveal=t.phase=="result" or t.phase=="showdown" and i<=(t.revealedRows or 0)
+ for _,s in ipairs(t.slots) do if s.team==team then local row=s.rows[stat] table.insert(vals,row and (reveal and tostring(row.value) or "✓") or "—") end end
+ local row=p:FindFirstChild("P"..team.."_"..stat) or p:FindFirstChild("P"..team.."_"..(legacy[stat] or stat))
+ if row then row.Text=stat.."   "..table.concat(vals," / ") end
+ end
  end end end end
 end
 local function publish(t)
@@ -57,14 +95,14 @@ local function detach(t,i,stand)
  local s=t.slots[i] if not s then return end
  local pl=s.player
  if pl then assigned[pl]=nil pl:SetAttribute("InMatch",false) R.Send(pl,"Match",{phase="idle"}) end
- if stand then local hum=t.seats[i].Occupant if hum then hum.Sit=false end end
  s.player=nil
+ if stand then local hum=t.seats[i].Occupant if hum then hum.Sit=false end end
 end
 local function reset(t)
  t.generation+=1 t.phase="idle" t.deadline=nil t.card=nil t.nextCard=nil t.active=nil t.turnId=nil t.votes={} t.slots={}
  for i,seat in ipairs(t.seats) do
  local pl=playerFor(seat) if pl then assigned[pl]=nil pl:SetAttribute("InMatch",false) R.Send(pl,"Match",{phase="idle"}) end
- seat.Disabled=false visual(t,i,C.StartingChair)
+ seat.Disabled=false seat:SetAttribute("Reserved",false) t.slots[i]=bot(seat:GetAttribute("Team") or (i<=t.mode and 1 or 2)) visual(t,i,C.StartingChair)
  end
  publish(t)
 end
@@ -78,27 +116,23 @@ local function luck(s)
  return D:GetLuckMultiplier(s.player)
 end
 local function revealRoll(t,s,card)
- t.card=card t.rollSerial=(t.rollSerial or 0)+1 t.revealed=false
- t.rollDuration=G.IsRare(card) and C.RareRollDuration or C.RollDuration
- t.rollEnd=now()+t.rollDuration t.deadline=t.rollEnd+C.TurnDuration
- t.newCard=false
+ s.card=card s.rollSerial=(s.rollSerial or 0)+1 s.peek=nil s.newCard=false
+ s.rollDuration=G.IsRare(card) and C.RareRollDuration or C.RollDuration
+ if s.bot or s.afk or not s.player then s.rollDuration=.25 end
+ s.rollEnd=now()+s.rollDuration s.deadline=s.rollEnd+C.TurnDuration
  if s.player and not s.afk then
  local ok,fresh=D:Mutate(s.player,"roll",function(p) return D:RecordRoll(p,card) end)
- if ok then t.newCard=fresh==true end announceRare(s,card)
+ if ok then s.newCard=fresh==true end announceRare(s,card)
  end
 end
 local function place(t,s,stat,automatic)
- if not t.card or s.rows[stat] or t.placed then return false end
- t.placed=true
- s.rows[stat]={card=t.card,value=t.card.stats[stat],locked=false}
+ if not s.card or s.rows[stat] or s.placed then return false end
+ s.placed=true
+ s.rows[stat]={card=s.card,value=s.card.stats[stat]}
  s.turns+=1
  if not automatic then s.missed=0
- elseif s.player and not s.afk then
- s.missed+=1
- if s.missed>=C.AFKMissedTurns then s.afk=true end
- end
+ elseif s.player and not s.afk then s.missed+=1 if s.missed>=C.AFKMissedTurns then s.afk=true end end
  if s.player and not automatic and not s.afk then D:Mutate(s.player,"tutorial",function(p) p.tutorialSeen=true end) end
- publish(t)
  return true
 end
 local function mergeRewards(a,b)
@@ -134,33 +168,37 @@ local function begin(t)
  if t.phase~="queue" then return end
  t.generation+=1 local gen=t.generation
  for i=1,#t.seats do
- if not t.slots[i] or not t.slots[i].player then t.slots[i]=bot(t.seats[i]:GetAttribute("Team")) end
+ if not t.slots[i] or not t.slots[i].player then t.slots[i]=bot(t.seats[i]:GetAttribute("Team") or (i<=t.mode and 1 or 2)) end
  t.seats[i]:SetAttribute("Reserved",true)
  end
- t.phase="countdown" t.deadline=now()+C.MatchCountdown publish(t)
+ t.round=0 t.revealedRows=0 t.phase="countdown" t.deadline=now()+C.MatchCountdown publish(t)
  task.spawn(function() task.wait(C.MatchCountdown) if t.generation==gen then runMatch(t,gen) end end)
 end
 runMatch=function(t,gen)
- local order={} for i=1,t.mode do table.insert(order,i) table.insert(order,t.mode+i) end
- for round=1,C.TurnsPerPlayer do for _,i in ipairs(order) do
+ for round=1,C.TurnsPerPlayer do
  if t.generation~=gen then return end
- local s=t.slots[i] t.phase="turn" t.active=i t.turnId=Http:GenerateGUID(false) t.placed=false
- local card=s.nextCard or G.Roll(luck(s),rng) s.nextCard=nil
- t.nextCard=G.Roll(luck(s),rng)
- revealRoll(t,s,card) publish(t)
- while t.generation==gen and not t.placed do
+ t.phase="turn" t.round=round t.turnId=Http:GenerateGUID(false)
+ for _,s in ipairs(t.slots) do s.placed=false s.actionBusy=false revealRoll(t,s,Stats.Roll(luck(s),rng)) end
+ publish(t)
+ while t.generation==gen do
+ local all=true local changed=false
+ for _,s in ipairs(t.slots) do
+ if not s.placed then
+ all=false
  local time=now()
- if (s.bot or s.afk or not s.player) and time>=t.rollEnd+.35 or time>=t.deadline then
- local stat=G.GetBestStat(t.card,s.rows) if stat then place(t,s,stat,true) else t.placed=true end
- break end task.wait(.08)
+ if not s.actionBusy and (((s.bot or s.afk or not s.player) and time>=s.rollEnd+.15) or time>=s.deadline) then
+ local stat=G.GetBestStat(s.card,s.rows)
+ if stat then place(t,s,stat,true) else s.placed=true end changed=true
  end
- if t.generation~=gen then return end
- if t.revealed then s.nextCard=t.nextCard end
- task.wait(.25)
  end end
+ if changed then publish(t) end
+ if all then break end task.wait(.08)
+ end
+ if t.generation~=gen then return end task.wait(.25)
+ end
  t.phase="showdown" t.active=nil t.card=nil t.deadline=nil
  for i=0,5 do if t.generation~=gen then return end t.revealedRows=i publish(t) task.wait(C.ShowdownRowDuration) end
- local score=teams(t) t.winner=math.abs(score[1]-score[2])<.00001 and 0 or score[1]>score[2] and 1 or 2
+ local _,wins=categories(t,5) t.winner=wins[1]==wins[2] and 0 or wins[1]>wins[2] and 1 or 2
  t.phase="result" t.votes={} t.deadline=now()+C.RematchTimeout publish(t)
  for _,s in ipairs(t.slots) do reward(t,s) end
  while t.generation==gen and now()<t.deadline do
@@ -181,8 +219,9 @@ local function queue(t)
  for _,s in ipairs(t.slots) do if s.player then humans+=1 end end
  if humans==0 then reset(t) return end
  if t.phase~="queue" then
- t.phase="queue" t.generation+=1 t.deadline=now()+C.QueueTimeout local gen=t.generation
- task.delay(C.QueueTimeout,function() if t.generation==gen and t.phase=="queue" then begin(t) end end)
+ t.phase="queue" t.generation+=1 local gen=t.generation
+ t.deadline=Run:IsStudio() and now()+C.StudioQueueTimeout or nil
+ if Run:IsStudio() then task.delay(C.StudioQueueTimeout,function() if t.generation==gen and t.phase=="queue" then begin(t) end end) end
  end
  publish(t)
  if humans==#t.seats then begin(t) end
@@ -195,7 +234,7 @@ local function occupancy(t,i)
  return
  end
  if old and old.player and old.player~=pl then detach(t,i,false) end
- local team=seat:GetAttribute("Team")
+ local team=seat:GetAttribute("Team") or (i<=t.mode and 1 or 2)
  if pl and D:IsLoaded(pl) and (not assigned[pl] or assigned[pl]==t) then
  t.slots[i]=newHuman(pl,team) assigned[pl]=t pl:SetAttribute("InMatch",true)
  local profile=D:GetPublic(pl) visual(t,i,profile.equipped.chair)
@@ -206,17 +245,22 @@ local function occupancy(t,i)
  queue(t)
 end
 local function validTurn(pl,a)
- local t=assigned[pl] if not t or t.phase~="turn" or a.turnId~=t.turnId or t.placed or t.actionBusy then return nil,nil,"Not your turn" end
- local i,s=slotIndex(t,pl) if i~=t.active or s.afk or now()<t.rollEnd or now()>=t.deadline then return nil,nil,"Wait for the roll" end
+ local t=assigned[pl]
+ if not t or t.phase~="turn" or a.turnId~=t.turnId then return nil,nil,"Not your turn" end
+ local i,s=slotIndex(t,pl)
+ if not i or not s or s.placed or s.actionBusy or s.afk or now()<s.rollEnd or now()>=s.deadline then return nil,nil,"Wait for the roll or next round" end
  return t,s
 end
 function M:Start(context)
  ctx=context C,G,H,R,D=ctx.Config,ctx.Girls,ctx.Chairs,ctx.Remotes,ctx.Data
  for _,model in ipairs(ctx.World.Tables:GetChildren()) do
  local mode=model:GetAttribute("Mode") or 1
+ local count=0 for _,seat in ipairs(model:GetChildren()) do if seat:IsA("Seat") and seat.Name:match("^Seat%d+$") then count+=1 end end
+ if count<2 then continue end
+ if count~=mode*2 then mode=math.clamp(math.floor(count/2),1,3) end
  local t={id=model:GetAttribute("TableId"),mode=mode,model=model,seats={},slots={},phase="idle",generation=0,votes={},rollSerial=0}
- for i=1,mode*2 do t.seats[i]=model:WaitForChild("Seat"..i) t.slots[i]=bot(t.seats[i]:GetAttribute("Team") or (i<=mode and 1 or 2)) end
- tables[t.id]=t
+ for i=1,mode*2 do t.seats[i]=model:FindFirstChild("Seat"..i) t.slots[i]=bot(t.seats[i]:GetAttribute("Team") or (i<=mode and 1 or 2)) end
+ tables[t.id or model.Name]=t
  for i,seat in ipairs(t.seats) do seat:GetPropertyChangedSignal("Occupant"):Connect(function() occupancy(t,i) end) end
  for i,seat in ipairs(t.seats) do if seat.Occupant then task.defer(occupancy,t,i) end end
  end
@@ -225,31 +269,34 @@ function M:Start(context)
  ctx.RegisterAction(R.Actions.PlaceCard,function(pl,a)
  local t,s,e=validTurn(pl,a) if not t then return false,e end
  if type(a.stat)~="string" or not C.StatColors[a.stat] or s.rows[a.stat] then return false,"Choose an empty row" end
- return place(t,s,a.stat,false),{}
+ local ok=place(t,s,a.stat,false) if ok then publish(t) end return ok,{}
  end)
  ctx.RegisterAction(R.Actions.Powerup,function(pl,a)
  local t,s,e=validTurn(pl,a) if not t then return false,e end
  local k=a.key if not C.Powerups[k] then return false,"Unknown power-up" end
  local limit=D:HasPass(pl,"ExtraPowerups") and C.ExtraPowerupUses or C.NormalPowerupUses
  if (s.uses[k] or 0)>=limit then return false,"Already used" end
- local own,other
- if k=="LOCK" or k=="STEAL" then
- if not C.StatColors[a.stat] then return false,"Choose a row" end own=s.rows[a.stat] if not own then return false,"Fill your row first" end
- if k=="LOCK" and own.locked then return false,"Already locked" end
- if k=="STEAL" then
- if type(a.targetSlot)~="number" or a.targetSlot%1~=0 then return false,"Choose opponent" end
- local target=t.slots[a.targetSlot] if not target or target.team==s.team then return false,"Choose opponent" end
- other=target.rows[a.stat] if not other or other.locked or own.locked then return false,"Row unavailable" end
- end elseif k=="REVEAL" and t.revealed then return false,"Already revealed" end
- t.actionBusy=true
+ local own,other,target
+ if k=="PEEK" then
+ if not C.StatColors[a.stat] or s.rows[a.stat] or s.peek then return false,"Choose one unfilled stat" end
+ elseif k=="STEAL" then
+ if not C.StatColors[a.stat] or type(a.targetSlot)~="number" or a.targetSlot%1~=0 then return false,"Choose an opponent row" end
+ target=t.slots[a.targetSlot]
+ if not target or target.team==s.team then return false,"Choose opponent" end
+ own=s.rows[a.stat] other=target.rows[a.stat]
+ if not own or not other then return false,"Both matching rows must be filled" end
+ elseif k=="REROLL" then
+ local mon=ctx.GetService("MonetizationService")
+ if not Run:IsStudio() and mon and not mon:CanRandom(pl) then return false,"Reroll unavailable for this account" end
+ end
+ s.actionBusy=true
  local ok,result=D:Mutate(pl,"powerup",function(p) if (p.powerups[k] or 0)<=0 then return false,"No power-ups left" end p.powerups[k]-=1 D:TrackQuest(p,"power",1) return true end)
- if not ok then t.actionBusy=false return false,result end
+ if not ok then s.actionBusy=false return false,result end
  s.uses[k]=(s.uses[k] or 0)+1
- if k=="LOCK" then own.locked=true
- elseif k=="STEAL" then s.rows[a.stat],t.slots[a.targetSlot].rows[a.stat]=other,own
- elseif k=="REVEAL" then t.revealed=true
- elseif k=="REROLL" then revealRoll(t,s,G.Roll(luck(s),rng)) end
- t.actionBusy=false publish(t) return true,{}
+ if k=="PEEK" then s.peek={stat=a.stat,value=s.card.stats[a.stat]}
+ elseif k=="STEAL" then s.rows[a.stat],target.rows[a.stat]=other,own
+ elseif k=="REROLL" then revealRoll(t,s,Stats.Roll(luck(s),rng)) end
+ s.actionBusy=false publish(t) return true,{}
  end)
  ctx.RegisterAction(R.Actions.Rematch,function(pl)
  local t=assigned[pl] if not t or t.phase~="result" then return false,"No rematch" end t.votes[pl]=true publish(t) return true,{}
