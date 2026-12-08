@@ -82,7 +82,7 @@ function U.Card(parent,card,size,pos,owned)
  U.Text(f,owned==false and "???" or (card.corrupted and "⚠ " or "")..card.name,UDim2.fromScale(.94,.13),UDim2.fromScale(.03,.62))
  if owned~=false then
  U.Text(f,card.anime or "",UDim2.fromScale(.94,.08),UDim2.fromScale(.03,.75),C.UI.MutedText)
- for i,k in ipairs(C.StatOrder) do U.Text(f,tostring(card.stats[k] or 0),UDim2.fromScale(.19,.11),UDim2.fromScale(.02+(i-1)*.192,.87),C.StatColors[k]) end
+ U.Text(f,string.upper(card.rarity),UDim2.fromScale(.94,.11),UDim2.fromScale(.03,.87),r.color)
  end return f
 end
 function U.Start(audio)
