@@ -24,6 +24,10 @@
     "class": "Script"
   },
   {
+    "path": "ServerScriptService/GirlStats",
+    "class": "ModuleScript"
+  },
+  {
     "path": "ServerScriptService/MatchService",
     "class": "ModuleScript"
   },
