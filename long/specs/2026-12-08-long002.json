@@ -1,0 +1,677 @@
+{
+ "long": 2,
+ "title": "What If the Moon Came 40x Closer? (Step by Step)",
+ "hook": [
+  {
+   "text": "What if the Moon started moving closer to Earth?",
+   "clip": [
+    1,
+    0
+   ]
+  },
+  {
+   "text": "At four times closer, the tides are sixty four times stronger.",
+   "clip": [
+    2,
+    2
+   ]
+  },
+  {
+   "text": "At ten times closer, it slips inside our satellites.",
+   "clip": [
+    4,
+    1
+   ]
+  },
+  {
+   "text": "And at forty times closer, the Moon itself breaks apart, and Earth gets rings.",
+   "clip": [
+    7,
+    3
+   ],
+   "emph": true
+  },
+  {
+   "text": "Here is exactly what happens at every step.",
+   "clip": [
+    7,
+    0
+   ]
+  }
+ ],
+ "chapters": [
+  {
+   "label": "TODAY",
+   "title": "The Moon right now",
+   "sim": {
+    "template": "scale",
+    "subject": "moon",
+    "setting": "beach",
+    "ref": 384400,
+    "counter": {
+     "label": "MOON DISTANCE",
+     "unit": "KM",
+     "start": 384400,
+     "decimals": 0,
+     "alt": {
+      "unit": "MILES",
+      "factor": 0.6214
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "This is the Moon as you know it. Three hundred eighty four thousand, four hundred kilometers away.",
+     "stage": {
+      "label": "TODAY",
+      "value": 384400
+     }
+    },
+    {
+     "text": "That's about two hundred thirty eight thousand miles. You could line up thirty Earths in that gap."
+    },
+    {
+     "text": "And it's not standing still. Every year, it drifts about three point eight centimeters further away.",
+     "stage": {
+      "label": "+3.8 CM / YEAR",
+      "value": 384400
+     }
+    },
+    {
+     "text": "But today, we're going to run that film backwards. Way backwards."
+    },
+    {
+     "text": "We'll pull the Moon in, step by step, and watch what happens to the sky, the oceans, the ground under your feet, and the Moon itself.",
+     "stage": {
+      "label": "STEP BY STEP",
+      "value": 384400
+     }
+    },
+    {
+     "text": "To understand every step, you only need one rule.",
+     "stage": {
+      "label": "ONE RULE",
+      "value": 384400
+     }
+    },
+    {
+     "text": "Tidal force grows with the cube of the distance. Halve the distance, and the tides get eight times stronger.",
+     "emph": true
+    },
+    {
+     "text": "Keep that rule in your head. It's about to get extreme."
+    }
+   ]
+  },
+  {
+   "label": "2X CLOSER",
+   "title": "Twice as close",
+   "sim": {
+    "template": "scale",
+    "subject": "moon",
+    "setting": "city",
+    "ref": 384400,
+    "counter": {
+     "label": "MOON DISTANCE",
+     "unit": "KM",
+     "start": 384400,
+     "decimals": 0,
+     "alt": {
+      "unit": "MILES",
+      "factor": 0.6214
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Step one. We pull the Moon in to half its distance. One hundred ninety two thousand kilometers.",
+     "stage": {
+      "label": "2X CLOSER",
+      "value": 384400
+     }
+    },
+    {
+     "text": "Look up. The Moon is now twice as wide in the sky, and it covers four times as much of it.",
+     "stage": {
+      "label": "",
+      "value": 192200
+     }
+    },
+    {
+     "text": "Full moon nights get much brighter. You could read a book outside.",
+     "stage": {
+      "label": "4X THE AREA",
+      "value": 192200
+     }
+    },
+    {
+     "text": "But the real change is in the water. Half the distance means eight times the tidal pull."
+    },
+    {
+     "text": "Today's tides are only a meter or two in most places. Some bays already see huge swings.",
+     "stage": {
+      "label": "8X TIDES",
+      "value": 192200
+     }
+    },
+    {
+     "text": "Near Anchorage, Alaska, the tide can already move about nine meters. That's thirty feet."
+    },
+    {
+     "text": "Now multiply the pull by eight. Low lying coasts flood on every high tide, twice a day, every day.",
+     "emph": true
+    },
+    {
+     "text": "Harbors, beach towns and river deltas would have to move.",
+     "stage": {
+      "label": "COASTS FLOOD",
+      "value": 192200
+     }
+    }
+   ]
+  },
+  {
+   "label": "4X CLOSER",
+   "title": "The oceans start to move",
+   "sim": {
+    "template": "scale",
+    "subject": "moon",
+    "setting": "beach",
+    "ref": 384400,
+    "counter": {
+     "label": "MOON DISTANCE",
+     "unit": "KM",
+     "start": 384400,
+     "decimals": 0,
+     "alt": {
+      "unit": "MILES",
+      "factor": 0.6214
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Step two. Four times closer. Ninety six thousand kilometers.",
+     "stage": {
+      "label": "4X CLOSER",
+      "value": 192200
+     }
+    },
+    {
+     "text": "The Moon is now four times wider than the one you know. It hangs over the horizon like a giant grey wall.",
+     "stage": {
+      "label": "",
+      "value": 96100
+     }
+    },
+    {
+     "text": "Four times closer means four times four times four. Sixty four times the tidal force.",
+     "stage": {
+      "label": "64X TIDES",
+      "value": 96100
+     }
+    },
+    {
+     "text": "The sea doesn't rise a little. It pulls back for kilometers, then comes back in like a slow flood."
+    },
+    {
+     "text": "Every coastline on Earth would be redrawn twice a day.",
+     "stage": {
+      "label": "TWICE A DAY",
+      "value": 96100
+     }
+    },
+    {
+     "text": "And here's something most people never think about. The ground has tides too.",
+     "emph": true
+    },
+    {
+     "text": "Stick around, because at forty times closer, something happens to the Moon itself that no one would want to watch from up close.",
+     "stage": {
+      "label": "STICK AROUND",
+      "value": 96100
+     }
+    },
+    {
+     "text": "But first, let's look underneath us."
+    }
+   ]
+  },
+  {
+   "label": "UNDERGROUND",
+   "title": "The ground has tides too",
+   "sim": {
+    "template": "timeline",
+    "counter": {
+     "label": "GROUND TIDE",
+     "unit": "CM",
+     "start": 35,
+     "decimals": 0
+    }
+   },
+   "lines": [
+    {
+     "text": "The Moon doesn't just pull on water. It pulls on rock.",
+     "stage": {
+      "label": "ROCK TIDES",
+      "value": 35,
+      "fx": {
+       "cut": 1,
+       "zoom": 0.5
+      }
+     }
+    },
+    {
+     "text": "Right now, the ground in New York City rises and falls about thirty five centimeters with the tide. That's fourteen inches. You never feel it."
+    },
+    {
+     "text": "Now, if that stretch grew with the sixty four times stronger pull, the ground would heave more than twenty meters, every single day.",
+     "stage": {
+      "label": "x64",
+      "value": 2240,
+      "fx": {
+       "cut": 1,
+       "zoom": 0.55
+      }
+     }
+    },
+    {
+     "text": "Rock doesn't like being bent like that. It cracks, and it heats up."
+    },
+    {
+     "text": "We actually have a real example of this. Jupiter's moon Io.",
+     "stage": {
+      "label": "IO",
+      "value": 2240,
+      "fx": {
+       "cut": 1,
+       "zoom": 0.5
+      }
+     }
+    },
+    {
+     "text": "Tides from Jupiter flex Io so hard that its surface bulges up and down by as much as one hundred meters."
+    },
+    {
+     "text": "That flexing melts its insides. Io has hundreds of volcanoes. It's the most volcanic world in the solar system.",
+     "emph": true
+    },
+    {
+     "text": "A close Moon would push Earth in that direction. More quakes. More eruptions.",
+     "stage": {
+      "label": "MORE VOLCANOES",
+      "value": 2240,
+      "fx": {
+       "cut": 1,
+       "zoom": 0.5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "label": "10X CLOSER",
+   "title": "Past the satellites",
+   "sim": {
+    "template": "scale",
+    "subject": "moon",
+    "setting": "city",
+    "ref": 384400,
+    "counter": {
+     "label": "MOON DISTANCE",
+     "unit": "KM",
+     "start": 384400,
+     "decimals": 0,
+     "alt": {
+      "unit": "MILES",
+      "factor": 0.6214
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Step three. Ten times closer. Thirty eight thousand kilometers.",
+     "stage": {
+      "label": "10X CLOSER",
+      "value": 96100
+     }
+    },
+    {
+     "text": "We just passed something. The ring of weather and TV satellites.",
+     "stage": {
+      "label": "",
+      "value": 38440
+     }
+    },
+    {
+     "text": "Geostationary satellites orbit thirty five thousand, seven hundred eighty six kilometers above the ground. That's about forty two thousand kilometers from Earth's center.",
+     "stage": {
+      "label": "SATELLITE BELT",
+      "value": 38440
+     }
+    },
+    {
+     "text": "So the Moon now orbits inside the satellite belt. Those satellites would get tugged right out of position.",
+     "stage": {
+      "label": "10X CLOSER",
+      "value": 38440
+     }
+    },
+    {
+     "text": "And the tides? Ten times closer means ten cubed. One thousand times the tidal force.",
+     "emph": true
+    },
+    {
+     "text": "The Moon now fills a huge part of the sky, ten times wider than today.",
+     "stage": {
+      "label": "1,000X TIDES",
+      "value": 38440
+     }
+    },
+    {
+     "text": "No coastline survives this. The oceans slosh back and forth across the land as the Moon passes over."
+    }
+   ]
+  },
+  {
+   "label": "4.5 BN YRS AGO",
+   "title": "This already happened once",
+   "sim": {
+    "template": "timeline",
+    "counter": {
+     "label": "LENGTH OF A DAY",
+     "unit": "HOURS",
+     "start": 24,
+     "decimals": 1
+    }
+   },
+   "lines": [
+    {
+     "text": "Here's the wild part. This isn't pure fantasy. Earth has seen a close Moon before.",
+     "stage": {
+      "label": "4.5 BN YEARS AGO",
+      "value": 24,
+      "fx": {
+       "moon": 1,
+       "zoom": 0.6
+      }
+     }
+    },
+    {
+     "text": "Right after it formed, about four and a half billion years ago, the Moon may have been up to thirty times closer than it is today."
+    },
+    {
+     "text": "Some estimates put it only around eight thousand miles away.",
+     "stage": {
+      "label": "8,000 MILES",
+      "value": 24,
+      "fx": {
+       "moon": 1,
+       "zoom": 0.75
+      }
+     }
+    },
+    {
+     "text": "And Earth was spinning so fast that a day may have lasted just two and a half hours.",
+     "stage": {
+      "label": "2.5 HOUR DAYS",
+      "value": 2.5,
+      "fx": {
+       "moon": 1,
+       "zoom": 0.75
+      }
+     }
+    },
+    {
+     "text": "The Moon's pull was so strong it stretched solid rock into a bulge that swept around the planet.",
+     "emph": true
+    },
+    {
+     "text": "Over billions of years, those tides slowed Earth's spin and pushed the Moon outward. That's why it's still drifting away today.",
+     "stage": {
+      "label": "DRIFTING AWAY",
+      "value": 24,
+      "fx": {
+       "moon": 1,
+       "zoom": 0.4
+      }
+     }
+    },
+    {
+     "text": "But in our simulation, we're going the other way."
+    }
+   ]
+  },
+  {
+   "label": "18,400 KM",
+   "title": "The Roche limit",
+   "sim": {
+    "template": "scale",
+    "subject": "moon",
+    "setting": "beach",
+    "ref": 384400,
+    "counter": {
+     "label": "MOON DISTANCE",
+     "unit": "KM",
+     "start": 384400,
+     "decimals": 0,
+     "alt": {
+      "unit": "MILES",
+      "factor": 0.6214
+     }
+    },
+    "brkMax": 0.22
+   },
+   "lines": [
+    {
+     "text": "Step four. Twenty times closer. Nineteen thousand kilometers.",
+     "stage": {
+      "label": "20X CLOSER",
+      "value": 38440
+     }
+    },
+    {
+     "text": "Now we hit a line every astronomer knows. The Roche limit.",
+     "stage": {
+      "label": "",
+      "value": 19220
+     }
+    },
+    {
+     "text": "It's the distance where a planet's tides pull on the near side of a moon much harder than on the far side.",
+     "stage": {
+      "label": "ROCHE LIMIT",
+      "value": 18400
+     }
+    },
+    {
+     "text": "For a moon that behaves like a fluid, that line sits at around eighteen thousand four hundred kilometers."
+    },
+    {
+     "text": "Past it, Earth's gravity stops holding the Moon together, and starts pulling it apart.",
+     "emph": true
+    },
+    {
+     "text": "A solid, rocky Moon has some strength, so it could hang on a little deeper. Down to about nine thousand five hundred kilometers.",
+     "stage": {
+      "label": "9,500 KM",
+      "value": 12000
+     }
+    },
+    {
+     "text": "Cracks open across its surface. The Moon is being stretched like taffy."
+    }
+   ]
+  },
+  {
+   "label": "40X CLOSER",
+   "title": "The Moon breaks",
+   "sim": {
+    "template": "scale",
+    "subject": "moon",
+    "setting": "city",
+    "ref": 384400,
+    "counter": {
+     "label": "MOON DISTANCE",
+     "unit": "KM",
+     "start": 384400,
+     "decimals": 0,
+     "alt": {
+      "unit": "MILES",
+      "factor": 0.6214
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Step five. Forty times closer. Nine thousand six hundred kilometers.",
+     "stage": {
+      "label": "40X CLOSER",
+      "value": 12000
+     }
+    },
+    {
+     "text": "This is the moment I promised. The Moon breaks apart.",
+     "emph": true,
+     "stage": {
+      "label": "",
+      "value": 9600
+     }
+    },
+    {
+     "text": "At forty times closer, the tidal force is sixty four thousand times stronger than today.",
+     "stage": {
+      "label": "64,000X TIDES",
+      "value": 9600
+     }
+    },
+    {
+     "text": "Chunks the size of mountains peel off and spread along its orbit."
+    },
+    {
+     "text": "And remember, the Moon already fills a huge part of the sky. You would watch it come apart in real time, right above your city."
+    },
+    {
+     "text": "Some of that debris falls toward Earth. The night sky fills with meteors, and some of them reach the ground.",
+     "stage": {
+      "label": "DEBRIS",
+      "value": 9550
+     }
+    },
+    {
+     "text": "Most of it keeps circling. Piece by piece, it smears out into a band all the way around the planet."
+    },
+    {
+     "text": "Earth gets rings, like Saturn.",
+     "stage": {
+      "label": "RINGS",
+      "value": 9500
+     }
+    }
+   ]
+  },
+  {
+   "label": "THE END",
+   "title": "Would we survive?",
+   "sim": {
+    "template": "scale",
+    "subject": "moon",
+    "setting": "beach",
+    "ref": 384400,
+    "counter": {
+     "label": "MOON DISTANCE",
+     "unit": "KM",
+     "start": 384400,
+     "decimals": 0,
+     "alt": {
+      "unit": "MILES",
+      "factor": 0.6214
+     }
+    },
+    "brkMin": 0.9
+   },
+   "lines": [
+    {
+     "text": "So, would we survive?",
+     "stage": {
+      "label": "VERDICT",
+      "value": 9500
+     }
+    },
+    {
+     "text": "At twice as close, yes, with a lot of moving. At four times closer, coastlines are gone, but people inland live on."
+    },
+    {
+     "text": "At ten times closer, it gets brutal. Floods, quakes and volcanoes on a scale we've never seen.",
+     "stage": {
+      "label": "10X: BRUTAL",
+      "value": 9500
+     }
+    },
+    {
+     "text": "And at forty times closer, we lose the Moon itself, and the rain of debris could be the worst part.",
+     "emph": true
+    },
+    {
+     "text": "The sky would be beautiful, though. A glowing ring arching from horizon to horizon.",
+     "stage": {
+      "label": "RINGS FOREVER",
+      "value": 9500
+     }
+    },
+    {
+     "text": "The good news? The real Moon is going the other way, three point eight centimeters a year."
+    },
+    {
+     "text": "If you want to see the opposite, what happens if the Moon disappeared completely, let me know in the comments. New simulation every day.",
+     "stage": {
+      "label": "SEE YOU",
+      "value": 9500
+     }
+    }
+   ]
+  }
+ ],
+ "stills": [
+  [
+   "moon_today",
+   0,
+   2.0
+  ],
+  [
+   "moon_rings",
+   7,
+   58.0
+  ],
+  [
+   "moon_close",
+   4,
+   30.0
+  ]
+ ],
+ "sources": [
+  "NOAA Ocean Service: Tides and Water Levels, what causes tides (tidal forces vary inversely as the cube of the distance)",
+  "NOAA Ocean Service: Where is the highest tide? (Bay of Fundy; ~30 ft near Anchorage)",
+  "Royal Museums Greenwich: How far away is the Moon? (384,400 km, 3.8 cm/year)",
+  "Space.com: How far away is the Moon?",
+  "HowStuffWorks: Earth's crust has its own tides (NYC ground rises ~14 in / 35.5 cm)",
+  "NASA Science: Io facts (hundreds of volcanoes, surface bulges up to 100 m)",
+  "ESA: Geostationary orbit (35,786 km altitude)",
+  "Science ABC: Can Earth's gravity break the Moon apart? (Roche limit ~9,500 km rigid / ~18,400 km fluid, rings)",
+  "National Geographic: The Moon may have stretched early Earth into a potato shape (up to 30x closer, ~8,000 miles, 2.5 h days)"
+ ],
+ "youtube": {
+  "title": "What If the Moon Came 40x Closer? (Step by Step)",
+  "tags": [
+   "what if",
+   "moon",
+   "what if the moon came closer",
+   "roche limit",
+   "tides",
+   "space",
+   "science",
+   "simulation",
+   "earth rings"
+  ]
+ }
+}

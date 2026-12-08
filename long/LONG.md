@@ -32,12 +32,14 @@ Post Hub account: `accounts/youtube-long` (same Buffer channel as `youtube`, slo
    lines [{text, stage?{label, value, fx, parts}}]}] (8-10 chapters, ~110-150 words each, one open loop in chapter 3 or 4), `sources`, `youtube` {title, tags}.
    Every chapter's `sim.counter` needs a real `unit` (an empty unit shows "KM"). Total narration 950-1200 words -> 8-10 min (8:00+ so mid-roll ads are allowed once monetized). Numbers only from sources you checked today (web search).
 6. **Render** `python3 long/longform.py long/specs/<spec>.json /home/claude/lf/<id>.mp4` (~25 min). It also writes `<id>.json` (chapters) and 3 stills.
-   Watch 8 frames + 2 audio slices. Fix and re-render anything broken.
-7. **Thumbnail** `python3 long/thumb.py <sunny still> <frozen still> "<LEFT WORD>" "<RIGHT WORD>" <out.jpg>`: split contrast, DAY-style stamp,
+   Watch 8 frames + 2 audio slices. Fix and re-render anything broken. Audio-only fixes: `--audio-only <rendered.mp4>` re-mixes and muxes in ~1 min (timeline is deterministic).
+   Before the full render, check one engine still per chapter (subject visible, no early breakup) - cheaper than a 35 min re-render.
+7. **Thumbnail** `python3 long/thumb.py <before still> <after still> "<LEFT WORD>" "<RIGHT WORD>" <out.jpg> [--full]` (`--full` for scene frames with sky/ground instead of a subject on black): split contrast, DAY-style stamp,
    real frames from the video only (never AI images). Must read clearly at 320x180.
 8. **Self-review gate** (score /10 each: hook, visuals, pacing, sound, captions). Any < 7 -> fix and re-render once. Log the scores in the slot doc title.
 9. **Queue it** (SLOTS.md rules, account `youtube-long`, slots from `accounts/youtube-long.slots`, window now+70 min to now+48 h, soonest empty first, 1 video per run):
    - Host: commit the mp4 as `<docId>.mp4` and the thumbnail as `<docId>.jpg` on the `postq` branch (keep < 95 MB; re-encode crf 26 if bigger).
+     The branch tip is ~200 MB: don't check it out. `git fetch --depth 1 --filter=blob:none origin postq`, then a temp GIT_INDEX_FILE: read-tree FETCH_HEAD, update-index --add --cacheinfo (hash-object -w), write-tree, commit-tree -p FETCH_HEAD, push <sha>:refs/heads/postq.
    - Preview for the Post Hub page: `upload_asset` a <= 30 MB copy (`ffmpeg -vf scale=854:-2 -crf 30`) -> `assetId`.
    - `db_write set postq/youtube-long-<YYYYMMDD>-<HHMM>`: `{t, studio:"whatif", src:"auto", producer:"whatif-long", auto:true, slot:true, format:"long",
      assetId, assetUrl, hostUrl:<raw postq mp4 URL>, thumbUrl:<raw postq jpg URL>, file, size, ytType:"regularVideo", ytTitle, caption, channels:["youtube-long"],

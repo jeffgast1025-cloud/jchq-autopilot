@@ -12,6 +12,7 @@ ap.add_argument("--fps", type=int, default=30); ap.add_argument("--w", type=int,
 ap.add_argument("--preview", type=float, default=0, help="only render the first N seconds")
 ap.add_argument("--voice", default=os.environ.get("PIPER_VOICE", "/home/claude/voices/en_GB-alan-medium.onnx"))
 ap.add_argument("--speed", type=float, default=1.08, help="piper length scale (higher = slower)")
+ap.add_argument("--audio-only", default="", help="re-mix the audio and mux it onto this already rendered video (same spec), no frames")
 a = ap.parse_args()
 here = Path(__file__).parent.resolve()
 spec = json.load(open(a.spec))
@@ -131,6 +132,16 @@ for sg in segs:
         pulse[s:s + len(k)] += np.sin(2 * np.pi * 55 * k) * np.exp(-k * 9) * (0.10 + 0.18 * prog)
         b += 1.0
 music += pulse
+# 12-07: plucked arpeggio (chord tones, 8th-ish notes) so the bed moves instead of droning; quiet, sits above the voice band
+pl = np.zeros(N, np.float32)
+for ci2 in range(int(T / chord_len) + 1):
+    r = roots[ci2 % 4]; tones = [r * 2, r * 2 * (1.189 if r == 220.0 else 1.26), r * 2 * 1.498, r * 4]
+    for k in range(8):
+        s = int((ci2 * chord_len + k * chord_len / 8) * SR); L = int(.9 * SR)
+        if s >= N: break
+        kk = np.arange(min(L, N - s)) / SR; f = tones[(k * 3) % 4]
+        pl[s:s + len(kk)] += (np.sin(2 * np.pi * f * kk) + .3 * np.sin(4 * np.pi * f * kk)) * np.exp(-kk * 5) * .045
+music += pl
 # smooth sidechain: duck music under the voice
 venv = np.convolve(np.abs(vox), np.ones(2205) / 2205, mode="same")
 duck = 1 - 0.65 * np.clip(venv / 0.05, 0, 1)
@@ -159,6 +170,24 @@ for ci, ch in enumerate(plan_ch):
     for st in ch["spec"]["stages"]:
         if st.get("fx", {}).get("blackout"):
             sg = [s for s in segs if s["kind"] == "sim" and s["ch"] == ci][0]; put(sg["t0"] + st["at"] / sg["rate"], boom(2.2, 36), .8)
+def riser(L=1.3):
+    k = np.arange(int(L * SR)) / SR; n = rng.standard_normal(len(k)).astype(np.float32)
+    out = np.zeros_like(n); a_ = 0.0
+    for w0 in range(0, len(n), 512):  # one-pole low-pass whose cutoff opens up = rising sweep
+        c = 0.02 + 0.5 * (w0 / len(n)) ** 2; seg = n[w0:w0 + 512]; o = np.empty_like(seg)
+        for j, v in enumerate(seg): a_ += c * (v - a_); o[j] = a_
+        out[w0:w0 + 512] = o
+    return out * (k / L) ** 2 * 3
+def crack(L=1.6):
+    k = np.arange(int(L * SR)) / SR; n = rng.standard_normal(len(k)).astype(np.float32)
+    return (n * np.exp(-k * 18) * .9 + np.sin(2 * np.pi * 38 * k * (1 - .3 * k / L)) * np.exp(-k * 2.2)).astype(np.float32)
+for sg in segs:  # riser into every chapter card (anticipation), crack + rumble on stages past the Roche limit
+    if sg["kind"] == "card": put(sg["t0"] - 1.3, riser(), .22)
+for ci, ch in enumerate(plan_ch):
+    sg = [x for x in segs if x["kind"] == "sim" and x["ch"] == ci][0]
+    for st in ch["spec"]["stages"]:
+        if ch["spec"].get("template") == "scale" and st.get("value") is not None and st["value"] <= 18400 and st.get("label"):
+            put(sg["t0"] + st["at"] / sg["rate"], crack(), .55)
 mix = vox * 1.0 + music * 0.55 + sfx * 0.5
 mix = np.tanh(mix * 1.1) / np.tanh(1.1)
 mix = mix[: int(total * SR)]
@@ -171,6 +200,10 @@ with wave.open(str(wav), "w") as w:
 plan = {"W": a.w, "H": a.h, "chapters": plan_ch, "segs": segs, "caps": caps, "marks": marks, "duration": T}
 json.dump(plan, open(tmp / "plan.json", "w"))
 nfr = int(total * a.fps)
+if a.audio_only:
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", a.audio_only, "-i", str(wav), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
+                    "-shortest", "-movflags", "+faststart", a.out], check=True)
+    print("remixed", a.out); sys.exit(0)
 ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(a.fps), "-c:v", "mjpeg", "-i", "-", "-i", str(wav),
                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest",
                        "-movflags", "+faststart", a.out], stdin=subprocess.PIPE)

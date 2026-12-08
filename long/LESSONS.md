@@ -12,7 +12,9 @@
 9. Captions bottom-centre, max 3 lines, current words turn yellow as they are spoken.
 10. Thumbnail: split contrast from real frames (warm before / cold after), DAY-style stamps, 2-3 words, readable at 320x180 (format from Jeff's 12-06 reference: "Your Life as..." channels, Day 1 split thumbnails).
 11. Rotate templates inside a video (timeline, body, cutaway) so it never looks like one long Short.
-12. YPP deadline: 1,000 subs + 4,000 watch hours before Feb 1 2027 (then 8,000 h). Long-form exists to earn watch hours: optimise for average view duration.
+12. The first 60 s decide AVD: frame 1 shows the subject big and moving, no clip may show a state the narration says is gone, max 2.5 s of text-only cards before chapter 1.
+13. A scene's subject must never be hidden by set dressing at 16:9 (check one frame per chapter before the full render).
+14. YPP deadline: 1,000 subs + 4,000 watch hours before Feb 1 2027 (then 8,000 h). Long-form exists to earn watch hours: optimise for average view duration.
 
 ## Sources (12-06 research)
 - Retention/structure: chapters + timestamps, segmenting long videos, visual variety, iterate on watch-time metrics (Search Engine Land, "How to make engaging long-form YouTube videos").
@@ -28,6 +30,11 @@
 - "Your Life as ..." format test: Your life as a raindrop / a photon from the Sun / an astronaut on the ISS (Day 1 ... Day X)
 
 ## Log (newest first)
+- 2026-12-07 LONG #002 "What If the Moon Came 40x Closer? (Step by Step)" (best Short expanded; 9 chapters, scale template in 6 of them, beach/city alternating, cutaway + timeline for variety). Queued youtube-long-20261208-1600 (8:53). Self-review: hook 8, visuals 8, pacing 7, sound 6 -> 7 after an audio-only remix (plucked arpeggio in the bed, riser into every chapter card, crack + rumble on post-Roche stages; new `--audio-only <video>` flag re-mixes without re-rendering frames), captions 9 = 39/50.
+  LONG #001 numbers at 3.5 h: 10 views, 163 impressions, CTR 4.9%, AVD 1:04 = 13% of 8:07, +1 sub, retention graph "not enough data". 13% means most viewers leave inside the first minute: the hook is the problem.
+  Flaws seen in #001 frames: (a) 0:00-0:30 hook = the same small Earth on black in every clip, and at 0:02 "the Sun vanishes" while the Sun is still on screen (clip starts before its stage); (b) 0:30-0:37 title card 3.2 s + chapter card 3 s = 6 s of text-only screen right where people decide to stay; (c) nothing moves except a slow spin.
+  Fixed in the engine today: 2D camera per chapter (push-in / pull-out / pan, alternating by chapter) + punch-in on every stage hit; hook clips open on a hard punch-zoom; title card 2.2 s, chapter cards 2.4 s; `emph:true` lines get a 0.4 s beat + slower read (payoff lines); scale template: `ref` (constant Moon size reference across chapters), `brkMin/brkMax` (cracks without rings / rings from the start), 16:9 city keeps an open sky lane so the subject is never behind towers; stills chosen per spec (`stills`).
+  **Fix next:** 1) read LONG #002 AVD vs #001 (13%) once it has 24 h; if still < 25%, cut the hook to 15-20 s and start chapter 1 on the most dramatic visual instead of "today"; 2) piper alan still flat: try a second piper voice for quotes/numbers or pitch-up payoff lines; 3) the scale template people/camera use chapter-local time (k = t/seconds), so every chapter restarts with people walking away: give the scale template a `phase` so later chapters keep people looking up.
 - 2026-12-06 LONG #001 "What If the Sun Disappeared? (Minute by Minute)" (8:07, 9 chapters, postq youtube-long-20261207-1600 = Dec 7 4 PM CT). Self-review after re-render: hook 7, visuals 6, pacing 7, sound 6, captions 9 = 35/50.
   Flaws seen in frames: (a) the same Earth model in 8 of 9 chapters, only the body chapter breaks it; (b) FIXED in the re-render: captions now Fredoka (setup step in LONG.md), final chapter counter showed '0 KM' (empty unit) -> real unit, hook clips 1.2x; (c) piper voice is clear but flat, no emphasis on payoff lines; (d) the hook clips are frozen-ish (sim time crawls at 0.6x).
   **Fix next:** 1) add at least 2 new scene types per video (scale template with the Sun/Moon over a city, or speed template) and a slow camera orbit per chapter so no two chapters look alike; 2) hook clips: punch-zoom per clip; 3) give the narration emphasis (slower length-scale + 0.3 s pause before payoff lines); 4) end-chapter counters should not count up before their stage (start the counter at the stage value).
