@@ -1,0 +1,118 @@
+{
+ "beats": [
+  {
+   "at": 3.5,
+   "text": "Jupiter is now as close as the Moon"
+  },
+  {
+   "at": 7,
+   "text": "About 40x wider than the Moon in our sky"
+  },
+  {
+   "at": 11,
+   "text": "Tide pull of ~25,800 Moons"
+  },
+  {
+   "at": 19,
+   "text": "Closer than Io, Jupiter's volcano moon"
+  },
+  {
+   "at": 23,
+   "text": "Relax: the real Jupiter is 588+ million km away"
+  }
+ ],
+ "counter": {
+  "alt": {
+   "factor": 0.6214,
+   "unit": "MI"
+  },
+  "decimals": 0,
+  "label": "DISTANCE",
+  "min": 0,
+  "perSecond": 0,
+  "start": 628000000,
+  "unit": "KM"
+ },
+ "end": "Follow for SIM #016",
+ "hook": "What if Jupiter took the Moon's place?",
+ "notes": "Jeff: verify the idea is unposted on our channel. Rides Roblox trending '[CHAPTER 2] Jupiter Incident: 2011' (#11 Dec 7). Hook type: question (rotation restarts after #014's 'You won't survive this'). Setting city (not beach: #003/#010 were beach). Payoff size on screen by 0:04 (Lens).",
+ "seconds": 27,
+ "setting": "city",
+ "sim": 15,
+ "speedUp": 1,
+ "stages": [
+  {
+   "at": 0,
+   "label": "JUPITER",
+   "text": "Jupiter: about 11 Earths wide. What if it moved in?",
+   "value": 628000000
+  },
+  {
+   "at": 3.5,
+   "label": "MOON'S SPOT",
+   "text": "Now it's where the Moon is: 384,400 km away",
+   "value": 384400
+  },
+  {
+   "at": 7,
+   "label": "40X WIDER",
+   "text": "It fills the sky: about 40x wider than the Moon",
+   "value": 384400
+  },
+  {
+   "at": 11,
+   "fx": {
+    "danger": 0.6
+   },
+   "label": "TIDES",
+   "text": "Its pull: ~25,800 Moons. Oceans surge inland",
+   "value": 384400
+  },
+  {
+   "at": 15,
+   "fx": {
+    "danger": 0.4
+   },
+   "label": "37 HOURS",
+   "text": "Earth now orbits Jupiter: a 'month' lasts ~37 hours",
+   "value": 384400
+  },
+  {
+   "at": 19,
+   "fx": {
+    "danger": 0.8
+   },
+   "label": "CLOSER THAN IO",
+   "text": "Io orbits at ~422,000 km. Tides gave it 100s of volcanoes",
+   "value": 384400
+  },
+  {
+   "at": 23,
+   "fx": {
+    "danger": 0
+   },
+   "label": "RELAX",
+   "text": "Real Jupiter: 588+ million km away. Phew.",
+   "value": 628000000
+  }
+ ],
+ "subject": "planet",
+ "template": "scale",
+ "title": "What if Jupiter took the Moon's place?",
+ "youtube": {
+  "description": "What if Jupiter swapped places with our Moon? Jupiter is about 140,000 km wide (11 Earths) and 318 times Earth's mass, roughly 25,800 times the Moon's mass. At the Moon's distance (384,400 km) it would look about 40 times wider than the Moon, and Earth would orbit it closer than Io does (~422,000 km), the most volcanic world in the solar system, heated by tides. An orbit there would take about 37 hours. Good news: the real Jupiter never comes closer than about 588 million km. Sources: NASA Jupiter and Io facts, NASA planetary fact sheet. Some figures are simple scaling (angular size, orbit period from Kepler's law). #whatif #space #jupiter #shorts",
+  "tags": [
+   "what if",
+   "jupiter",
+   "moon",
+   "space",
+   "io",
+   "tides",
+   "simulation",
+   "science",
+   "shorts"
+  ],
+  "title": "What if Jupiter took the Moon's place? #shorts"
+ },
+ "ref": 22000000
+}

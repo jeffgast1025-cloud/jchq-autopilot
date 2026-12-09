@@ -1,0 +1,147 @@
+{
+ "beats": [],
+ "counter": {
+  "alt": {
+   "factor": 0.6214,
+   "unit": "MI"
+  },
+  "decimals": 0,
+  "label": "DISTANCE",
+  "min": 0,
+  "perSecond": 0,
+  "start": 384400,
+  "unit": "KM"
+ },
+ "end": "Follow for SIM #015",
+ "seconds": 30,
+ "sim": 14,
+ "speedUp": 1,
+ "stages": [
+  {
+   "at": 0,
+   "fx": {
+    "citylights": 0.3,
+    "sun": 1,
+    "zoom": 0.2,
+    "asteroid": 0.06,
+    "freeze": 0
+   },
+   "label": "INCOMING",
+   "text": "You won't survive this. Asteroid Phaethon: 5.8 km wide",
+   "value": 384400
+  },
+  {
+   "at": 4,
+   "fx": {
+    "citylights": 0.3,
+    "sun": 1,
+    "zoom": 0.4,
+    "asteroid": 0.4,
+    "freeze": 0
+   },
+   "label": "1 HOUR",
+   "text": "It flies 126,000 km/h. Earth is one hour away",
+   "value": 126000
+  },
+  {
+   "at": 8,
+   "fx": {
+    "citylights": 0.2,
+    "sun": 1,
+    "zoom": 0.7,
+    "asteroid": 0.8,
+    "freeze": 0
+   },
+   "label": "1 MINUTE",
+   "text": "60 seconds out. Over half the dino-killer's size",
+   "value": 2100
+  },
+  {
+   "at": 11,
+   "fx": {
+    "citylights": 0,
+    "sun": 1,
+    "zoom": 1,
+    "asteroid": 1,
+    "fire": 0,
+    "freeze": 0
+   },
+   "label": "IMPACT",
+   "text": "Over 1 km wide = a global catastrophe",
+   "value": 0
+  },
+  {
+   "at": 15,
+   "fx": {
+    "citylights": 0,
+    "sun": 0.6,
+    "zoom": 0.6,
+    "asteroid": 1,
+    "fire": 1,
+    "freeze": 0
+   },
+   "label": "HOURS LATER",
+   "text": "Falling hot rock heats the sky. Fires everywhere",
+   "value": 0
+  },
+  {
+   "at": 19,
+   "fx": {
+    "citylights": 0,
+    "freeze": 1,
+    "sun": 0.1,
+    "zoom": 0.4,
+    "asteroid": 1,
+    "fire": 0.25
+   },
+   "label": "1 YEAR",
+   "text": "Soot blocks the Sun: impact winter, plants stop growing",
+   "value": 0
+  },
+  {
+   "at": 23,
+   "fx": {
+    "citylights": 0.6,
+    "freeze": 0,
+    "sun": 1,
+    "zoom": 0.2,
+    "asteroid": 0,
+    "fire": 0,
+    "meteors": 0
+   },
+   "label": "RELAX",
+   "text": "Real Phaethon: closest pass Dec 14 2093, 7.7 Moon distances",
+   "value": 2960000
+  },
+  {
+   "at": 26.5,
+   "fx": {
+    "citylights": 0.8,
+    "sun": 0.3,
+    "zoom": 0,
+    "asteroid": 0,
+    "meteors": 1
+   },
+   "label": "DEC 13-14",
+   "text": "Its dust is the Geminids: up to 150 meteors an hour. Look up!",
+   "value": 2960000
+  }
+ ],
+ "template": "timeline",
+ "title": "What if the Geminids' parent asteroid hit Earth?",
+ "youtube": {
+  "description": "Asteroid 3200 Phaethon is the parent of the Geminid meteor shower. It is about 5.8 km wide (the dinosaur-killer was about 10 km). Geminid meteors hit our air at about 35 km/s (126,000 km/h). Anything over about 1 km wide could cause a global catastrophe: heat from falling debris, fires, then an impact winter. Good news: Phaethon's closest pass is Dec 14, 2093 at about 2.96 million km (7.7 Moon distances). Watch the Geminids peak the night of Dec 13-14: up to 150 meteors an hour under dark skies. Sources: NASA JPL, Space.com / American Meteor Society, Britannica (Earth impact hazard), Smithsonian (Chicxulub). #whatif #space #asteroid #geminids #shorts",
+  "tags": [
+   "what if",
+   "asteroid",
+   "Phaethon",
+   "Geminids",
+   "meteor shower",
+   "space",
+   "impact",
+   "simulation",
+   "shorts"
+  ],
+  "title": "What if the Geminids' parent asteroid hit Earth? #shorts"
+ }
+}

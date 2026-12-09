@@ -118,6 +118,14 @@ function create(spec,opt){
   const fyAt=tt=>{const i=stageAt(tt),st=i>=0?S0.stages[i]:null;if(!st||!(+st.fx.bounce>0))return yOf(tt);const y0=yOf(st.at),ph=Math.acos(clamp(y0/10,-1,1));return 10*Math.cos(ph+Math.PI*(tt-st.at)/1.7)};
   // fx.blackout (step): sunlight on Earth holds until this stage, then cuts with a white flash + dark sweep (light delay moments, e.g. 8 min 20 s)
   const boSt=S0.stages.find(x=>+x.fx.blackout>0);
+  // fx.asteroid (0-1): rocky asteroid with a fire trail flies in from the top right; 1 = impact on Earth's face (flash + glowing crater). fx.fire (0-1): Earth glows orange (burning sky)
+  const useRock=S0.stages.some(x=>x.fx.asteroid!=null),impSt=S0.stages.find(x=>+x.fx.asteroid>=1);
+  const rockG=new THREE.IcosahedronGeometry(1,2),rp=rockG.attributes.position;for(let i=0;i<rp.count;i++){const f=.78+rnd()*.38;rp.setXYZ(i,rp.getX(i)*f,rp.getY(i)*f*.85,rp.getZ(i)*f)}rockG.computeVertexNormals();
+  const rock=new THREE.Mesh(rockG,new THREE.MeshLambertMaterial({color:0x6b5a4a,emissive:0x3a1a08,flatShading:true}));scene.add(rock);
+  const RP0=new THREE.Vector3(-9,11,-2),RP1=new THREE.Vector3(3.2,5.2,8.2);
+  const fire=[...Array(9)].map((_,k)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:k<3?0xfff1b0:k<6?0xff9a2a:0xff4a1a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(m);return m});
+  const crater=new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({color:0xff6a1a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));crater.position.copy(RP1).multiplyScalar(1.01);crater.lookAt(RP1.clone().multiplyScalar(2));scene.add(crater);
+  const blast=new THREE.Mesh(new THREE.RingGeometry(.8,1.4,48),new THREE.MeshBasicMaterial({color:0xffe0a0,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));blast.position.copy(crater.position);blast.quaternion.copy(crater.quaternion);scene.add(blast);
   const spoof=new THREE.Mesh(new THREE.RingGeometry(9,12.5,56),new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));spoof.position.copy(sunM.position);scene.add(spoof);
   update=t=>{const sunOn=fxAt(t,'sun',1),frz=fxAt(t,'freeze',0),city=fxAt(t,'citylights',0),zoom=fxAt(t,'zoom',0);
    // with a blackout stage the Sun pops (sharpened, flash ring) instead of shrinking slowly, and Earth stays lit until the blackout
@@ -130,6 +138,12 @@ function create(spec,opt){
    [emat,ice.material,atm.material].forEach(m=>{m.clippingPlanes=cut>.02?[clip]:null});if(cut>.02){sunM.visible=false;earth.rotation.y=0;lights.material.opacity=0}
    {const m=useMoon?fxAt(t,'moon',0):0,k=clamp((m-.35)/.3,0,1),q=k*k*(3-2*k),b=useMoon?4*q*(1-q):0;moonM.visible=q>.01&&cut<=.02;moonM.scale.setScalar(Math.max(.001,q*(1+.25*b)));moonM.rotation.y=t*.2;mglow.visible=moonM.visible;mglow.material.opacity=.18*q+.5*b;poof.visible=b>.02&&cut<=.02;poof.material.opacity=b*.9;poof.scale.setScalar(1+1.4*(1-q))}
    const fy=fyAt(t);fall.position.y=fy;fhalo.position.y=fy;fhalo.scale.setScalar(1+.15*Math.sin(t*10));trail.forEach((m,k)=>m.position.y=fyAt(Math.max(0,t-(k+1)*.06)));
+   {const a=useRock?fxAt(t,'asteroid',0):0,on=useRock&&a>.001&&a<.995&&cut<=.02;rock.visible=on;
+    const q=a*a*(3-2*a),pos=RP0.clone().lerp(RP1,q),dir=RP0.clone().sub(RP1).normalize();rock.position.copy(pos);rock.scale.setScalar(1.1+1.2*q);rock.rotation.set(t*.9,t*1.3,t*.4);
+    fire.forEach((m,k)=>{m.visible=on;const d=(k+1)*(1.6+1.2*q);m.position.copy(pos).addScaledVector(dir,d*.55);m.scale.setScalar((1.1+1.2*q)*(1.25-k*.09)*(1+.12*Math.sin(t*20+k)));m.lookAt(cam.position);m.material.opacity=(.6-k*.05)*clamp(a*8,0,1)});
+    const ia=impSt?t-impSt.at:-1,fr=fxAt(t,'fire',0);crater.visible=ia>=0&&a>=.995;crater.scale.setScalar(1.6+.25*Math.sin(t*6));crater.material.opacity=ia>=0?.9*Math.max(.45,1-ia/6):0;
+    blast.visible=ia>=0&&ia<2.2;blast.material.opacity=.9*(1-ia/2.2);blast.scale.setScalar(1+ia*5);
+    if(fr>.01){atm.material.color.setRGB(.44+.56*fr,.72-.3*fr,1-.85*fr);atm.material.opacity=Math.max(atm.material.opacity,.18+.4*fr*(.85+.15*Math.sin(t*8)));emat.color.setRGB(1,1-.65*fr,1-.85*fr);emat.emissive.setRGB(.45*fr,.07*fr,0)}else{atm.material.color.set(0x6fb7ff);emat.color.setRGB(1,1,1);emat.emissive.setRGB(0,0,0)}}
    // Earth centred between the counter card and captions, never cut off (radius 10 fits width up to zoom 1)
    const d=60-zoom*13;cam.fov=50;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.05)*3,2,d);cam.lookAt(0,2,0)};
  }else if(S0.template==='body'){
@@ -183,11 +197,17 @@ function create(spec,opt){
    B(40,.42,6,0xd8c490,0,0,-30);for(let i=0;i<10;i++){const p=new THREE.Group();p.position.set(-40+i*9+rnd()*3,0,-10-rnd()*18);scene.add(p);B(.5,7,.5,0x9a6b3a,0,3.5,0,p);for(let k=0;k<5;k++){const lf=B(4,.2,1,0x2f9a3a,Math.cos(k*1.25)*1.6,7,Math.sin(k*1.25)*1.6,p);leaves.push(lf);lf.rotation.y=-k*1.25;lf.rotation.z=.3}}
    B(.4,10,.4,0x666666,14,5,-4);B(3,.3,.6,0x666666,14,10,-4);
    const fw=new THREE.Group();fw.position.set(40,0,-45);scene.add(fw);const wheel=new THREE.Mesh(new THREE.TorusGeometry(12,.5,8,40),L(0xff5c8a));wheel.position.y=14;fw.add(wheel);
-  }else{const wide=W>H;for(let i=0;i<40;i++){const h=8+rnd()*40,x=(i%10-5)*14+rnd()*4,z=-30-Math.floor(i/10)*22;if(wide&&Math.abs(x+4)<34)continue;/* 16:9 long-form: open sky lane so the Moon is never behind towers */B(10,wide?h*.7:h,10,[0x2f5bd8,0x8e5cf7,0x16b8a6,0xff8a1f][i%4],wide?x*1.35:x,(wide?h*.7:h)/2,z)}}
+  }else{const wide=W>H;for(let i=0;i<40;i++){const h=8+rnd()*40,x=(i%10-5)*14+rnd()*4,z=-30-Math.floor(i/10)*22;if(Math.abs(x+4)<(wide?34:20))continue;/* open sky lane (both formats) so the sky subject is never behind towers */const hh=wide?h*.7:h*.55;B(10,hh,10,[0x2f5bd8,0x8e5cf7,0x16b8a6,0xff8a1f][i%4],x*1.35,hh/2,z)}}
   const people=[];for(let i=0;i<60;i++){const a=avatar([0xff3d6e,0x2f7bff,0xffd23f,0x2fd16a,0xffffff][i%5]);a.scale.setScalar(.45);a.position.set((rnd()-.5)*50,0,-2-rnd()*26);a.rotation.y=rnd()*6.28;scene.add(a);people.push({a,ph:rnd()*6,dir:a.rotation.y})}
   const col={moon:0xd9d9e0,sun:0xffc23a,ball:0xff6a3d,planet:0x6fa8ff}[S0.subject];
   const orb=new THREE.Group();scene.add(orb);
   const body=new THREE.Mesh(new THREE.SphereGeometry(10,40,28),new THREE.MeshLambertMaterial({color:col,emissive:S0.subject==='sun'?0xff8a00:0x222222}));orb.add(body);
+  // subject planet = Jupiter: cream/tan/brown cloud bands + Great Red Spot, tilted so the bands read as a gas giant
+  if(S0.subject==='planet'){const jc=document.createElement('canvas');jc.width=512;jc.height=256;const jx=jc.getContext('2d');
+   const bands=['#e9dcc4','#c79a6b','#f2e6cf','#a8714a','#e6d2b0','#b98457','#f4ead6','#9c6a45','#e2cfae','#c8a27a','#efe2c8','#a77650','#e4d5b8'];let y=0;bands.forEach((c,i)=>{const h=256/bands.length*(.7+((i*37)%10)/16);jx.fillStyle=c;jx.fillRect(0,y,512,h+1);y+=h});
+   for(let i=0;i<140;i++){jx.fillStyle=`rgba(${rnd()<.5?'255,245,225':'120,70,40'},${.08+rnd()*.12})`;jx.beginPath();jx.ellipse(rnd()*512,rnd()*256,8+rnd()*40,1+rnd()*3,0,0,7);jx.fill()}
+   jx.fillStyle='#c4502e';jx.beginPath();jx.ellipse(330,165,26,13,0,0,7);jx.fill();jx.fillStyle='#e07a4a';jx.beginPath();jx.ellipse(330,165,15,7,0,0,7);jx.fill();
+   body.material=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(jc),emissive:0x2a1a10});body.rotation.set(.12,-.7,.05)}
   if(S0.subject==='moon')for(let i=0;i<14;i++){const c=new THREE.Mesh(new THREE.SphereGeometry(1+rnd()*1.6,12,8),L(0xa9a9b5));const a=rnd()*6.28,b=rnd()*1.2-.2;c.position.set(Math.cos(a)*Math.cos(b)*9.6,Math.sin(b)*9.6,Math.sin(a)*Math.cos(b)*9.6+2);orb.add(c)}
   // Saturn-style ring arc across the sky (forms from moon debris after the Roche limit)
   const ringM=new THREE.Group();ringM.position.set(0,-70,-360);ringM.rotation.set(-.18,0,.12);scene.add(ringM);
@@ -258,7 +278,14 @@ function create(spec,opt){
  function blackout(t){const st=S0.template==='timeline'&&S0.stages.find(x=>+x.fx.blackout>0);if(!st)return;const a=t-st.at;if(a<0||a>1.1)return;
   if(a<.25){g.fillStyle=`rgba(255,248,225,${.85*(1-a/.25)})`;g.fillRect(0,0,W,H)}
   const k=clamp(a/.7,0,1),x=W*(1-k*1.4);const gr=g.createLinearGradient(x,0,x+W*.4,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(0,0,0,${.75*(1-clamp((a-.7)/.4,0,1))})`);g.fillStyle=gr;g.fillRect(x,0,W*1.4,H)}
- function render(t){t=clamp(t,0,S0.seconds);update(t);if(opt&&opt.fov){cam.fov=opt.fov;cam.updateProjectionMatrix()}R.render(scene,cam);g.drawImage(gl,0,0);blackout(t);danger(t);sunGlow(t);if(!(opt&&opt.hud===false))overlay(t)}
+ // timeline impact flash (first stage with fx.asteroid>=1) + fx.meteors (0-1): Geminid-style streaks across the sky
+ function impactFlash(t){if(S0.template!=='timeline')return;const st=S0.stages.find(x=>+x.fx.asteroid>=1);if(!st)return;const a=t-st.at;if(a<0||a>1.4)return;
+  const gr=g.createRadialGradient(W*.56,H*.43,0,W*.56,H*.43,H*.8);const o=a<.15?.95:.95*(1-(a-.15)/1.25);gr.addColorStop(0,`rgba(255,250,230,${o})`);gr.addColorStop(.5,`rgba(255,160,60,${o*.7})`);gr.addColorStop(1,`rgba(255,80,20,${o*.35})`);g.fillStyle=gr;g.fillRect(0,0,W,H)}
+ function meteors(t){const m=fxAt(t,'meteors',0);if(m<=.02)return;const n=Math.round(14*m);g.save();g.lineCap='round';
+  for(let i=0;i<n;i++){const per=1.1+(i*.37)%0.9,ph=((t+i*.61)%per)/per,sx=((i*173)%100)/100*W*1.1,sy=((i*97)%100)/100*H*.45,len=(90+((i*53)%80))*W/720,dx=-.62,dy=.78;
+   const x=sx+dx*ph*W*.5,y=sy+dy*ph*W*.5,al=m*Math.sin(Math.PI*ph);const gr=g.createLinearGradient(x,y,x-dx*len,y-dy*len);gr.addColorStop(0,`rgba(255,255,255,${al})`);gr.addColorStop(.3,`rgba(160,220,255,${al*.6})`);gr.addColorStop(1,'rgba(160,220,255,0)');
+   g.strokeStyle=gr;g.lineWidth=3*W/720;g.beginPath();g.moveTo(x,y);g.lineTo(x-dx*len,y-dy*len);g.stroke()}g.restore()}
+ function render(t){t=clamp(t,0,S0.seconds);update(t);if(opt&&opt.fov){cam.fov=opt.fov;cam.updateProjectionMatrix()}R.render(scene,cam);g.drawImage(gl,0,0);blackout(t);impactFlash(t);meteors(t);danger(t);sunGlow(t);if(!(opt&&opt.hud===false))overlay(t)}
  return {canvas:out,duration:S0.seconds,spec:S0,render,value,stageAt,dispose(){R.dispose()}}}
 window.SimEngine={create,norm};
 })();
