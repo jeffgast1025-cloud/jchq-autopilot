@@ -34,8 +34,17 @@ def img(url):
     if url not in _cache:
         _cache[url] = Image.open(io.BytesIO(urllib.request.urlopen(url, timeout=30).read())).convert("RGB")
     return _cache[url]
+# Jeff 12-10: emoji must look typed on an iPhone -> Apple emoji images (emoji-datasource-apple), cached in em/apple/
 def emoji(code, size):
-    return Image.open(os.path.join(D, "em", code + ".png")).convert("RGBA").resize((size, size), Image.LANCZOS)
+    p = os.path.join(D, "em", "apple", code + ".png")
+    if not os.path.exists(p):
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        for c in (code, code + "-fe0f"):
+            try:
+                data = urllib.request.urlopen(f"https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/img/apple/64/{c}.png", timeout=20).read()
+                open(p, "wb").write(data); break
+            except Exception: pass
+    return Image.open(p).convert("RGBA").resize((size, size), Image.LANCZOS)
 
 def cover(im, w, h):
     r = max(w / im.width, h / im.height)
@@ -43,9 +52,12 @@ def cover(im, w, h):
     x, y = (im.width - w) // 2, (im.height - h) // 2
     return im.crop((x, y, x + w, y + h))
 
+# Jeff 12-10: backgrounds are a VIBE photo (blurred Christmas tree, fireplace...) that fits the theme, not a blurred game shot.
+VIBE = None  # path to the post's vibe photo (roblox/vibes/*.png); None = old blurred-thumbnail look
 def bg(url):
-    b = cover(img(url), W, H).filter(ImageFilter.GaussianBlur(28))
-    return ImageEnhance.Brightness(b).enhance(0.5).convert("RGBA")
+    src = Image.open(VIBE).convert("RGB") if VIBE else img(url)
+    b = cover(src, W, H).filter(ImageFilter.GaussianBlur(22 if VIBE else 28))
+    return ImageEnhance.Brightness(b).enhance(0.62 if VIBE else 0.5).convert("RGBA")
 
 def rmask(w, h, r):
     m = Image.new("L", (w, h), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w - 1, h - 1), r, fill=255); return m
@@ -113,6 +125,16 @@ def slide_game(n, g):
     shot(base, th[1 % len(th)], x, y2, w)
     return base
 
+COVER_TITLE = ["10 roblox games", "to play when", "you're bored"]
+COVER_EM = "1f384"
+def slide_cover_vibe():
+    """Jeff's best post (185K views): a sharp vibe photo, title in a green rounded box, small 'Save + Follow for more' pill."""
+    base = cover(Image.open(VIBE).convert("RGB"), W, H).convert("RGBA")
+    f = F(FB, 78)
+    y = tik(base, COVER_TITLE, SAFE["top"] + 330, f, (52, 178, 89), "white", gap=8, em=COVER_EM)
+    tik(base, ["Save + Follow for more"], y + 60, F(FB, 40), (255, 214, 64), (17, 17, 17), em="2b50")
+    return base
+
 def slide_cover():
     base = bg(THUMBS[GAMES[0][1]][0])
     f = F(FB, 84)
@@ -139,7 +161,7 @@ def slide_end():
     return base
 
 if __name__ == "__main__":
-    slides = [slide_cover()] + [slide_game(i + 1, g) for i, g in enumerate(GAMES)] + [slide_end()]
+    slides = [slide_cover_vibe() if VIBE else slide_cover()] + [slide_game(i + 1, g) for i, g in enumerate(GAMES)] + [slide_end()]
     for i, s in enumerate(slides):
         s.convert("RGB").save(os.path.join(OUT, f"slide{i:02d}.png"), optimize=True)
     print(len(slides), "slides")
