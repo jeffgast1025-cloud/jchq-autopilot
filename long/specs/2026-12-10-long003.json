@@ -1,0 +1,966 @@
+{
+ "long": 3,
+ "title": "What If You Stopped Drinking Water? (Hour by Hour)",
+ "stills": [
+  [
+   "fresh",
+   0,
+   1.0
+  ],
+  [
+   "day3",
+   6,
+   40.0
+  ],
+  [
+   "heat",
+   4,
+   45.0
+  ]
+ ],
+ "hook": [
+  {
+   "text": "By day three without water, your kidneys are failing,",
+   "clip": [
+    6,
+    2
+   ]
+  },
+  {
+   "text": "and your brain is starting to shrink.",
+   "clip": [
+    6,
+    3
+   ]
+  },
+  {
+   "text": "In real heat, you can sweat out a liter and a half every single hour.",
+   "clip": [
+    4,
+    3
+   ]
+  },
+  {
+   "text": "And one teenager survived eighteen days locked in a cell.",
+   "clip": [
+    7,
+    3
+   ]
+  },
+  {
+   "text": "So here's exactly what happens, hour by hour, when you stop drinking water.",
+   "clip": [
+    5,
+    2
+   ],
+   "emph": true
+  }
+ ],
+ "chapters": [
+  {
+   "label": "HOUR 0",
+   "title": "The last sip",
+   "sim": {
+    "template": "body",
+    "counter": {
+     "label": "WITHOUT WATER",
+     "unit": "HRS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "DAYS",
+      "factor": 0.041667
+     }
+    },
+    "tint": "#041019"
+   },
+   "lines": [
+    {
+     "text": "This is you, right after your last sip of water. From this second on, nothing goes in.",
+     "stage": {
+      "label": "LAST SIP",
+      "value": 0,
+      "fx": {
+       "water": 1
+      },
+      "parts": [
+       "stomach"
+      ]
+     }
+    },
+    {
+     "text": "Up to sixty percent of an adult body is water. For a seventy kilo man, that's about forty two liters.",
+     "stage": {
+      "label": "42 LITERS",
+      "value": 0,
+      "fx": {
+       "water": 1
+      },
+      "parts": [
+       "skin"
+      ]
+     }
+    },
+    {
+     "text": "And it's not spread evenly. Your brain and your heart are about seventy three percent water.",
+     "stage": {
+      "label": "BRAIN 73%",
+      "value": 0,
+      "fx": {
+       "water": 1
+      },
+      "parts": [
+       "brain",
+       "heart"
+      ]
+     }
+    },
+    {
+     "text": "Your lungs, about eighty three percent. Your muscles and kidneys, seventy nine. Even your bones are almost a third water.",
+     "stage": {
+      "label": "LUNGS 83%",
+      "value": 0,
+      "fx": {
+       "water": 1
+      },
+      "parts": [
+       "lungs",
+       "kidneys"
+      ]
+     }
+    },
+    {
+     "text": "The blue you see inside the body is that water. Watch it, because it only goes one way from here.",
+     "emph": true,
+     "stage": {
+      "label": "WATCH THE BLUE",
+      "value": 0,
+      "fx": {
+       "water": 1
+      },
+      "parts": []
+     }
+    },
+    {
+     "text": "You never stop losing it. Every breath carries some out. Your skin leaks it. Your kidneys keep making urine.",
+     "stage": {
+      "label": "ALWAYS LEAKING",
+      "value": 1,
+      "fx": {
+       "water": 0.98
+      },
+      "parts": [
+       "lungs",
+       "skin"
+      ]
+     }
+    },
+    {
+     "text": "For now, you feel completely fine. That's the trap."
+    }
+   ]
+  },
+  {
+   "label": "HOUR 6",
+   "title": "Thirst kicks in",
+   "sim": {
+    "template": "body",
+    "counter": {
+     "label": "WITHOUT WATER",
+     "unit": "HRS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "DAYS",
+      "factor": 0.041667
+     }
+    },
+    "tint": "#06142a"
+   },
+   "lines": [
+    {
+     "text": "Six hours in. Somewhere in here, a small region deep in your brain notices that your blood is getting saltier.",
+     "stage": {
+      "label": "HOUR 6",
+      "value": 6,
+      "fx": {
+       "water": 0.94
+      },
+      "parts": [
+       "brain"
+      ]
+     }
+    },
+    {
+     "text": "It fires one simple signal. Thirst.",
+     "stage": {
+      "label": "THIRST",
+      "value": 6,
+      "fx": {
+       "water": 0.93
+      },
+      "parts": [
+       "brain",
+       "stomach"
+      ]
+     },
+     "emph": true
+    },
+    {
+     "text": "Here's the uncomfortable part. By the time you really feel thirsty, you've usually already lost around two percent of your body weight in water.",
+     "stage": {
+      "label": "-2%",
+      "value": 8,
+      "fx": {
+       "water": 0.9
+      },
+      "parts": [
+       "skin"
+      ]
+     }
+    },
+    {
+     "text": "For a seventy seven kilo person, that's roughly one and a half kilos of water. Gone, before the alarm even rings."
+    },
+    {
+     "text": "Your mouth gets dry. Your lips start to stick. Saliva gets thick, because your body is already rationing.",
+     "stage": {
+      "label": "DRY MOUTH",
+      "value": 9,
+      "fx": {
+       "water": 0.88
+      },
+      "parts": [
+       "skull"
+      ]
+     }
+    },
+    {
+     "text": "And at the same moment, the brain sends a second message, this time to your kidneys. Hold on to every drop.",
+     "stage": {
+      "label": "HOLD EVERY DROP",
+      "value": 10,
+      "fx": {
+       "water": 0.87
+      },
+      "parts": [
+       "kidneys"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "HOUR 12",
+   "title": "Your kidneys take over",
+   "sim": {
+    "template": "body",
+    "counter": {
+     "label": "WITHOUT WATER",
+     "unit": "HRS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "DAYS",
+      "factor": 0.041667
+     }
+    },
+    "tint": "#0a1030"
+   },
+   "lines": [
+    {
+     "text": "Twelve hours. Your kidneys are now doing the hardest job in your body.",
+     "stage": {
+      "label": "HOUR 12",
+      "value": 12,
+      "fx": {
+       "water": 0.84
+      },
+      "parts": [
+       "kidneys"
+      ]
+     }
+    },
+    {
+     "text": "Normally they filter your blood and flush the waste out with plenty of water. Now they pull that water back in.",
+     "stage": {
+      "label": "RECYCLING",
+      "value": 12,
+      "fx": {
+       "water": 0.83
+      },
+      "parts": [
+       "kidneys",
+       "blood"
+      ]
+     }
+    },
+    {
+     "text": "So you urinate less, and what does come out gets darker and more concentrated.",
+     "stage": {
+      "label": "LESS URINE",
+      "value": 14,
+      "fx": {
+       "water": 0.82
+      },
+      "parts": [
+       "kidneys"
+      ]
+     }
+    },
+    {
+     "text": "It's a brilliant system. But it has a limit. The waste still has to go somewhere, and without water, it starts to build up in your blood.",
+     "stage": {
+      "label": "WASTE BUILDS UP",
+      "value": 15,
+      "fx": {
+       "water": 0.81
+      },
+      "parts": [
+       "blood"
+      ]
+     }
+    },
+    {
+     "text": "Most people never get past this point. They just drink. But some people have been pushed far, far beyond it.",
+     "stage": {
+      "label": "THE LIMIT",
+      "value": 16,
+      "fx": {
+       "water": 0.8
+      },
+      "parts": [
+       "kidneys",
+       "blood"
+      ]
+     }
+    },
+    {
+     "text": "Stick around, because later in this video you'll meet an eighteen year old who was forgotten in a basement cell, and had to survive on the walls.",
+     "emph": true
+    }
+   ]
+  },
+  {
+   "label": "DAY 1",
+   "title": "Your brain slows down",
+   "sim": {
+    "template": "body",
+    "counter": {
+     "label": "WITHOUT WATER",
+     "unit": "HRS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "DAYS",
+      "factor": 0.041667
+     }
+    },
+    "tint": "#04181a"
+   },
+   "lines": [
+    {
+     "text": "Twenty four hours. One full day without a single drop.",
+     "stage": {
+      "label": "DAY 1",
+      "value": 24,
+      "fx": {
+       "water": 0.76
+      },
+      "parts": [
+       "brain"
+      ]
+     }
+    },
+    {
+     "text": "You've probably got a headache. You feel tired, irritable and a little foggy.",
+     "stage": {
+      "label": "HEADACHE",
+      "value": 26,
+      "fx": {
+       "water": 0.75
+      },
+      "parts": [
+       "brain",
+       "skull"
+      ]
+     }
+    },
+    {
+     "text": "That fog is real. Researchers at Georgia Tech combined thirty three studies on dehydration and thinking.",
+     "stage": {
+      "label": "33 STUDIES",
+      "value": 28,
+      "fx": {
+       "water": 0.74
+      },
+      "parts": [
+       "brain"
+      ]
+     }
+    },
+    {
+     "text": "Once people lost about two percent of their body mass in water, the damage got clearly worse.",
+     "stage": {
+      "label": "2% = SLOWER",
+      "value": 30,
+      "fx": {
+       "water": 0.73
+      },
+      "parts": [
+       "brain"
+      ]
+     },
+     "emph": true
+    },
+    {
+     "text": "Attention suffered. Coordination suffered. Complex problem solving suffered the most. Even math and logic slipped."
+    },
+    {
+     "text": "Simple reaction time held up best. So you can still react. You just can't think straight.",
+     "stage": {
+      "label": "CAN'T FOCUS",
+      "value": 32,
+      "fx": {
+       "water": 0.72
+      },
+      "parts": [
+       "brain",
+       "spine"
+      ]
+     }
+    },
+    {
+     "text": "And this is in a cool room. Now let's turn the heat up.",
+     "stage": {
+      "label": "NOW ADD HEAT",
+      "value": 34,
+      "fx": {
+       "water": 0.71
+      },
+      "parts": [
+       "skin"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "IN THE HEAT",
+   "title": "The sun speeds everything up",
+   "sim": {
+    "template": "scale",
+    "subject": "sun",
+    "setting": "beach",
+    "counter": {
+     "label": "SWEAT LOST",
+     "unit": "L",
+     "start": 0,
+     "decimals": 1,
+     "alt": {
+      "unit": "PINTS",
+      "factor": 2.113
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Same experiment, but now you're outside on a scorching day. No shade. No water.",
+     "stage": {
+      "label": "NO SHADE",
+      "value": 0,
+      "fx": {
+       "heat": 0.1
+      }
+     }
+    },
+    {
+     "text": "To stay cool, your body sweats. And in a very hot environment, an adult can lose one to one and a half liters of sweat every hour.",
+     "stage": {
+      "label": "1.5 L / HOUR",
+      "value": 1.5,
+      "fx": {
+       "heat": 0.35
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "That's more than three pints. Every hour. Water you can't replace.",
+     "stage": {
+      "label": "",
+      "value": 3,
+      "fx": {
+       "heat": 0.5
+      }
+     }
+    },
+    {
+     "text": "Exercise hard in that heat and it gets worse. Live Science notes that an athlete pushing hard in hot weather can die within a few hours.",
+     "stage": {
+      "label": "A FEW HOURS",
+      "value": 4.5,
+      "fx": {
+       "heat": 0.7
+      }
+     }
+    },
+    {
+     "text": "The same goes for a child left in a hot car. A few hours can be enough."
+    },
+    {
+     "text": "So the famous rule of thumb, three days without water, assumes you're resting somewhere cool.",
+     "stage": {
+      "label": "3 DAYS?",
+      "value": 6,
+      "fx": {
+       "heat": 0.85
+      }
+     }
+    },
+    {
+     "text": "In the desert, the clock runs many times faster. In a cool bedroom, it runs slower. One expert says lying still in air conditioning, a person might last ten days.",
+     "stage": {
+      "label": "OR 10 DAYS",
+      "value": 6,
+      "fx": {
+       "heat": 0.2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "label": "DAY 2",
+   "title": "Your blood runs low",
+   "sim": {
+    "template": "body",
+    "counter": {
+     "label": "WITHOUT WATER",
+     "unit": "HRS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "DAYS",
+      "factor": 0.041667
+     }
+    },
+    "tint": "#120a24"
+   },
+   "lines": [
+    {
+     "text": "Back in the cool room. Forty eight hours. Two full days.",
+     "stage": {
+      "label": "DAY 2",
+      "value": 48,
+      "fx": {
+       "water": 0.58
+      },
+      "parts": [
+       "blood"
+      ]
+     }
+    },
+    {
+     "text": "Your blood is mostly water too, so as you dry out, your blood volume drops. Less blood is circulating around your body.",
+     "stage": {
+      "label": "LESS BLOOD",
+      "value": 50,
+      "fx": {
+       "water": 0.56
+      },
+      "parts": [
+       "blood",
+       "heart"
+      ]
+     }
+    },
+    {
+     "text": "Your blood pressure starts to fall. Stand up too fast and the room spins.",
+     "stage": {
+      "label": "PRESSURE FALLS",
+      "value": 52,
+      "fx": {
+       "water": 0.55
+      },
+      "parts": [
+       "heart",
+       "brain"
+      ]
+     }
+    },
+    {
+     "text": "Popular Science puts it in stages. At four percent of body weight lost, people can faint. That's roughly two days without water.",
+     "stage": {
+      "label": "-4%: FAINTING",
+      "value": 54,
+      "fx": {
+       "water": 0.53
+      },
+      "parts": [
+       "brain",
+       "blood"
+      ]
+     },
+     "emph": true
+    },
+    {
+     "text": "Your skin loses its bounce. Your eyes feel dry. You've almost stopped sweating, so you're worse at cooling down.",
+     "stage": {
+      "label": "NO MORE SWEAT",
+      "value": 58,
+      "fx": {
+       "water": 0.5
+      },
+      "parts": [
+       "skin"
+      ]
+     }
+    },
+    {
+     "text": "Your body is now making a choice. Blood gets pulled away from less important places to protect the heart and brain.",
+     "stage": {
+      "label": "TRIAGE",
+      "value": 62,
+      "fx": {
+       "water": 0.47
+      },
+      "parts": [
+       "heart",
+       "brain"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "DAY 3",
+   "title": "The danger zone",
+   "sim": {
+    "template": "body",
+    "counter": {
+     "label": "WITHOUT WATER",
+     "unit": "HRS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "DAYS",
+      "factor": 0.041667
+     }
+    },
+    "tint": "#1a0810"
+   },
+   "lines": [
+    {
+     "text": "Seventy two hours. Day three. This is where the rule of thumb says most people run out of time.",
+     "stage": {
+      "label": "DAY 3",
+      "value": 72,
+      "fx": {
+       "water": 0.36,
+       "danger": 0.3
+      },
+      "parts": [
+       "brain",
+       "heart"
+      ]
+     }
+    },
+    {
+     "text": "At around seven percent of body weight lost, organs start getting damaged. Blood flow to the kidneys slows down.",
+     "stage": {
+      "label": "-7%: ORGANS",
+      "value": 74,
+      "fx": {
+       "water": 0.32,
+       "danger": 0.5
+      },
+      "parts": [
+       "kidneys"
+      ]
+     }
+    },
+    {
+     "text": "And when something gives out first, it's usually the kidneys. The waste they can't clear builds up in the blood, and that spreads to other organs.",
+     "stage": {
+      "label": "KIDNEYS FAIL",
+      "value": 78,
+      "fx": {
+       "water": 0.28,
+       "danger": 0.65
+      },
+      "parts": [
+       "kidneys",
+       "blood"
+      ]
+     },
+     "emph": true
+    },
+    {
+     "text": "Your cells are shrinking as water is pulled out of them. The brain contracts inside the skull.",
+     "stage": {
+      "label": "BRAIN SHRINKS",
+      "value": 82,
+      "fx": {
+       "water": 0.24,
+       "danger": 0.8
+      },
+      "parts": [
+       "brain",
+       "skull"
+      ]
+     }
+    },
+    {
+     "text": "Confusion sets in. Dizziness. You might not even realize how much trouble you're in.",
+     "stage": {
+      "label": "CONFUSION",
+      "value": 86,
+      "fx": {
+       "water": 0.21,
+       "danger": 0.9
+      },
+      "parts": [
+       "brain"
+      ]
+     }
+    },
+    {
+     "text": "Medical guidelines call it severe dehydration at about ten percent of body weight lost. Textbooks treat eleven or twelve percent as incompatible with life.",
+     "stage": {
+      "label": "-10%",
+      "value": 90,
+      "fx": {
+       "water": 0.18,
+       "danger": 1
+      },
+      "parts": [
+       "brain",
+       "heart",
+       "kidneys"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "THE RECORD",
+   "title": "Eighteen days in a cell",
+   "sim": {
+    "template": "body",
+    "counter": {
+     "label": "WITHOUT FOOD OR WATER",
+     "unit": "DAYS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "HRS",
+      "factor": 24
+     }
+    },
+    "tint": "#0e0e16"
+   },
+   "lines": [
+    {
+     "text": "Remember that teenager? This is his story. April first, nineteen seventy nine, Austria.",
+     "stage": {
+      "label": "APRIL 1, 1979",
+      "value": 0,
+      "fx": {
+       "water": 0.9
+      },
+      "parts": [
+       "brain"
+      ]
+     }
+    },
+    {
+     "text": "Andreas Mihavecz is eighteen. He's a passenger in a car crash, and police put him in a basement holding cell.",
+     "stage": {
+      "label": "AGE 18",
+      "value": 1,
+      "fx": {
+       "water": 0.85
+      },
+      "parts": [
+       "skin"
+      ]
+     }
+    },
+    {
+     "text": "Then three officers each think one of the others has let him out. Nobody has. Nobody can hear him shouting from the basement.",
+     "stage": {
+      "label": "FORGOTTEN",
+      "value": 4,
+      "fx": {
+       "water": 0.6
+      },
+      "parts": [
+       "brain",
+       "lungs"
+      ]
+     }
+    },
+    {
+     "text": "He has no food and no water. The only thing he finds is water condensing on the cell walls. So he drinks it.",
+     "stage": {
+      "label": "THE WALLS",
+      "value": 9,
+      "fx": {
+       "water": 0.45
+      },
+      "parts": [
+       "stomach"
+      ]
+     },
+     "emph": true
+    },
+    {
+     "text": "On April nineteenth, an officer finally opens the door. Eighteen days.",
+     "stage": {
+      "label": "18 DAYS",
+      "value": 18,
+      "fx": {
+       "water": 0.3,
+       "danger": 0.6
+      },
+      "parts": [
+       "brain",
+       "heart",
+       "kidneys"
+      ]
+     }
+    },
+    {
+     "text": "He'd lost about twenty four kilos, and needed weeks to recover. Guinness lists it as the longest survival without food and water.",
+     "stage": {
+      "label": "-24 KG",
+      "value": 18,
+      "fx": {
+       "water": 0.3,
+       "danger": 0.4
+      },
+      "parts": [
+       "skin",
+       "bones"
+      ]
+     }
+    },
+    {
+     "text": "And notice the catch. Even he only survived because those walls gave him a little water."
+    }
+   ]
+  },
+  {
+   "label": "DRINK",
+   "title": "How much you actually need",
+   "sim": {
+    "template": "scale",
+    "subject": "sun",
+    "setting": "city",
+    "counter": {
+     "label": "WATER PER DAY",
+     "unit": "L",
+     "start": 0,
+     "decimals": 1,
+     "alt": {
+      "unit": "OZ",
+      "factor": 33.814
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "So how much water do you actually need? Here's what the National Academies recommend.",
+     "stage": {
+      "label": "HOW MUCH?",
+      "value": 0,
+      "fx": {
+       "heat": 0
+      }
+     }
+    },
+    {
+     "text": "About three point seven liters a day for men.",
+     "stage": {
+      "label": "MEN 3.7 L",
+      "value": 3.7,
+      "fx": {
+       "heat": 0
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "And about two point seven for women. That counts all of it, from drinks and from food.",
+     "stage": {
+      "label": "WOMEN 2.7 L",
+      "value": 2.7,
+      "fx": {
+       "heat": 0
+      }
+     }
+    },
+    {
+     "text": "Around twenty percent of it comes from food. Fruit, vegetables, soup.",
+     "stage": {
+      "label": "20% FROM FOOD",
+      "value": 2.7,
+      "fx": {
+       "heat": 0
+      }
+     }
+    },
+    {
+     "text": "And their simplest advice? For most healthy people, let thirst be your guide.",
+     "stage": {
+      "label": "TRUST THIRST",
+      "value": 2.7,
+      "fx": {
+       "heat": 0
+      }
+     }
+    },
+    {
+     "text": "If you live somewhere hot or you're working hard, you need more. That heat chapter is why."
+    },
+    {
+     "text": "Food can wait for weeks. Water can't. Your whole body is built around it.",
+     "stage": {
+      "label": "GO DRINK",
+      "value": 3.7,
+      "fx": {
+       "heat": 0.1
+      }
+     }
+    },
+    {
+     "text": "So go grab a glass. And tell me in the comments, what should we simulate next?"
+    }
+   ]
+  }
+ ],
+ "sources": [
+  "USGS Water Science School: The Water in You (body and organ water %)",
+  "Medical News Today: How long can you live without water (42 L in a 70 kg man, ~3 days rule of thumb, blood volume and pressure, kidney failure)",
+  "Popular Science: What happens to your body as you die of dehydration (2% / 4% / 7% / 10% stages)",
+  "Georgia Tech 2018: meta-analysis of 33 papers, cognition worse from 2% body mass loss",
+  "Live Science: How long can a person survive without water (1-1.5 L sweat per hour in heat, kidneys fail first, brain contracts, NHS 10%)",
+  "Discover Magazine: How dehydration can kill you (10 days in bed with AC, 11-12% incompatible with life)",
+  "Wikipedia / Guinness World Records: Andreas Mihavecz, 18 days, 1979",
+  "National Academies 2004: 3.7 L men / 2.7 L women total water, ~20% from food"
+ ],
+ "youtube": {
+  "title": "What If You Stopped Drinking Water? (Hour by Hour)",
+  "tags": [
+   "what if",
+   "water",
+   "dehydration",
+   "human body",
+   "science",
+   "simulation",
+   "hour by hour",
+   "survival"
+  ]
+ }
+}

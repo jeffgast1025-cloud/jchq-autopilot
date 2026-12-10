@@ -14,7 +14,9 @@
 11. Rotate templates inside a video (timeline, body, cutaway) so it never looks like one long Short.
 12. The first 60 s decide AVD: frame 1 shows the subject big and moving, no clip may show a state the narration says is gone, max 2.5 s of text-only cards before chapter 1.
 13. A scene's subject must never be hidden by set dressing at 16:9 (check one frame per chapter before the full render).
-14. YPP deadline: 1,000 subs + 4,000 watch hours before Feb 1 2027 (then 8,000 h). Long-form exists to earn watch hours: optimise for average view duration.
+14. Hook clips open ON the stage they show (stamp + counter visible in frame 1), never on the calm state just before it.
+15. Nothing cut off at the frame edge in 16:9 (set dressing that only fits 9:16 is hidden in wide).
+16. YPP deadline: 1,000 subs + 4,000 watch hours before Feb 1 2027 (then 8,000 h). Long-form exists to earn watch hours: optimise for average view duration.
 
 ## Sources (12-06 research)
 - Retention/structure: chapters + timestamps, segmenting long videos, visual variety, iterate on watch-time metrics (Search Engine Land, "How to make engaging long-form YouTube videos").
@@ -30,6 +32,12 @@
 - "Your Life as ..." format test: Your life as a raindrop / a photon from the Sun / an astronaut on the ISS (Day 1 ... Day X)
 
 ## Log (newest first)
+- 2026-12-09 LONG #003 "What If You Stopped Drinking Water? (Hour by Hour)" (council d4; expands the water Short, 59.9% stayed). 9 chapters: body x7 (new water level + kidneys + blood vessels, per-chapter tint), scale/sun heat chapter, city close.
+  Numbers (Studio 12-10 01:30Z): LONG #001 26 views, 1.0K impressions, CTR 1.6%, AVD 1:15 = 15%, +1 sub; retention: steepest drop 0:00-0:15, still falling to ~0:45, flat after ~1:10 (the people who pass the first minute stay).
+  LONG #002 1 view, 149 impressions, CTR 0.0%, AVD 0:24 = 4%. Buffer posted it 10:40 AM CT Dec 9, not at its 4 PM Dec 8 slot (18 h late).
+  Flaws seen in #002 frames: (a) hook frame 1 = a small far Moon over a calm city (the payoff only shows at 0:20); (b) the hook clips start 0.4 s BEFORE their stage, so the first frame of each clip is the old, calm state with no stamp; (c) a cut-off red hoop (Ferris wheel + pole) at the right edge of every 16:9 beach shot; (d) thumbnail subject small vs the frame; CTR 0% on 149 impressions.
+  Fixed in the engine today: hook clips open ON their stage and draw its stamp + counter (frame 1 names the payoff: "KIDNEYS FAIL / 78 HRS"); body template: `fx.water` (blue level that drains), `kidneys` + `blood` parts, close-up ignores whole-body parts (blood/skin) so it never pulls out to a tiny figure, 16:9 max distance 21, `tint` per chapter; scale template `fx.heat` (sun grows + sky burns without distance values, crowd reacts to heat not time); wheel/pole hidden at 16:9; title card text auto-fits (long titles were cut off).
+  **Fix next:** 1) compare #003 AVD at 24 h vs #001 15%: if < 20%, the hook is still the problem, try a 12 s hook (2 clips) and chapter 1 starting mid-crisis; 2) thumbnails: CTR 1.6% / 0% - test a bigger single subject (one close-up, 60%+ of the frame) + 2-word contrast instead of two small scenes; 3) body chapters still share one look (dark wireframe): add a second camera mode (top-down / side slice) or cut to a scale/timeline scene every 2 body chapters.
 - 2026-12-07 LONG #002 "What If the Moon Came 40x Closer? (Step by Step)" (best Short expanded; 9 chapters, scale template in 6 of them, beach/city alternating, cutaway + timeline for variety). Queued youtube-long-20261208-1600 (8:53). Self-review: hook 8, visuals 8, pacing 7, sound 6 -> 7 after an audio-only remix (plucked arpeggio in the bed, riser into every chapter card, crack + rumble on post-Roche stages; new `--audio-only <video>` flag re-mixes without re-rendering frames), captions 9 = 39/50.
   LONG #001 numbers at 3.5 h: 10 views, 163 impressions, CTR 4.9%, AVD 1:04 = 13% of 8:07, +1 sub, retention graph "not enough data". 13% means most viewers leave inside the first minute: the hook is the problem.
   Flaws seen in #001 frames: (a) 0:00-0:30 hook = the same small Earth on black in every clip, and at 0:02 "the Sun vanishes" while the Sun is still on screen (clip starts before its stage); (b) 0:30-0:37 title card 3.2 s + chapter card 3 s = 6 s of text-only screen right where people decide to stay; (c) nothing moves except a slow spin.

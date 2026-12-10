@@ -97,7 +97,7 @@ T += END
 for sg in segs:  # hook clips start just before the chapter stage they show
     if sg["kind"] == "clip":
         sts = plan_ch[sg["ch"]]["spec"]["stages"]; k = min(sg.pop("stage"), len(sts) - 1)
-        sg["simT"] = max(0.0, (sts[k]["at"] - 0.4) if k > 0 else 0.3)
+        sg["simT"] = max(0.0, (sts[k]["at"] + 0.05) if k > 0 else 0.3)  # 12-09: open ON the stage (its stamp + look in frame 1), never just before it
 total = T if not a.preview else min(T, a.preview)
 print(f"timeline {T/60:.1f} min, {li} lines, {len(segs)} segments", flush=True)
 

@@ -7,7 +7,7 @@ function norm(s){s=s&&typeof s==='object'?s:{};const c=s.counter||{};
  const tpl=['speed','scale','timeline','body'].includes(s.template)?s.template:'speed';
  return {sim:clamp(Math.round(num(s.sim,1)),1,9999),title:String(s.title||'What if you ran 1 km/h faster every second?').slice(0,90),
   template:tpl,setting:['track','city','beach'].includes(s.setting)?s.setting:(tpl==='speed'?'track':'beach'),
-  subject:['moon','sun','ball','planet'].includes(s.subject)?s.subject:'moon',ref:Number.isFinite(+s.ref)&&+s.ref>0?+s.ref:null,brkMin:clamp(num(s.brkMin,0),0,1),brkMax:clamp(num(s.brkMax,1),0,1),
+  subject:['moon','sun','ball','planet'].includes(s.subject)?s.subject:'moon',tint:/^#[0-9a-f]{6}$/i.test(s.tint||'')?s.tint:null,ref:Number.isFinite(+s.ref)&&+s.ref>0?+s.ref:null,brkMin:clamp(num(s.brkMin,0),0,1),brkMax:clamp(num(s.brkMax,1),0,1),
   seconds:clamp(num(s.seconds,24),8,60),speedUp:clamp(num(s.speedUp,4),.1,10000),
   counter:{label:String(c.label||(tpl==='speed'?'SPEED':'DISTANCE')).slice(0,26).toUpperCase(),unit:String(c.unit||(tpl==='speed'?'KM/H':'KM')).slice(0,10).toUpperCase(),
    start:num(c.start,0),perSecond:num(c.perSecond,1),decimals:clamp(Math.round(num(c.decimals,1)),0,3),
@@ -147,7 +147,7 @@ function create(spec,opt){
    // Earth centred between the counter card and captions, never cut off (radius 10 fits width up to zoom 1)
    const d=60-zoom*13;cam.fov=50;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.05)*3,2,d);cam.lookAt(0,2,0)};
  }else if(S0.template==='body'){
-  scene.background=new THREE.Color(0x041019);scene.fog=null;hemi.intensity=0;sun.intensity=0;
+  scene.background=new THREE.Color(S0.tint||0x041019);scene.fog=null;hemi.intensity=0;sun.intensity=0;
   const root=new THREE.Group();scene.add(root);const ADD=THREE.AdditiveBlending;
   const mat=(c,o)=>new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o,blending:ADD,depthWrite:false});
   const cy=mat(0x3ff0ff,.8),dim=mat(0x1fb8d0,.35);
@@ -170,6 +170,16 @@ function create(spec,opt){
    crv([V(s*.55,1.6,0),V(s*.7,-.6,.1),V(s*.75,-2.6,0)],cy,'bones');crv([V(s*.75,-2.7,0),V(s*.78,-4.6,-.05),V(s*.8,-6.2,0)],dim,'bones');
    Wf(new THREE.SphereGeometry(.55,10,8),cy,[s*.42,4.3,.15],[1,1.5,.8],'lungs')});
   Ed(new THREE.TorusGeometry(.9,.25,6,14),cy,[0,1.65,0],'bones');
+  // 12-09 (LONG #003 water): kidneys + blood vessels as their own parts, so a stage can light them up
+  [-1,1].forEach(s=>Wf(new THREE.SphereGeometry(.32,10,8),mat(0xffa040,.85),[s*.62,2.45,-.35],[.8,1.25,.7],'kidneys'));
+  const vm=mat(0xff4466,.7);[-1,1].forEach(s=>{crv([V(.12,4.0,.35),V(s*.9,5.2,.3),V(s*1.9,4.6,.15),V(s*2.2,1.2,.45)],vm,'blood');crv([V(.05,3.7,.3),V(s*.35,1.8,.2),V(s*.7,-1.5,.15),V(s*.78,-5.8,.1)],vm,'blood')});
+  crv([V(.18,4.0,.4),V(.1,5.4,.3),V(0,6.6,.2),V(0,7.2,.1)],vm,'blood');
+  // water level: a blue volume inside the torso + legs that drains as fx.water goes 1 -> 0 (only when a stage sets fx.water)
+  const useWater=S0.stages.some(x=>x.fx.water!=null);const wGrp=new THREE.Group();root.add(wGrp);const wTop=5.9,wBot=.45;
+  const wMat=new THREE.MeshBasicMaterial({color:0x2f8cff,transparent:true,opacity:.28,blending:ADD,depthWrite:false});
+  const wCyl=new THREE.Mesh(new THREE.CylinderGeometry(1.28,1.05,1,20,1),wMat);wGrp.add(wCyl);
+  const wSurf=new THREE.Mesh(new THREE.CircleGeometry(1.3,28),new THREE.MeshBasicMaterial({color:0x7fd0ff,transparent:true,opacity:.55,blending:ADD,depthWrite:false,side:THREE.DoubleSide}));wSurf.rotation.x=-Math.PI/2;wGrp.add(wSurf);
+  wGrp.visible=useWater;
   Wf(new THREE.SphereGeometry(.38,10,8),mat(0xff5577,.85),[.18,4.0,.4],null,'heart');
   Wf(new THREE.SphereGeometry(.55,10,8),cy,[-.2,2.9,.35],[1.2,.8,.8],'stomach');
   Wf(new THREE.CylinderGeometry(1.35,1.1,5.6,14,6,true),dim,[0,3.2,0],null,'skin');Wf(new THREE.CylinderGeometry(.55,.62,1,12,2,true),dim,[0,6.2,0],null,'skin');
@@ -181,13 +191,16 @@ function create(spec,opt){
   const vio=new THREE.Color(0x9a3cff);
   update=t=>{root.rotation.y=t*.35;const i=stageAt(t),st=i>=0?S0.stages[i]:null,hot=st?st.parts:[],dg=fxAt(t,'danger',0);
    Object.keys(parts).forEach(k=>parts[k].forEach((o,j)=>{const on=hot.includes(k);const pulse=on?.6+.4*Math.sin(t*9):0;o.material.color.setHex(base[k][j]);if(on)o.material.color.lerp(red,.85);else if(dg>0)o.material.color.lerp(vio,dg*.7);o.material.opacity=o.userData.fill?(on?.3+.25*pulse:(hot.length?.05:.13)):(on?.6+.4*pulse:(hot.length?.25:.6))}));
+   if(useWater){const wl=clamp(fxAt(t,'water',1),0,1),top=wBot+(wTop-wBot)*(.08+.92*wl),h=Math.max(.05,top-wBot);wCyl.scale.y=h;wCyl.position.y=wBot+h/2;
+    wSurf.position.y=top+.04*Math.sin(t*3);const low=1-wl;wMat.color.setRGB(.18+.6*low*low,.55-.25*low,1-.55*low);wMat.opacity=.22+.12*Math.sin(t*2)*.5;wSurf.material.color.copy(wMat.color)}
    const sy=-6.5+((t*.45)%1)*14.5;scan.position.y=sy;bases.forEach((b,k)=>b.rotation.y=t*(k?-.4:.3));
    // close-up camera: glides onto the stage's hot parts (deterministic per t)
    const [fy,fd]=(()=>{const a=focusOf(i-1),b=focusOf(i),st2=i>=0?S0.stages[i]:null,k=st2?clamp((t-st2.at)/.9,0,1):1,e=k*k*(3-2*k);return [a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e]})();
    const d=fd-fxAt(t,'zoom',0)*4;cam.fov=42;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.4)*1.2,fy+.6,d);cam.lookAt(0,fy+d*.02,0)};
-  const fc={};const focusOf=i=>{if(fc[i])return fc[i];const st=i>=0?S0.stages[i]:null,hot=st?st.parts:[];let r=[3.4,31];
+  const fc={};const focusOf=i=>{if(fc[i])return fc[i];const st=i>=0?S0.stages[i]:null,hot0=st?st.parts:[],core=hot0.filter(k=>!['blood','skin','bones','spine'].includes(k)),hot=core.length?core:hot0;let r=[3.4,31];/* 12-09: whole-body parts (blood/skin) never pull the close-up out to a tiny full body */
    if(hot.length){let lo=1e9,hi=-1e9;hot.forEach(k=>(parts[k]||[]).forEach(o=>{o.geometry.computeBoundingSphere();const bs=o.geometry.boundingSphere,y=bs.center.y*o.scale.y+o.position.y,rr=bs.radius*o.scale.y;lo=Math.min(lo,y-rr);hi=Math.max(hi,y+rr)}));
-    if(hi>lo){const span=hi-lo;r=[(lo+hi)/2,clamp(9+span*1.9,11,32)]}}
+    if(hi>lo){const span=hi-lo;r=[(lo+hi)/2,clamp(9+span*1.9,11,W>H?21:32)]}}
+   if(W>H)r[1]=Math.min(r[1],21);/* 16:9: a full-body shot at d=31 left a tiny figure in the middle (LONG #003 check) */
    return fc[i]=r};
  }else{
   const beach=S0.setting!=='city';
@@ -195,8 +208,7 @@ function create(spec,opt){
   const sand=B(400,.4,400,beach?0xf0d9a0:0x9aa3b5,0,-.2,0);let sea=null;const leaves=[];
   if(beach){sea=B(400,.5,200,0x2fa6e6,0,-.1,-180);sea.receiveShadow=false;
    B(40,.42,6,0xd8c490,0,0,-30);for(let i=0;i<10;i++){const p=new THREE.Group();p.position.set(-40+i*9+rnd()*3,0,-10-rnd()*18);scene.add(p);B(.5,7,.5,0x9a6b3a,0,3.5,0,p);for(let k=0;k<5;k++){const lf=B(4,.2,1,0x2f9a3a,Math.cos(k*1.25)*1.6,7,Math.sin(k*1.25)*1.6,p);leaves.push(lf);lf.rotation.y=-k*1.25;lf.rotation.z=.3}}
-   B(.4,10,.4,0x666666,14,5,-4);B(3,.3,.6,0x666666,14,10,-4);
-   const fw=new THREE.Group();fw.position.set(40,0,-45);scene.add(fw);const wheel=new THREE.Mesh(new THREE.TorusGeometry(12,.5,8,40),L(0xff5c8a));wheel.position.y=14;fw.add(wheel);
+      if(W<=H){/* 16:9: the pole + wheel only showed as a cut-off red hoop at the right edge (LONG #002/#003) */B(.4,10,.4,0x666666,14,5,-4);B(3,.3,.6,0x666666,14,10,-4);}const fw=new THREE.Group();fw.visible=W<=H;fw.position.set(40,0,-45);scene.add(fw);const wheel=new THREE.Mesh(new THREE.TorusGeometry(12,.5,8,40),L(0xff5c8a));wheel.position.y=14;fw.add(wheel);
   }else{const wide=W>H;for(let i=0;i<40;i++){const h=8+rnd()*40,x=(i%10-5)*14+rnd()*4,z=-30-Math.floor(i/10)*22;if(Math.abs(x+4)<(wide?34:20))continue;/* open sky lane (both formats) so the sky subject is never behind towers */const hh=wide?h*.7:h*.55;B(10,hh,10,[0x2f5bd8,0x8e5cf7,0x16b8a6,0xff8a1f][i%4],x*1.35,hh/2,z)}}
   const people=[];for(let i=0;i<60;i++){const a=avatar([0xff3d6e,0x2f7bff,0xffd23f,0x2fd16a,0xffffff][i%5]);a.scale.setScalar(.45);a.position.set((rnd()-.5)*50,0,-2-rnd()*26);a.rotation.y=rnd()*6.28;scene.add(a);people.push({a,ph:rnd()*6,dir:a.rotation.y})}
   const col={moon:0xd9d9e0,sun:0xffc23a,ball:0xff6a3d,planet:0x6fa8ff}[S0.subject];
@@ -218,7 +230,7 @@ function create(spec,opt){
   // glowing cracks + debris chunks for the breakup
   const cracks=[];for(let i=0;i<9;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.5,8+rnd()*7,.5),new THREE.MeshBasicMaterial({color:0xff7a2a,transparent:true,opacity:0}));const a=rnd()*6.28,b=rnd()*1.4-.7;m.position.set(Math.cos(a)*Math.cos(b)*9.9,Math.sin(b)*9.9,Math.sin(a)*Math.cos(b)*9.9);m.lookAt(0,0,0);m.rotateZ(rnd()*3);orb.add(m);cracks.push(m)}
   const debris=[];for(let i=0;i<70;i++){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.6+rnd()*1.8,0),L(i%3?0xc8c8d0:0x9a9aa6));m.visible=false;scene.add(m);const ang=rnd()*6.28;debris.push({m,dir:new THREE.Vector3(Math.cos(ang)*(1.4+rnd()),Math.sin(ang)*(.5+rnd()*.6)-.25,rnd()*.6-.3),sp:.6+rnd()*.9,rx:rnd()*3,ry:rnd()*3})}
-  const roche=S0.stages.find(x=>x.v!=null&&x.v<=18400*1.01),tR=roche?roche.at:1e9,tEnd=S0.seconds-1.6;
+  const roche=S0.stages.some(x=>x.fx.heat!=null)?null:S0.stages.find(x=>x.v!=null&&x.v<=18400*1.01),tR=roche?roche.at:1e9,tEnd=S0.seconds-1.6;
   body.material.transparent=true;
   update=t=>{const k=t/S0.seconds;let e=Math.pow(k,2.2);const staged=S0.stages.some(x=>x.v!=null);
    if(staged){const v=Math.max(1,value(t)),v0=S0.ref||S0.stages[0].v||v;e=clamp(Math.log(v0/v)/Math.log(v0/1500),0,1)}
@@ -226,21 +238,22 @@ function create(spec,opt){
    ringM.children.forEach(m=>m.material.opacity=m.userData.o*clamp((brk-.25)/.6,0,1));
    cracks.forEach((c,i)=>c.material.opacity=clamp(brk*3-i*.15,0,1)*(.75+.25*Math.sin(t*14+i)));
    body.material.opacity=1;halo.material.opacity=.55*(1-brk);
-   let size=.06*Math.pow(60,e);if(staged){const v0=S0.ref||S0.stages[0].v||1;size=1.6*Math.pow(v0/Math.max(1,value(t)),.29)*(1-.45*brk)}orb.scale.setScalar(size);orb.position.set(-8+e*6,40+e*20,-260+e*120);orb.rotation.y=t*.1;
+   const hm=S0.stages.some(x=>x.fx.heat!=null);if(hm){e=.35*fxAt(t,'heat',0)}
+   let size=.06*Math.pow(60,e);if(hm){size=1.4*(1+1.6*fxAt(t,'heat',0))}else if(staged){const v0=S0.ref||S0.stages[0].v||1;size=1.6*Math.pow(v0/Math.max(1,value(t)),.29)*(1-.45*brk)}orb.scale.setScalar(size);orb.position.set(-8+e*6,40+e*20,-260+e*120);orb.rotation.y=t*.1;
    debris.forEach((d,i)=>{const on=brk>i/140;d.m.visible=on;if(!on)return;const q=clamp(brk-i/140,0,1);const r=size*10*(.9+q*5*d.sp);d.m.position.set(orb.position.x+d.dir.x*r,orb.position.y+d.dir.y*r,orb.position.z+d.dir.z*r);d.m.rotation.set(t*d.rx,t*d.ry,0);d.m.scale.setScalar(size*1.3)});
    scene.background.setHSL(.56-e*.08,.75,.78-e*.25);scene.fog.color.copy(scene.background);
    hemi.intensity=.7-e*.25;
    if(S0.subject==='sun'){// heat: sky burns orange then white, sea boils off, sand scorches, palms brown, whiteout at the end
-    const v0=(S0.stages[0]&&S0.stages[0].v)||1,h=staged?clamp(Math.log(v0/Math.max(1,value(t)))/Math.log(v0/384400),0,1):clamp((e-.3)/.6,0,1),C=THREE.Color;heat=h;
+    const v0=(S0.stages[0]&&S0.stages[0].v)||1,h=hm?fxAt(t,'heat',0):staged?clamp(Math.log(v0/Math.max(1,value(t)))/Math.log(v0/384400),0,1):clamp((e-.3)/.6,0,1),C=THREE.Color;heat=h;
     const sky=new C(0x8fd3ff).lerp(new C(0xff8a2a),clamp(h*1.6,0,1)).lerp(new C(0xfff1d0),clamp(h*2-1,0,1));scene.background.copy(sky);scene.fog.color.copy(sky);
     sand.material.color.set(0xf0d9a0).lerp(new C(0xc8502a),h);leaves.forEach(l=>l.material.color.set(0x2f9a3a).lerp(new C(0x7a5a22),h));
     if(sea){sea.material.color.set(0x2fa6e6).lerp(new C(0x9a9a9a),h);sea.scale.y=Math.max(.02,1-h);sea.position.y=-.1-h*.6}
     hemi.intensity=.7+h*.5}
-   people.forEach((p,i)=>{const look=k>.35;const tgt=Math.atan2(orb.position.x-p.a.position.x,orb.position.z-p.a.position.z);p.a.rotation.y=look?tgt:p.dir;
+   const kp=hm?(fxAt(t,'heat',0)>.6?.8:fxAt(t,'heat',0)>.3?.6:.2):k;people.forEach((p,i)=>{const k=kp,look=k>.35;const tgt=Math.atan2(orb.position.x-p.a.position.x,orb.position.z-p.a.position.z);p.a.rotation.y=look?tgt:p.dir;
     const u=p.a.userData;const s=look?(k>.75?Math.sin(t*16+p.ph)*1.1:0):Math.sin(t*5+p.ph)*.5;u.ll.rotation.x=s;u.rl.rotation.x=-s;u.la.rotation.x=look&&k>.55?-2.6:-s;u.ra.rotation.x=look&&k>.55?-2.6:s;
     if(!look){p.a.position.x+=Math.sin(p.dir)*.01;p.a.position.z+=Math.cos(p.dir)*.01}else if(k>.75){p.a.position.z+=.05}});
-   const shake=k>.7?(k-.7)*.6:0;
-   cam.fov=60;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*31)*shake,4+k*2,14-k*4);cam.lookAt(0,6+k*16,-40)};
+   const shake=kp>.7?(kp-.7)*.6:0;
+   cam.fov=60;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*31)*shake,4+kp*2,14-kp*4);cam.lookAt(0,6+kp*16,-40)};
  }
 
  // ---------- 2D overlays ----------
