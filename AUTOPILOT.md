@@ -31,6 +31,7 @@ Writing a new spec (only when the queue and drafts are empty):
   - `timeline` (space/Earth scenes) and `body` (anatomy hologram): drive everything with `stages`:
     [{`at` s, `label` big stamp e.g. "1 WEEK", `value` counter value, `text` caption, `fx` {sun 0-1, freeze 0-1, citylights 0-1, zoom 0-1, cut 0-1 (Earth cutaway: layers + tunnel + faller that follows counter/max stage value)}, `parts` (body: brain, skull, heart, lungs, stomach, ribs, spine, bones, skin)}]
   - `stages` with `value` also work on `scale` (counter follows the stage values, Moon size follows distance, rings appear under 18,000 km).
+  - stage `snap:true`: counter + fx hold the previous stage and jump in the last 0.5 s before it (use on reset/cutaway stages like "RELAX", "2 DAYS LATER").
   - `counter.alt.offset` for unit conversions like °C to °F (factor 1.8, offset 32).
   - Rotate templates so the channel doesn't repeat itself.
   - `setting` (speed): `track` | `city` | `beach`; `subject` (scale): `moon` | `sun` | `ball` | `planet`
