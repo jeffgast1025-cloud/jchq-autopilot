@@ -10,9 +10,11 @@ FR = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
 def F(p, s): return ImageFont.truetype(p, s)
 GOLD = (255, 212, 59)
 
-# Safe zone for TikTok photo mode (1080x1920): top 150 (tabs), bottom 430 (caption/nav),
-# right rail x>930 from y 820 to 1500. Keep everything inside x 60..900 below y 820.
-SAFE = dict(top=170, bottom=1490, left=60, right_low=900, right_high=1020, rail_top=820)
+# Safe zone for TikTok photo mode (1080x1920), measured 12-10 from a real iPhone post (Jason, "3. Make a Christmas Cookie!"
+# had its title under the LIVE/Following/For You tabs). TikTok zooms the photo ~1.11x and shifts it up, so:
+#   tabs + search cover image y < 360, caption/username/nav cover y > 1640, right rail covers x > 930 from y 980 down.
+# Keep ALL text and pictures inside x 60..900, y 380..1620.
+SAFE = dict(top=380, bottom=1620, left=60, right_low=900, right_high=1020, rail_top=980)
 
 GAMES = [
  ("[{1f3af}] SNIPED", "10778519033", "brand new FPS my friend put me onto. genuinely so fun, everyone's playing it rn. highly recommend", "1f525"),
@@ -96,22 +98,25 @@ def slide_game(n, g):
     th = THUMBS[uid]
     base = bg(th[0])
     gold = n == 1
-    f1 = F(FB, 66 if len(name) < 22 else 54)
-    y = tik(base, [f"{n}. {name}"], 290, f1, GOLD if gold else "white", (17, 17, 17))
+    f1 = F(FB, 66)
+    while _w(ImageDraw.Draw(base), f"{n}. {name}", f1) + 52 > SAFE["right_low"] - SAFE["left"] and f1.size > 40: f1 = F(FB, f1.size - 2)
+    y = tik(base, [f"{n}. {name}"], SAFE["top"] + 50, f1, GOLD if gold else "white", (17, 17, 17))
     d = ImageDraw.Draw(base)
     f2 = F(FS, 40)
     lines = wrap(d, cap, f2, 740)
     y = tik(base, lines, y + 30 + (f2.size + 24) * len(lines) // 2, f2, (0, 0, 0, 200), "white", pad=(22, 12), gap=4, em=em)
     w = 760; x = 480 - w // 2
-    y2 = max(y + 40, 580)
-    y2 = shot(base, th[0], x, y2, w) + 32
+    y2 = max(y + 30, SAFE["top"] + 250)
+    room = SAFE["bottom"] - y2 - 28                      # two 16:9 shots must end above the caption area
+    w = min(760, int(room / 2 * 16 / 9)); x = 480 - w // 2
+    y2 = shot(base, th[0], x, y2, w) + 28
     shot(base, th[1 % len(th)], x, y2, w)
     return base
 
 def slide_cover():
     base = bg(THUMBS[GAMES[0][1]][0])
     f = F(FB, 84)
-    y = tik(base, ["10 roblox games", "to play when", "you're bored"], 420, f, "white", (17, 17, 17), gap=6, em="1f971")
+    y = tik(base, ["10 roblox games", "to play when", "you're bored"], SAFE["top"] + 190, f, "white", (17, 17, 17), gap=6, em="1f971")
     cw, chh, gx = 250, 250, 12
     x0 = SAFE["left"] + (SAFE["right_low"] - SAFE["left"] - (cw * 3 + gx * 2)) // 2
     for i in range(6):
@@ -126,7 +131,7 @@ def slide_cover():
 def slide_end():
     th = THUMBS[GAMES[0][1]]
     base = bg(th[1])
-    y = tik(base, ["which one are you", "playing first?"], 330, F(FB, 80), "white", (17, 17, 17), gap=6, em="1f447")
+    y = tik(base, ["which one are you", "playing first?"], SAFE["top"] + 120, F(FB, 80), "white", (17, 17, 17), gap=6, em="1f447")
     y = tik(base, ["(play [{1f3af}] SNIPED first trust)"], y + 60, F(FS, 46), (0, 0, 0, 200), "white")
     w = 760; x = 480 - w // 2
     y2 = shot(base, th[0], x, y + 40, w) + 40
