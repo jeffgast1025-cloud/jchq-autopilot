@@ -158,15 +158,8 @@ def slide_game(g, caption, theme, fanfav=False, label="Description", seed=0):
     for i in range(n):
         if i == 0: d.rounded_rectangle((dx, dy, dx + 48, dy + 12), 6, fill=(255, 255, 255)); dx += 62
         else: d.ellipse((dx, dy, dx + 12, dy + 12), fill=(255, 255, 255, 200)); dx += 22
-    # stats pills (mostly covered by the caption, like the real screenshots)
+    # Jeff 12-10: no stats row (like ratio, active, notify, fav) - only the caption sits here
     sy = ty + th_ + 44; pf = F("bs_medium.otf", 30); px = 30
-    for t in [f"\U0001F44D  {g['like']}%", f"{kfmt(max(g['playing'], 12))} active", "\U0001F514  Notify", "☆  Fav"]:
-        w = d.textlength(t, font=pf) + 56
-        d.rounded_rectangle((px, sy, px + w, sy + 70), 35, fill=PILL); draw_text(im, (px + 28, sy + 17), t, pf, (225, 226, 230)); px += w + 18
-    import math
-    sx, scy, R = px - 18 - d.textlength("      Fav", font=pf) - 28 + 22, sy + 35, 15
-    pts = [(sx + (R if k % 2 == 0 else R * .45) * math.sin(k * math.pi / 5), scy - (R if k % 2 == 0 else R * .45) * math.cos(k * math.pi / 5)) for k in range(10)]
-    d.polygon(pts, outline=(225, 226, 230), width=3)
     ly = sy + 150
     d.text((52, ly), label, font=F("bs_bold.otf", 44), fill=(245, 245, 247))
     # bottom bar
