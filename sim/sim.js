@@ -7,7 +7,7 @@ function norm(s){s=s&&typeof s==='object'?s:{};const c=s.counter||{};
  const tpl=['speed','scale','timeline','body'].includes(s.template)?s.template:'speed';
  return {sim:clamp(Math.round(num(s.sim,1)),1,9999),title:String(s.title||'What if you ran 1 km/h faster every second?').slice(0,90),
   template:tpl,setting:['track','city','beach'].includes(s.setting)?s.setting:(tpl==='speed'?'track':'beach'),
-  subject:['moon','sun','ball','planet'].includes(s.subject)?s.subject:'moon',tint:/^#[0-9a-f]{6}$/i.test(s.tint||'')?s.tint:null,ref:Number.isFinite(+s.ref)&&+s.ref>0?+s.ref:null,brkMin:clamp(num(s.brkMin,0),0,1),brkMax:clamp(num(s.brkMax,1),0,1),
+  subject:['moon','sun','ball','planet'].includes(s.subject)?s.subject:'moon',tint:/^#[0-9a-f]{6}$/i.test(s.tint||'')?s.tint:null,backdrop:s.backdrop==='space'?'space':'lab',ref:Number.isFinite(+s.ref)&&+s.ref>0?+s.ref:null,brkMin:clamp(num(s.brkMin,0),0,1),brkMax:clamp(num(s.brkMax,1),0,1),
   seconds:clamp(num(s.seconds,24),8,60),speedUp:clamp(num(s.speedUp,4),.1,10000),
   counter:{label:String(c.label||(tpl==='speed'?'SPEED':'DISTANCE')).slice(0,26).toUpperCase(),unit:String(c.unit||(tpl==='speed'?'KM/H':'KM')).slice(0,10).toUpperCase(),
    start:num(c.start,0),perSecond:num(c.perSecond,1),decimals:clamp(Math.round(num(c.decimals,1)),0,3),
@@ -33,7 +33,7 @@ function create(spec,opt){
 
  const stageAt=t=>{let i=-1;S0.stages.forEach((x,k)=>{if(t>=x.at)i=k});return i};
  const stageVal=t=>{const st=S0.stages.filter(x=>x.v!=null);if(!st.length)return 0;if(t<=st[0].at)return st[0].v;for(let i=0;i<st.length-1;i++){const a=st[i],b=st[i+1];if(t<b.at){const lg=a.v>0&&b.v>0&&Math.max(a.v,b.v)/Math.min(a.v,b.v)>8,hd=lg?.55:.3,k=clamp(((t-a.at)/(b.at-a.at)-hd)/(1-hd),0,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;return(a.v>0&&b.v>0&&Math.max(a.v,b.v)/Math.min(a.v,b.v)>8)?a.v*Math.pow(b.v/a.v,e):a.v+(b.v-a.v)*e}}return st[st.length-1].v};
- const fxAt=(t,key,def)=>{let v=def,pv=def,pt=0,nt=null,nv=null;for(const x of S0.stages){if(x.fx[key]==null)continue;if(x.at<=t){pv=+x.fx[key];pt=x.at}else{nt=x.at;nv=+x.fx[key];break}}if(nt==null)return pv;const k=clamp((t-pt)/Math.max(.001,nt-pt),0,1);return pv+(nv-pv)*k*k*(3-2*k)};
+ const fxAt=(t,key,def,win)=>{let v=def,pv=def,pt=0,nt=null,nv=null;for(const x of S0.stages){if(x.fx[key]==null)continue;if(x.at<=t){pv=+x.fx[key];pt=x.at}else{nt=x.at;nv=+x.fx[key];break}}if(nt==null)return pv;const k=win?clamp((t-(nt-win))/win,0,1):clamp((t-pt)/Math.max(.001,nt-pt),0,1);return pv+(nv-pv)*k*k*(3-2*k)};
  let heat=0;
  const value=t=>{if(S0.template==='timeline'||S0.template==='body'||S0.stages.some(x=>x.v!=null))return stageVal(t);let v=S0.counter.start+S0.counter.perSecond*t*S0.speedUp;if(S0.counter.min!=null)v=Math.max(S0.counter.min,v);return v};
 
@@ -127,6 +127,16 @@ function create(spec,opt){
   const crater=new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({color:0xff6a1a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));crater.position.copy(RP1).multiplyScalar(1.01);crater.lookAt(RP1.clone().multiplyScalar(2));scene.add(crater);
   const blast=new THREE.Mesh(new THREE.RingGeometry(.8,1.4,48),new THREE.MeshBasicMaterial({color:0xffe0a0,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));blast.position.copy(crater.position);blast.quaternion.copy(crater.quaternion);scene.add(blast);
   const spoof=new THREE.Mesh(new THREE.RingGeometry(9,12.5,56),new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));spoof.position.copy(sunM.position);scene.add(spoof);
+  // 12-10: cutaway layer labels (viewers couldn't tell what they were looking at), fx.faller 0 hides tunnel + faller,
+  // fx.coreCold (0-1) cools the core from orange to dead grey-blue, fx.field (0-1) cyan magnetic field lines that flicker as they die, fx.atmo (0-1, default 1) thins the air glow
+  const layerM=cutG.children.slice(0,4),layerC=layerM.map(m=>m.material.color.clone()),coldC=[0x4a4038,0x5a4a52,0x5d6f86,0x9fb2c8].map(c=>new THREE.Color(c));
+  const tag=(txt,x,y,w)=>{const c=document.createElement('canvas');c.width=512;c.height=128;const q=c.getContext('2d');q.font='900 64px Arial Black, Arial, sans-serif';q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';q.lineWidth=14;q.strokeStyle='rgba(6,10,20,.95)';q.strokeText(txt,256,64);q.fillStyle='#ffffff';q.fillText(txt,256,64);
+   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));sp.position.set(x,y,.9);sp.scale.set(w,w/4,1);cutG.add(sp);return sp};
+  const noFall=S0.stages.some(x=>x.fx.faller!=null&&+x.fx.faller===0),ang=-.62;
+  const lab=(noFall?[['CRUST',-9.4,6.6,6],['MANTLE',0,7.6,6.4],['OUTER CORE',0,3.7,7],['INNER CORE',0,0,6.4]]:[['CRUST',Math.cos(ang)*11.6+1.2,Math.sin(ang)*11.6,6],['MANTLE',Math.cos(ang)*7.7+1,Math.sin(ang)*7.7,6.4],['OUTER CORE',Math.cos(ang)*3.75+2.4,Math.sin(ang)*3.75,6.6],['INNER CORE',3,-.3,6.2]]).map(([n,x,y,w])=>tag(n,x,y,w));
+  const useField=S0.stages.some(x=>x.fx.field!=null),fieldG=new THREE.Group();scene.add(fieldG);fieldG.visible=false;
+  if(useField){[12.4,14.2,16.6].forEach((Lr,li)=>[0,1.05,2.1].forEach(rot=>[-1,1].forEach(sd=>{const th0=Math.asin(Math.sqrt(10/Lr)),pts=[];for(let k=0;k<=48;k++){const th=th0+(Math.PI-2*th0)*k/48,r=Lr*Math.sin(th)**2;pts.push(new THREE.Vector3(sd*r*Math.sin(th),r*Math.cos(th),0))}
+   const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x7ff0ff,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false}));ln.rotation.y=rot;ln.userData.k=li*6+rot*3+sd;fieldG.add(ln)})))}
   update=t=>{const sunOn=fxAt(t,'sun',1),frz=fxAt(t,'freeze',0),city=fxAt(t,'citylights',0),zoom=fxAt(t,'zoom',0);
    // with a blackout stage the Sun pops (sharpened, flash ring) instead of shrinking slowly, and Earth stays lit until the blackout
    const sk=boSt?clamp((sunOn-.35)/.3,0,1):sunOn,sq=boSt?sk*sk*(3-2*sk):sunOn,sb=boSt?4*sq*(1-sq):0,lit=boSt?(t<boSt.at?1:0):sunOn;
@@ -134,8 +144,12 @@ function create(spec,opt){
    light.intensity=1.2*lit;key.intensity=1.5*lit;stars.material.opacity=.35+.5*(1-sunOn);
    ice.material.opacity=frz*.92;atm.material.opacity=.18*(1-frz*.7);lights.material.opacity=city;
    earth.rotation.y=t*.12;ice.rotation.y=earth.rotation.y;amb.intensity=.12+.15*(1-sunOn);
-   const cut=fxAt(t,'cut',0);cutG.visible=cut>.02;cutG.children.forEach(m=>{if(m.material.userData.o==null)m.material.userData.o=m.material.opacity;m.material.opacity=m.material.userData.o*cut;m.material.transparent=cut<.98||m.material.blending===THREE.AdditiveBlending||m.material.userData.o<1});
+   const cut=fxAt(t,'cut',0,.5);cutG.visible=cut>.02;cutG.children.forEach(m=>{if(m.material.userData.o==null)m.material.userData.o=m.material.opacity;m.material.opacity=m.material.userData.o*cut;m.material.transparent=cut<.98||m.material.blending===THREE.AdditiveBlending||m.material.userData.o<1});
    [emat,ice.material,atm.material].forEach(m=>{m.clippingPlanes=cut>.02?[clip]:null});if(cut>.02){sunM.visible=false;earth.rotation.y=0;lights.material.opacity=0}
+   {const cc=fxAt(t,'coreCold',0);layerM.forEach((m,k)=>m.material.color.copy(layerC[k]).lerp(coldC[k],k>=2?cc:cc*.5));glow.material.opacity*=(1-cc);
+    lab.forEach(sp=>{sp.material.transparent=true;sp.material.opacity=clamp((cut-.6)/.3,0,1)});if(noFall){[tun,fall,fhalo,...trail].forEach(m=>m.visible=false)}
+    const fld=useField?fxAt(t,'field',1):0;fieldG.visible=fld>.02;fieldG.rotation.y=t*.15;fieldG.children.forEach(l=>{const fl=fld<.7?(.55+.45*Math.sin(t*17+l.userData.k*2.3)):1;l.material.opacity=.95*fld*fl});
+    atm.material.opacity*=clamp(fxAt(t,'atmo',1),0,1)}
    {const m=useMoon?fxAt(t,'moon',0):0,k=clamp((m-.35)/.3,0,1),q=k*k*(3-2*k),b=useMoon?4*q*(1-q):0;moonM.visible=q>.01&&cut<=.02;moonM.scale.setScalar(Math.max(.001,q*(1+.25*b)));moonM.rotation.y=t*.2;mglow.visible=moonM.visible;mglow.material.opacity=.18*q+.5*b;poof.visible=b>.02&&cut<=.02;poof.material.opacity=b*.9;poof.scale.setScalar(1+1.4*(1-q))}
    const fy=fyAt(t);fall.position.y=fy;fhalo.position.y=fy;fhalo.scale.setScalar(1+.15*Math.sin(t*10));trail.forEach((m,k)=>m.position.y=fyAt(Math.max(0,t-(k+1)*.06)));
    {const a=useRock?fxAt(t,'asteroid',0):0,on=useRock&&a>.001&&a<.995&&cut<=.02;rock.visible=on;
@@ -148,7 +162,15 @@ function create(spec,opt){
    const d=60-zoom*13;cam.fov=50;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.05)*3,2,d);cam.lookAt(0,2,0)};
  }else if(S0.template==='body'){
   scene.background=new THREE.Color(S0.tint||0x041019);scene.fog=null;hemi.intensity=0;sun.intensity=0;
-  const root=new THREE.Group();scene.add(root);const ADD=THREE.AdditiveBlending;
+  const root=new THREE.Group();scene.add(root);
+  // 12-10 backdrop:'space': black sky, stars + Earth's limb on the left, fixed to the camera (body specs set in orbit no longer sit in a lab)
+  if(S0.backdrop==='space'){scene.background=new THREE.Color(0x01030a);scene.add(cam);
+   const sp=[];for(let k=0;k<420;k++)sp.push(new THREE.Vector3((rnd()-.5)*300,(rnd()-.5)*520,-260));cam.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(sp),new THREE.PointsMaterial({color:0xffffff,size:1.4,sizeAttenuation:false,transparent:true,opacity:.75})));
+   const c=document.createElement('canvas');c.width=512;c.height=256;const q=c.getContext('2d');q.fillStyle='#1c5fb8';q.fillRect(0,0,512,256);q.fillStyle='#3d8a4a';for(let k=0;k<9;k++){q.beginPath();q.ellipse(rnd()*512,40+rnd()*176,20+rnd()*60,10+rnd()*30,rnd()*3,0,6.3);q.fill()}
+   q.fillStyle='rgba(255,255,255,.75)';for(let k=0;k<60;k++){q.beginPath();q.ellipse(rnd()*512,rnd()*256,6+rnd()*34,2+rnd()*8,rnd()*.6,0,6.3);q.fill()}
+   const eG=new THREE.Group();eG.position.set(-66,-24,-120);cam.add(eG);const ball=new THREE.Mesh(new THREE.SphereGeometry(48,48,32),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));eG.add(ball);
+   const halo=new THREE.Mesh(new THREE.SphereGeometry(50.5,48,32),new THREE.MeshBasicMaterial({color:0x5fb8ff,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,side:THREE.BackSide,depthWrite:false}));eG.add(halo);
+   root.userData.spin=t=>{ball.rotation.y=t*.05}}const ADD=THREE.AdditiveBlending;
   const mat=(c,o)=>new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o,blending:ADD,depthWrite:false});
   const cy=mat(0x3ff0ff,.8),dim=mat(0x1fb8d0,.35);
   const parts={};const reg=(k,o)=>{(parts[k]=parts[k]||[]).push(o);return o};
@@ -189,7 +211,7 @@ function create(spec,opt){
   const base={};Object.keys(parts).forEach(k=>base[k]=parts[k].map(o=>o.material.color.getHex()));
   const red=new THREE.Color(0xff3b4f);
   const vio=new THREE.Color(0x9a3cff);
-  update=t=>{root.rotation.y=t*.35;const i=stageAt(t),st=i>=0?S0.stages[i]:null,hot=st?st.parts:[],dg=fxAt(t,'danger',0);
+  update=t=>{root.rotation.y=t*.35;if(root.userData.spin)root.userData.spin(t);{const fl=fxAt(t,'float',0),tl=fxAt(t,'tall',0);root.position.y=.35*fl*Math.sin(t*1.3);root.rotation.z=.1*fl*Math.sin(t*.8);root.rotation.x=.06*fl*Math.sin(t*.6);root.scale.set(1,1+.05*tl,1)}const i=stageAt(t),st=i>=0?S0.stages[i]:null,hot=st?st.parts:[],dg=fxAt(t,'danger',0);
    Object.keys(parts).forEach(k=>parts[k].forEach((o,j)=>{const on=hot.includes(k);const pulse=on?.6+.4*Math.sin(t*9):0;o.material.color.setHex(base[k][j]);if(on)o.material.color.lerp(red,.85);else if(dg>0)o.material.color.lerp(vio,dg*.7);o.material.opacity=o.userData.fill?(on?.3+.25*pulse:(hot.length?.05:.13)):(on?.6+.4*pulse:(hot.length?.25:.6))}));
    if(useWater){const wl=clamp(fxAt(t,'water',1),0,1),top=wBot+(wTop-wBot)*(.08+.92*wl),h=Math.max(.05,top-wBot);wCyl.scale.y=h;wCyl.position.y=wBot+h/2;
     wSurf.position.y=top+.04*Math.sin(t*3);const low=1-wl;wMat.color.setRGB(.18+.6*low*low,.55-.25*low,1-.55*low);wMat.opacity=.22+.12*Math.sin(t*2)*.5;wSurf.material.color.copy(wMat.color)}

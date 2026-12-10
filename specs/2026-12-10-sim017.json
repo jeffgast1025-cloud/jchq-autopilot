@@ -1,0 +1,126 @@
+{
+ "sim": 17,
+ "title": "What if Earth's core went cold?",
+ "template": "timeline",
+ "seconds": 30,
+ "speedUp": 1,
+ "counter": {
+  "label": "CORE TEMP",
+  "unit": "°C",
+  "start": 5200,
+  "perSecond": 0,
+  "decimals": 0,
+  "alt": {
+   "unit": "°F",
+   "factor": 1.8,
+   "offset": 32
+  }
+ },
+ "beats": [],
+ "stages": [
+  {
+   "at": 0,
+   "label": "5,200 °C",
+   "value": 5200,
+   "text": "Under your feet: a ball as hot as the Sun's surface",
+   "fx": {
+    "cut": 1,
+    "zoom": 0.6,
+    "faller": 0,
+    "coreCold": 0,
+    "field": 1,
+    "atmo": 1,
+    "sun": 1,
+    "freeze": 0,
+    "citylights": 0
+   }
+  },
+  {
+   "at": 4.5,
+   "label": "COOLING",
+   "value": 3500,
+   "text": "Its heat stirs liquid iron. That makes Earth's magnetic shield",
+   "fx": {
+    "cut": 1,
+    "zoom": 0.6,
+    "coreCold": 0.35,
+    "field": 1
+   }
+  },
+  {
+   "at": 9,
+   "label": "SHIELD DOWN",
+   "value": 1500,
+   "text": "Core goes cold, the iron stops flowing, the shield dies",
+   "fx": {
+    "cut": 0,
+    "zoom": 0.3,
+    "coreCold": 0.85,
+    "field": 0.25
+   }
+  },
+  {
+   "at": 13.5,
+   "label": "NO COMPASS",
+   "value": 900,
+   "text": "Compasses spin. Birds and turtles lose their way home",
+   "fx": {
+    "cut": 0,
+    "zoom": 0.2,
+    "coreCold": 1,
+    "field": 0
+   }
+  },
+  {
+   "at": 18,
+   "label": "AIR LEAKS",
+   "value": 600,
+   "text": "Solar wind strips the air away, like it did to Mars",
+   "fx": {
+    "zoom": 0.15,
+    "atmo": 0.2,
+    "meteors": 0.4
+   }
+  },
+  {
+   "at": 22.5,
+   "label": "DEAD PLANET",
+   "value": 400,
+   "text": "No volcanoes, no moving plates. A cold, dead rock",
+   "fx": {
+    "atmo": 0,
+    "freeze": 0.6,
+    "meteors": 0,
+    "citylights": 0
+   }
+  },
+  {
+   "at": 26.5,
+   "label": "RELAX",
+   "value": 5200,
+   "text": "Real core cools ~100 °C per billion years. Sun dies first",
+   "fx": {
+    "atmo": 1,
+    "freeze": 0,
+    "field": 1,
+    "coreCold": 0,
+    "zoom": 0
+   }
+  }
+ ],
+ "end": "Follow for SIM #018",
+ "youtube": {
+  "title": "What if Earth's core went cold? #shorts",
+  "description": "Earth's inner core is about 5,200 °C, close to the Sun's surface (about 5,500 °C). Heat from the core keeps the liquid iron outer core moving, which powers the geodynamo: Earth's magnetic field. If the core cooled, the field would fade, compasses would stop working, animals that navigate by it would get lost, and the solar wind would slowly strip the atmosphere, as happened to Mars after it lost its field billions of years ago. Volcanoes and plate tectonics would stop too. Relax: the core cools only roughly 100 °C per billion years, so the Sun runs out first. Sources: NASA, BBC Science Focus, HowStuffWorks. Comment the next What If you want to see. #whatif #earth #space #science #shorts",
+  "tags": [
+   "what if",
+   "earth's core",
+   "magnetic field",
+   "earth",
+   "space",
+   "science",
+   "simulation",
+   "shorts"
+  ]
+ }
+}

@@ -1,0 +1,148 @@
+{
+ "sim": 16,
+ "title": "What if you lived in space for a whole year?",
+ "template": "body",
+ "backdrop": "space",
+ "seconds": 33,
+ "speedUp": 1,
+ "counter": {
+  "label": "DAYS IN ORBIT",
+  "unit": "DAYS",
+  "start": 0,
+  "perSecond": 0,
+  "decimals": 0
+ },
+ "beats": [],
+ "stages": [
+  {
+   "at": 0,
+   "label": "+5 CM TALLER",
+   "value": 0,
+   "parts": [
+    "spine"
+   ],
+   "text": "This astronaut came home 5 cm taller. Here's why.",
+   "fx": {
+    "float": 1,
+    "tall": 1,
+    "danger": 0
+   }
+  },
+  {
+   "at": 3,
+   "label": "DAY 1",
+   "value": 1,
+   "parts": [
+    "skull",
+    "brain"
+   ],
+   "text": "No gravity: blood and fluid rush up into your head",
+   "fx": {
+    "float": 1,
+    "tall": 0,
+    "danger": 0
+   }
+  },
+  {
+   "at": 7.5,
+   "label": "WEEK 2",
+   "value": 14,
+   "parts": [
+    "spine"
+   ],
+   "text": "Your spine stretches out. You grow up to 5 cm",
+   "fx": {
+    "float": 1,
+    "tall": 1,
+    "danger": 0
+   }
+  },
+  {
+   "at": 12,
+   "label": "MONTH 1",
+   "value": 30,
+   "parts": [
+    "bones"
+   ],
+   "text": "Bones lose 1-1.5% of their mass every month",
+   "fx": {
+    "float": 1,
+    "tall": 1,
+    "danger": 0.3
+   }
+  },
+  {
+   "at": 16.5,
+   "label": "MONTH 3",
+   "value": 90,
+   "parts": [
+    "heart"
+   ],
+   "text": "Your heart works less and turns rounder",
+   "fx": {
+    "float": 1,
+    "tall": 1,
+    "danger": 0.45
+   }
+  },
+  {
+   "at": 21,
+   "label": "MONTH 6",
+   "value": 180,
+   "parts": [
+    "brain",
+    "skull"
+   ],
+   "text": "Pressure squashes the back of your eyeballs",
+   "fx": {
+    "float": 1,
+    "tall": 1,
+    "danger": 0.6
+   }
+  },
+  {
+   "at": 25,
+   "label": "DAY 340",
+   "value": 340,
+   "parts": [
+    "bones",
+    "spine",
+    "heart"
+   ],
+   "text": "Scott Kelly, 340 days. Landing felt like burning skin",
+   "fx": {
+    "float": 0,
+    "tall": 1,
+    "danger": 0.8
+   }
+  },
+  {
+   "at": 29,
+   "label": "2 DAYS LATER",
+   "value": 342,
+   "parts": [],
+   "text": "Gravity won: he shrank back to normal in 2 days",
+   "fx": {
+    "float": 0,
+    "tall": 0,
+    "danger": 0
+   }
+  }
+ ],
+ "end": "Follow for SIM #017",
+ "youtube": {
+  "title": "What if you lived in space for a whole year? #shorts",
+  "description": "NASA astronaut Scott Kelly spent 340 days on the ISS (2015-16) while his twin Mark stayed on Earth. In microgravity fluid shifts to your head, your spine stretches (Kelly came home about 2 inches / 5 cm taller), bones lose about 1-1.5% of their mass per month, the heart works less and gets rounder, and pressure can flatten the back of the eyeballs. Kelly said his skin burned and his legs swelled after landing, and his height went back to normal within about 2 days. Sources: NASA Twins Study, NBC News, Science News. Comment the next What If you want to see. #whatif #space #body #science #shorts",
+  "tags": [
+   "what if",
+   "year in space",
+   "scott kelly",
+   "astronaut",
+   "space",
+   "body",
+   "science",
+   "simulation",
+   "shorts"
+  ]
+ }
+}
