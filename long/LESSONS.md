@@ -33,6 +33,7 @@
 
 ## Log (newest first)
 - 2026-12-09 LONG #003 "What If You Stopped Drinking Water? (Hour by Hour)" (council d4; expands the water Short, 59.9% stayed). 9 chapters: body x7 (new water level + kidneys + blood vessels, per-chapter tint), scale/sun heat chapter, city close.
+  Queued youtube-long-20261210-1600 (Dec 10 4 PM CT, 8:46). Self-review: hook 8 (frame 1 = KIDNEYS FAIL stamp, chapter 1 card at 0:24), visuals 7 (7 of 9 chapters are the body; tints + water level keep them apart), pacing 7, sound 7 (bed unchanged), captions 9 = 38/50. Thumbnail: custom split from real frames, full blue body vs drained red DAY 3, one big subject per side.
   Numbers (Studio 12-10 01:30Z): LONG #001 26 views, 1.0K impressions, CTR 1.6%, AVD 1:15 = 15%, +1 sub; retention: steepest drop 0:00-0:15, still falling to ~0:45, flat after ~1:10 (the people who pass the first minute stay).
   LONG #002 1 view, 149 impressions, CTR 0.0%, AVD 0:24 = 4%. Buffer posted it 10:40 AM CT Dec 9, not at its 4 PM Dec 8 slot (18 h late).
   Flaws seen in #002 frames: (a) hook frame 1 = a small far Moon over a calm city (the payoff only shows at 0:20); (b) the hook clips start 0.4 s BEFORE their stage, so the first frame of each clip is the old, calm state with no stamp; (c) a cut-off red hoop (Ferris wheel + pole) at the right edge of every 16:9 beach shot; (d) thumbnail subject small vs the frame; CTR 0% on 149 impressions.
