@@ -181,19 +181,19 @@ def slide_game(g, caption, theme, fanfav=False, label="Description", seed=0):
     cx, cy = (312 + W - 32) / 2, by + 80
     d.polygon([(cx - 22, cy - 30), (cx + 30, cy), (cx - 22, cy + 30)], fill="white")
     # TikTok caption box over the stats row
-    cs = 70
-    while cs > 54 and tw(d, caption, F("tts_cond500.ttf", cs)) > 960: cs -= 2
+    cs = 54
+    while cs > 42 and tw(d, caption, F("tts_cond500.ttf", cs)) > 900: cs -= 2
     end = tikbox(im, caption, W / 2 + rnd.randint(-20, 20), sy + 36, cs, T["box"], T["txt"], maxw=990)
     if fanfav:
-        if theme == "xmas": tag(im, "Fan Fav \U0001F3F7️", W / 2 - 40, end + 34, 50, T["pill"], T["ptxt"])
-        else: tag(im, "Fan Fav \U0001F3F7️", W / 2 + 10, end + 40, 50, T["pill"], T["ptxt"], angle=14)
+        if theme == "xmas": tag(im, "Fan Fav \U0001F3F7️", W / 2 - 40, end + 28, 40, T["pill"], T["ptxt"])
+        else: tag(im, "Fan Fav \U0001F3F7️", W / 2 + 10, end + 34, 40, T["pill"], T["ptxt"], angle=14)
     return im.convert("RGB")
 
 def slide_photo(photo, main, sub, theme, size=1080):
     T = THEMES[theme]
     im = fit(Image.open(photo).convert("RGB"), size, size).convert("RGBA")
-    end = tikbox(im, main, size / 2, size * 0.43, 78, T["box"], T["txt"], maxw=820)
-    tikbox(im, sub, size / 2, end + 44, 50, T["pill"], T["ptxt"], maxw=820, padx=18, pady=6)
+    end = tikbox(im, main, size / 2, size * 0.43, 54, T["box"], T["txt"], maxw=720, padx=18, pady=8)
+    tikbox(im, sub, size / 2, end + 34, 38, T["pill"], T["ptxt"], maxw=720, padx=14, pady=4)
     return im.convert("RGB")
 
 def build(spec, outdir):
