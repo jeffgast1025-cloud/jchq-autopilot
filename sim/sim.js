@@ -215,11 +215,26 @@ function create(spec,opt){
   // scan ring + base
   const ring=r=>{const o=new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.EllipseCurve(0,0,r,r).getPoints(64).map(p=>V(p.x,0,p.y))),mat(0x29d6e8,.5));scene.add(o);return o};
   const scan=ring(2.4),bases=[ring(2.6),ring(3.1)];bases.forEach(b=>b.position.y=-6.6);
+  /* 12-11 (SIM #020): fx.grow = height multiplier vs a grey 1.75 m "YOU" reference figure on the left, with a metre ruler on the right and a gold
+     line at the hologram's head height. Feet stay on the floor; the camera pulls back so the whole body + ruler always fit. Only when a stage sets fx.grow. */
+  const useGrow=S0.stages.some(x=>x.fx.grow!=null),UPM=14.95/1.75,FLOOR=-6.6,GX=1.6;const gG=new THREE.Group();gG.visible=useGrow;scene.add(gG);let hLine=null;
+  const gTag=(txt,col,x,y,w)=>{const c=document.createElement('canvas');c.width=512;c.height=128;const q=c.getContext('2d');q.font='900 70px Arial Black, Arial, sans-serif';q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';q.lineWidth=14;q.strokeStyle='rgba(4,8,16,.95)';q.strokeText(txt,256,64);q.fillStyle=col;q.fillText(txt,256,64);
+   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));sp.position.set(x,y,0);sp.scale.set(w,w/4,1);gG.add(sp);return sp};
+  if(useGrow){const gm=new THREE.LineBasicMaterial({color:0xc9d2e4,transparent:true,opacity:.7});const rf=new THREE.Group();rf.position.x=-5.0;gG.add(rf);
+   const rw=(geo,pos)=>{const o=new THREE.LineSegments(new THREE.EdgesGeometry(geo,20),gm);o.position.set(...pos);rf.add(o);const f=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x8090a8,transparent:true,opacity:.16,depthWrite:false}));f.position.set(...pos);rf.add(f)};
+   rw(new THREE.SphereGeometry(.92,14,10),[0,7.35,0]);rw(new THREE.CylinderGeometry(.45,.5,.9,10,1),[0,6.2,0]);rw(new THREE.CylinderGeometry(1.3,1.0,5.4,12,1),[0,3.1,0]);
+   [-1,1].forEach(s=>{rw(new THREE.CylinderGeometry(.48,.32,7.0,10,1),[s*.6,-3.1,0]);rw(new THREE.CylinderGeometry(.32,.24,5.2,10,1),[s*1.68,3.0,0])});
+   gTag('YOU 1.75 M','#dfe6f5',-5.0,9.9,6.2);
+   const rl=[];const RX=6.0;rl.push(new THREE.Vector3(RX,FLOOR,0),new THREE.Vector3(RX,FLOOR+3*UPM,0));for(let k=0;k<=12;k++){const y=FLOOR+k*.25*UPM,w=k%4?.45:.95;rl.push(new THREE.Vector3(RX-w,y,0),new THREE.Vector3(RX,y,0))}
+   gG.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(rl),new THREE.LineBasicMaterial({color:0xffcf3a,transparent:true,opacity:.85})));
+   [1,2,3].forEach(m=>gTag(m+' M','#ffcf3a',RX+1.9,FLOOR+m*UPM,3.6));
+   gG.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-8,FLOOR,0),new THREE.Vector3(8,FLOOR,0)]),new THREE.LineBasicMaterial({color:0x29d6e8,transparent:true,opacity:.5})));
+   hLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-1,0,0),new THREE.Vector3(RX,0,0)]),new THREE.LineDashedMaterial({color:0xffcf3a,dashSize:.5,gapSize:.3,transparent:true,opacity:.9}));hLine.computeLineDistances();gG.add(hLine)}
   const base={};Object.keys(parts).forEach(k=>base[k]=parts[k].map(o=>o.material.color.getHex()));
   const red=new THREE.Color(0xff3b4f);
   const vio=new THREE.Color(0x9a3cff),white=new THREE.Color(0xffffff),BONE=['skull','spine','ribs','bones'];
   update=t=>{root.rotation.y=t*.35;if(root.userData.spin)root.userData.spin(t);{const fl=fxAt(t,'float',0),tl=fxAt(t,'tall',0);/* 12-11 (SIM #018): fx.slump 0-1 = no skeleton, the body collapses into a jelly heap on the floor (feet stay planted) */const sl=clamp(fxAt(t,'slump',0),0,1),sy=(1+.05*tl)*(1-.74*sl)*(1+.035*sl*Math.sin(t*5.5)),sx=1+.42*sl;root.userData.sy=sy;
-    root.position.y=.35*fl*Math.sin(t*1.3)-6.2*(1-sy);root.rotation.z=.1*fl*Math.sin(t*.8);root.rotation.x=.06*fl*Math.sin(t*.6);root.scale.set(sx,sy,sx)}const i=stageAt(t),st=i>=0?S0.stages[i]:null,hot=st?st.parts:[],dg=fxAt(t,'danger',0),bn=clamp(fxAt(t,'bones',1),0,1);
+    root.position.y=.35*fl*Math.sin(t*1.3)-6.2*(1-sy);root.rotation.z=.1*fl*Math.sin(t*.8);root.rotation.x=.06*fl*Math.sin(t*.6);root.scale.set(sx,sy,sx);if(useGrow){const g=Math.max(.2,fxAt(t,'grow',1));root.scale.multiplyScalar(g);root.position.x=GX;root.position.y+=FLOOR*(1-g);root.userData.g=g;hLine.position.y=FLOOR+UPM*1.75*g*sy;hLine.geometry.attributes.position.setX(0,GX-1.2*g);hLine.geometry.attributes.position.needsUpdate=true;hLine.computeLineDistances()}}const i=stageAt(t),st=i>=0?S0.stages[i]:null,hot=st?st.parts:[],dg=fxAt(t,'danger',0),bn=clamp(fxAt(t,'bones',1),0,1);
    Object.keys(parts).forEach(k=>parts[k].forEach((o,j)=>{const on=hot.includes(k);const pulse=on?.6+.4*Math.sin(t*9):0;o.material.color.setHex(base[k][j]);if(on)o.material.color.lerp(red,.85);else if(dg>0)o.material.color.lerp(vio,dg*.7);o.material.opacity=o.userData.fill?(on?.3+.25*pulse:(hot.length?.05:.13)):(on?.6+.4*pulse:(hot.length?.25:.6));
     /* 12-11 (SIM #018): fx.bones 0-1 = skeleton (skull, spine, ribs, bones) dissolves: flashes white mid-fade, then gone */if(BONE.includes(k)&&bn<1){o.material.color.lerp(white,Math.sin(bn*Math.PI)*.9);o.material.opacity*=bn*bn*(3-2*bn)+Math.sin(bn*Math.PI)*.5}}));
    if(useWater){const wl=clamp(fxAt(t,'water',1),0,1),top=wBot+(wTop-wBot)*(.08+.92*wl),h=Math.max(.05,top-wBot);wCyl.scale.y=h;wCyl.position.y=wBot+h/2;
@@ -230,10 +245,12 @@ function create(spec,opt){
    const sy2=root.userData.sy||1,fy2=-6.2*(1-sy2)+fy*sy2,d=fd-fxAt(t,'zoom',0)*4;cam.fov=42;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.4)*1.2,fy2+.6,d);cam.lookAt(0,fy2+d*.02,0)
    /* 12-11 (LONG #004): second camera modes so body chapters stop sharing one look. view:'top' = top-down brain slice
       (camera above the head, scan plane cutting through the brain); view:'head' = front close-up, head fills the frame (thumbnail face). */
+   if(useGrow&&!S0.view){const g=root.userData.g||1,d=34*Math.max(g,1.4)-fxAt(t,'zoom',0)*4,cy2=FLOOR+7.5*g+2.5*d/31-.025*d;cam.fov=42;cam.updateProjectionMatrix();cam.position.set(1+Math.sin(t*.4)*.8,cy2+.6,d);cam.lookAt(1,cy2,0);
+    scan.position.set(GX,FLOOR+((t*.45)%1)*14.9*g,0);scan.scale.setScalar(g);bases.forEach(b=>{b.position.x=GX;b.scale.setScalar(g)})}
    if(S0.view){const z=fxAt(t,'zoom',0);if(S0.view==='top'){const r=4.2-z*1.2;cam.fov=46;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.25)*.6,7.45+r,1.1+Math.cos(t*.25)*.4);cam.lookAt(0,7.35,0);
      scan.position.y=7.45+.25*Math.sin(t*1.4);scan.scale.setScalar(.42)}
     else{const r=4.6-z*1.0;cam.fov=40;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.4)*.5,7.35,r);cam.lookAt(0,7.25,0);scan.scale.setScalar(.5)}}
-   else scan.scale.setScalar(1)};
+   else if(!useGrow)scan.scale.setScalar(1)};
   const fc={};const focusOf=i=>{if(fc[i])return fc[i];const st=i>=0?S0.stages[i]:null,hot0=st?st.parts:[],core=hot0.filter(k=>!['blood','skin','bones','spine'].includes(k)),hot=core.length?core:hot0;let r=[3.4,31];/* 12-09: whole-body parts (blood/skin) never pull the close-up out to a tiny full body */
    if(hot.length){let lo=1e9,hi=-1e9;hot.forEach(k=>(parts[k]||[]).forEach(o=>{o.geometry.computeBoundingSphere();const bs=o.geometry.boundingSphere,y=bs.center.y*o.scale.y+o.position.y,rr=bs.radius*o.scale.y;lo=Math.min(lo,y-rr);hi=Math.max(hi,y+rr)}));
     if(hi>lo){const span=hi-lo;r=[(lo+hi)/2,clamp(9+span*1.9,11,W>H?21:32)]}}

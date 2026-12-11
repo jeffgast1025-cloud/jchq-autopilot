@@ -37,12 +37,16 @@ beats += [float(x.get("at", 0)) for x in norm.get("stages", []) if float(x.get("
 seconds = float(norm.get("seconds", dur))
 rnd = random.Random(7)
 phase = 0.0
+# 12-11: spec.music = {"bed":"pulse","bpm":96,"roots":[Hz x4],"minor":[Hz]} swaps the old rising synth hum (every sim #001-#019 used it)
+# for a beat bed: kick on every beat, offbeat hats from 25 %, sub bass + plucked arpeggio over a 4-chord loop, all building with the counter.
+MUS = spec.get("music") or {}
+HUM = 0.0 if MUS.get("bed") == "pulse" else 1.0
 for i in range(N):
     t = i / SR
     prog = min(1.0, t / max(1, seconds))
     f = 70 + 260 * prog ** 1.6
     phase += 2 * math.pi * f / SR
-    buf[i] += 0.10 * math.sin(phase) + 0.05 * math.sin(phase * 2.01)
+    buf[i] += HUM * (0.10 * math.sin(phase) + 0.05 * math.sin(phase * 2.01))
 def add(start, length, fn):
     s = int(start * SR)
     for k in range(int(length * SR)):
@@ -56,6 +60,31 @@ while tick < seconds:
     add(tick, 0.03, lambda x: 0.12 * math.sin(2 * math.pi * 2200 * x) * math.exp(-x * 120))
     tick += max(0.08, 0.5 * (1 - min(1, tick / seconds)) + 0.08)
 add(seconds, 1.2, lambda x: 0.6 * math.sin(2 * math.pi * 55 * x) * math.exp(-x * 3) + (rnd.random() * 2 - 1) * 0.3 * math.exp(-x * 6))
+if MUS.get("bed") == "pulse":
+    import numpy as np
+    bed = np.zeros(N, np.float32); spb = 60.0 / float(MUS.get("bpm") or 96)
+    roots = MUS.get("roots") or [110.0, 87.31, 130.81, 98.0]; minor = set(MUS.get("minor") or [110.0])
+    rng = np.random.default_rng(11)
+    def put(at, x):
+        s0 = int(at * SR); n = min(len(x), N - s0)
+        if n > 0 and s0 >= 0: bed[s0:s0 + n] += x[:n]
+    k = 0
+    while k * spb < seconds + 0.6:
+        tb = k * spb; prog = min(1.0, tb / max(1, seconds)); r = roots[(k // 4) % len(roots)]
+        third = 1.189 if r in minor else 1.26
+        kk = np.arange(int(0.32 * SR)) / SR
+        put(tb, np.sin(2 * np.pi * (48 + 70 * np.exp(-kk * 30)) * kk) * np.exp(-kk * 9) * (0.30 + 0.25 * prog))
+        bb = np.arange(int(spb * 0.95 * SR)) / SR
+        put(tb, (np.sin(2 * np.pi * r / 2 * bb) + 0.25 * np.sin(2 * np.pi * r * bb)) * np.minimum(1, bb * 60) * np.exp(-bb * 3) * (0.10 + 0.08 * prog))
+        if prog > 0.25:
+            hh = np.arange(int(0.06 * SR)) / SR
+            put(tb + spb / 2, rng.standard_normal(len(hh)) * np.exp(-hh * 70) * 0.08 * prog)
+        tones = [r * 2, r * 2 * third, r * 3, r * 4]
+        for j in range(2):
+            pp = np.arange(int(0.5 * SR)) / SR; f = tones[(k * 2 + j) % 4]
+            put(tb + j * spb / 2, (np.sin(2 * np.pi * f * pp) + 0.3 * np.sin(4 * np.pi * f * pp)) * np.exp(-pp * 7) * (0.05 + 0.05 * prog))
+        k += 1
+    buf = [v + float(bed[i]) for i, v in enumerate(buf)]
 peak = max(1e-6, max(abs(v) for v in buf))
 wav = tmp / "a.wav"
 with wave.open(str(wav), "w") as w:
