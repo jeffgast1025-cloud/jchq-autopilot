@@ -29,7 +29,7 @@ function hud(seg,lt,noPill){const u=H/720,ch=P.chapters[seg.ch],sp=E[seg.ch].spe
   g.fillStyle='rgba(14,18,34,.82)';rr(bx,22*u,bw,c.alt?124*u:100*u,18*u);g.fill();
   g.font=`700 ${17*u}px ${TITLE}`;g.fillStyle='#9fb3d9';g.fillText(c.label,bx+24*u,46*u);
   g.font=`700 ${40*u}px ${MONO}`;g.fillStyle='#ffcf3a';g.fillText(cs,bx+24*u,84*u);
-  if(c.alt){const av=v*c.alt.factor+(c.alt.offset||0);g.font=`700 ${20*u}px ${MONO}`;g.fillStyle='#e8eefc';g.fillText(fmt(av,c.decimals)+' '+c.alt.unit,bx+24*u,121*u)}}
+  if(c.alt){const av=v*c.alt.factor+(c.alt.offset||0);g.font=`700 ${20*u}px ${MONO}`;g.fillStyle='#e8eefc';g.fillText(fmt(av,c.alt.decimals!=null?c.alt.decimals:c.decimals)+' '+c.alt.unit,bx+24*u,121*u)}}
  // stage stamp: pops when a new stage starts, holds 2.2 s
  const si=E[seg.ch].stageAt(st);if(si>=0){const s=sp.stages[si];const a=(st-s.at)/seg.rate;if(s.label&&a>=0&&a<2.4&&(a>0.02||si>0||seg.simT0===0)){
   const k=clamp(a/.22,0,1),out=clamp((a-1.9)/.5,0,1),sc=1+.35*(1-ease(k))+.06*Math.sin(clamp(a/.5,0,1)*Math.PI);
@@ -58,7 +58,7 @@ function endCard(seg,lt){const u=H/720;simFrame(seg.ch,seg.simT,.55);vignette();
  g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3*u;g.setLineDash([10*u,8*u]);rr(W*.1,H*.38,W*.38,H*.38,16*u);g.stroke();rr(W*.56,H*.38,W*.34,H*.38,16*u);g.stroke();g.setLineDash([])}
 window.frame=(T)=>{const seg=P.segs.find(s=>T>=s.t0&&T<s.t1)||P.segs[P.segs.length-1];const lt=T-seg.t0;
  if(seg.kind==='sim'){simFrame(seg.ch,seg.simT0+lt*seg.rate,0,camOf(seg,lt));vignette();hud(seg,lt);captions(T);progress(T)}
- else if(seg.kind==='clip'){const pk=1-ease(clamp(lt/.45,0,1));simFrame(seg.ch,seg.simT+lt*1.2,0,{z:1.06+.22*pk+.025*lt,x:0,y:0});vignette();hud({ch:seg.ch,simT0:seg.simT,rate:1.2,stageTimes:[]},lt,true);const f=clamp(lt/.12,0,1);if(f<1){g.fillStyle=`rgba(255,255,255,${.5*(1-f)})`;g.fillRect(0,0,W,H)}captions(T)}
+ else if(seg.kind==='clip'){const pk=1-ease(clamp(lt/.45,0,1));simFrame(seg.ch,seg.simT+lt*1.2,0,{z:1.06+.22*pk+.025*lt,x:0,y:0});vignette();hud({ch:seg.ch,simT0:seg.simT,rate:1.2,stageTimes:[]},lt,true);const f=clamp(lt/.12,0,1);if(f<1&&seg.t0>0.1){/* 12-11: no white flash on frame 1 (LONG #003 frame 0 was washed-out grey) */g.fillStyle=`rgba(255,255,255,${.5*(1-f)})`;g.fillRect(0,0,W,H)}captions(T)}
  else if(seg.kind==='card')card(seg,lt);
  else if(seg.kind==='title'){titleCard(seg,lt)}
  else if(seg.kind==='end'){endCard(seg,lt);captions(T)}

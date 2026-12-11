@@ -7,11 +7,11 @@ function norm(s){s=s&&typeof s==='object'?s:{};const c=s.counter||{};
  const tpl=['speed','scale','timeline','body'].includes(s.template)?s.template:'speed';
  return {sim:clamp(Math.round(num(s.sim,1)),1,9999),title:String(s.title||'What if you ran 1 km/h faster every second?').slice(0,90),
   template:tpl,setting:['track','city','beach'].includes(s.setting)?s.setting:(tpl==='speed'?'track':'beach'),
-  subject:['moon','sun','ball','planet'].includes(s.subject)?s.subject:'moon',tint:/^#[0-9a-f]{6}$/i.test(s.tint||'')?s.tint:null,backdrop:s.backdrop==='space'?'space':'lab',ref:Number.isFinite(+s.ref)&&+s.ref>0?+s.ref:null,brkMin:clamp(num(s.brkMin,0),0,1),brkMax:clamp(num(s.brkMax,1),0,1),
+  subject:['moon','sun','ball','planet'].includes(s.subject)?s.subject:'moon',tint:/^#[0-9a-f]{6}$/i.test(s.tint||'')?s.tint:null,backdrop:s.backdrop==='space'?'space':'lab',view:['top','head'].includes(s.view)?s.view:null,ref:Number.isFinite(+s.ref)&&+s.ref>0?+s.ref:null,brkMin:clamp(num(s.brkMin,0),0,1),brkMax:clamp(num(s.brkMax,1),0,1),
   seconds:clamp(num(s.seconds,24),8,60),speedUp:clamp(num(s.speedUp,4),.1,10000),
   counter:{label:String(c.label||(tpl==='speed'?'SPEED':'DISTANCE')).slice(0,26).toUpperCase(),unit:String(c.unit||(tpl==='speed'?'KM/H':'KM')).slice(0,10).toUpperCase(),
    start:num(c.start,0),perSecond:num(c.perSecond,1),decimals:clamp(Math.round(num(c.decimals,1)),0,3),
-   alt:c.alt&&c.alt.unit?{unit:String(c.alt.unit).slice(0,10).toUpperCase(),factor:num(c.alt.factor,1),offset:num(c.alt.offset,0)}:null,min:Number.isFinite(+c.min)?+c.min:null},
+   alt:c.alt&&c.alt.unit?{unit:String(c.alt.unit).slice(0,10).toUpperCase(),factor:num(c.alt.factor,1),offset:num(c.alt.offset,0),decimals:Number.isFinite(+c.alt.decimals)?clamp(Math.round(+c.alt.decimals),0,3):null}:null,min:Number.isFinite(+c.min)?+c.min:null},
   beats:(Array.isArray(s.beats)?s.beats:[]).slice(0,12).map(b=>{let at=num(b.at,0);const rate=num(c.perSecond,1)*clamp(num(s.speedUp,4),.1,10000);
    if(Number.isFinite(+b.value)&&rate)at=(+b.value-num(c.start,0))/rate;return {at:clamp(at,0,59),text:String(b.text||'').slice(0,70)}}).filter(b=>b.text).sort((a,b)=>a.at-b.at),
   end:String(s.end||'Follow for the next sim').slice(0,40),
@@ -218,7 +218,13 @@ function create(spec,opt){
    const sy=-6.5+((t*.45)%1)*14.5;scan.position.y=sy;bases.forEach((b,k)=>b.rotation.y=t*(k?-.4:.3));
    // close-up camera: glides onto the stage's hot parts (deterministic per t)
    const [fy,fd]=(()=>{const a=focusOf(i-1),b=focusOf(i),st2=i>=0?S0.stages[i]:null,k=st2?clamp((t-st2.at)/.9,0,1):1,e=k*k*(3-2*k);return [a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e]})();
-   const d=fd-fxAt(t,'zoom',0)*4;cam.fov=42;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.4)*1.2,fy+.6,d);cam.lookAt(0,fy+d*.02,0)};
+   const d=fd-fxAt(t,'zoom',0)*4;cam.fov=42;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.4)*1.2,fy+.6,d);cam.lookAt(0,fy+d*.02,0)
+   /* 12-11 (LONG #004): second camera modes so body chapters stop sharing one look. view:'top' = top-down brain slice
+      (camera above the head, scan plane cutting through the brain); view:'head' = front close-up, head fills the frame (thumbnail face). */
+   if(S0.view){const z=fxAt(t,'zoom',0);if(S0.view==='top'){const r=4.2-z*1.2;cam.fov=46;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.25)*.6,7.45+r,1.1+Math.cos(t*.25)*.4);cam.lookAt(0,7.35,0);
+     scan.position.y=7.45+.25*Math.sin(t*1.4);scan.scale.setScalar(.42)}
+    else{const r=4.6-z*1.0;cam.fov=40;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.4)*.5,7.35,r);cam.lookAt(0,7.25,0);scan.scale.setScalar(.5)}}
+   else scan.scale.setScalar(1)};
   const fc={};const focusOf=i=>{if(fc[i])return fc[i];const st=i>=0?S0.stages[i]:null,hot0=st?st.parts:[],core=hot0.filter(k=>!['blood','skin','bones','spine'].includes(k)),hot=core.length?core:hot0;let r=[3.4,31];/* 12-09: whole-body parts (blood/skin) never pull the close-up out to a tiny full body */
    if(hot.length){let lo=1e9,hi=-1e9;hot.forEach(k=>(parts[k]||[]).forEach(o=>{o.geometry.computeBoundingSphere();const bs=o.geometry.boundingSphere,y=bs.center.y*o.scale.y+o.position.y,rr=bs.radius*o.scale.y;lo=Math.min(lo,y-rr);hi=Math.max(hi,y+rr)}));
     if(hi>lo){const span=hi-lo;r=[(lo+hi)/2,clamp(9+span*1.9,11,W>H?21:32)]}}

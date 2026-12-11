@@ -109,14 +109,18 @@ for t0, x in voice:
 t = np.arange(N) / SR
 rng = np.random.default_rng(7)
 # chord pad: Am - F - C - G, 8 s per chord, soft detuned saws through a crude low-pass, slow swell
-roots = [220.0, 174.61, 130.81, 196.0]
+# 12-11: spec.music picks the bed so long videos stop sharing one sound (#001-#003 all Am-F-C-G @ 8 s).
+#   {"roots":[Hz x4], "minor":[Hz of minor-chord roots], "chord":seconds, "tick":true (clock tick-tock each second, for countdown topics)}
+MUS = spec.get("music") or {}
+roots = MUS.get("roots") or [220.0, 174.61, 130.81, 196.0]
+MINOR = set(MUS.get("minor") or [220.0])
 music = np.zeros(N, np.float32)
-chord_len = 8.0
+chord_len = float(MUS.get("chord") or 8.0)
 for ci2 in range(int(T / chord_len) + 1):
     r = roots[ci2 % 4]; s = int(ci2 * chord_len * SR); e = min(N, int((ci2 + 1) * chord_len * SR) + SR)
     tt = (np.arange(e - s) / SR).astype(np.float32)
     env = np.minimum(1, tt / 1.5) * np.minimum(1, np.maximum(0, (chord_len + 1 - tt)) / 1.5)
-    minor = r in (220.0,)
+    minor = r in MINOR
     for f in (r / 2, r, r * (1.189 if minor else 1.26), r * 1.498):
         for det in (-0.6, 0.6):
             ph = 2 * np.pi * (f + det) * tt
@@ -135,13 +139,24 @@ music += pulse
 # 12-07: plucked arpeggio (chord tones, 8th-ish notes) so the bed moves instead of droning; quiet, sits above the voice band
 pl = np.zeros(N, np.float32)
 for ci2 in range(int(T / chord_len) + 1):
-    r = roots[ci2 % 4]; tones = [r * 2, r * 2 * (1.189 if r == 220.0 else 1.26), r * 2 * 1.498, r * 4]
+    r = roots[ci2 % 4]; tones = [r * 2, r * 2 * (1.189 if r in MINOR else 1.26), r * 2 * 1.498, r * 4]
     for k in range(8):
         s = int((ci2 * chord_len + k * chord_len / 8) * SR); L = int(.9 * SR)
         if s >= N: break
         kk = np.arange(min(L, N - s)) / SR; f = tones[(k * 3) % 4]
         pl[s:s + len(kk)] += (np.sin(2 * np.pi * f * kk) + .3 * np.sin(4 * np.pi * f * kk)) * np.exp(-kk * 5) * .045
 music += pl
+if MUS.get("tick"):  # clock: tick-tock every second through the sim segments (not on cards), sits in the gaps of the voice
+    tk = np.zeros(N, np.float32)
+    for sg in segs:
+        if sg["kind"] not in ("sim", "clip"): continue
+        b = math.ceil(sg["t0"]); j = 0
+        while b < sg["t1"] - .1:
+            s0 = int(b * SR); kk = np.arange(min(int(.05 * SR), N - s0)) / SR
+            f = 2400 if j % 2 == 0 else 1800
+            tk[s0:s0 + len(kk)] += (np.sin(2 * np.pi * f * kk) * np.exp(-kk * 160) + rng.standard_normal(len(kk)) * .4 * np.exp(-kk * 300)) * .16
+            b += 1.0; j += 1
+    music += tk
 # smooth sidechain: duck music under the voice
 venv = np.convolve(np.abs(vox), np.ones(2205) / 2205, mode="same")
 duck = 1 - 0.65 * np.clip(venv / 0.05, 0, 1)
