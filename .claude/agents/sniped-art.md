@@ -49,6 +49,14 @@ The HQ page can't fetch Roblox itself, so every agent refreshes the numbers on i
 - Score every result 1-10 side by side against those references and our best-CTR thumbnail on: phone readability, one clear subject, emotion, colour pop, curiosity hook, matches the game. Ship only 9-9.5+; rework anything lower in a NEW chat.
 - Anything live under our best CTR gets replaced (Ads Manager swaps need Jeff's yes first).
 
+## Thumbnail composition rules (Jeff 12-11, 14:59)
+Jeff: "the main thing that's wrong is the backgrounds. There's too much going on... the background, if there is one, is completely blurred out so the sole focus is on the main stuff."
+- One subject only. Background is either heavily blurred (strong depth of field / bokeh) or plain (sky or a simple gradient).
+- No busy maps behind the subject.
+- Gun showcase = only the gun (first-person arms at most). No reaction avatar, no text.
+- No extra corner characters or clutter.
+- Outlines on targets are thin and crisp, never a glow.
+
 ## Every run: read the ads, sweep competitors and trends, then iterate (Jeff 12-11)
 Jeff: "constantly be improving ours... leaning into trends... constantly looking for these things." Do these in order on EVERY thumbnail/icon run, before making anything:
 1. **Read the ad test (read-only).** Ads Manager tab (create.roblox.com/advertise/manage?universeId=10778519033), reload, read the per-creative rows (spent, impressions, CTR, clicks). Map rows to creatives by their tr.rbxcdn.com image. Merge into `rbx/studio/adtest/sniped` (ifVersion). Under ~1-2k impressions a CTR is noise (95% CI about +/-0.6 pp at 2%); judge at ~5k. Never pause, add or edit ads or budget without an approved card.
