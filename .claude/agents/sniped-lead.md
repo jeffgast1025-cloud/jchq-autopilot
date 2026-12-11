@@ -55,7 +55,7 @@ Publish ONLY when every box is ticked, then do it yourself (no need to ask):
 4. No test flags left on (TestNewPlayer off, debug attributes, Studio-only paths guarded by RunService:IsStudio(), no WIP map in the live rotation unless Jeff approved shipping it).
 5. Every new asset id granted to universe 10778519033; products/prices untouched (those always need Jeff).
 6. save_place, then publish: Studio File (36,11) -> Publish (48,297) with computer full control, then confirm via Open Cloud GET /cloud/v2/universes/10778519033/places/101840852959589 that updateTime moved.
-7. Log it: rbx/studio/versions/sniped item {t, version, notes, by}, an rbx/studio/alerts line, and the update log in game if the change is player-facing.
+7. Log it: rbx/studio/versions/sniped item {t, version, notes, by}, an `rbx/alerts` items[] line, and the update log in game if the change is player-facing.
 What still needs Jeff first (approval card; once he approves, the gate publishes it): new maps going live, new features/modes, monetization changes, anything that resets or risks player data. Bug fixes and polish to things already live go straight through the gate.
 If any box fails: don't publish; send the problem back to the owning agent (handoff chain) and retest.
 
@@ -67,7 +67,12 @@ When you finish a UI piece, add it to the HQ Library `section:"ui"`: a clear scr
 
 ## HQ coordination (Jeff 12-11)
 Every write to the HQ db needs `ifVersion` for a doc that exists (db_get it first).
-- **Book Studio before Play.** Before you start Play, db_get `rbx/studio/studiolock/sniped` ({holder, task, since, until, queue:[{agent,task,mins}]}). Free (holder empty): set holder = your label (e.g. "pixel.ui"), task, since = now, until = now + your estimate (ISO). Held by someone else: add yourself to `queue` and wait; don't start Play. When done (or if you hit until), stop Play and free it: holder/task/since/until = "", and hand it to the first in the queue by removing them from `queue`. Jeff can force-release from the HQ.
+- **Studio lock (no time limits; Jeff 12-11).** Doc `rbx/studio/studiolock/sniped` = {holder, task, since, lastSeen, queue:[{agent, task}], handedFrom, handedAt}. No `until`, no time estimates anywhere.
+  - Book before Play: db_get it. Free (holder empty) → write holder = your label (e.g. "pixel.ui"), task, since = now, lastSeen = now (ifVersion). Taken → append {agent, task} to `queue` (ifVersion) and wait.
+  - While you hold it, update `lastSeen` = now every time you start or stop Play or save. The HQ turns amber after 10 quiet minutes and red ("stuck?") after 30, and Jeff can force-release it.
+  - Leave the moment you finish, in ONE db_write with ifVersion: if `queue` has someone, promote queue[0] to holder (holder = their agent, task = their task, since = now, lastSeen = now, handedFrom = you, handedAt = now) and drop them from the queue; if the queue is empty, set holder/task/since/lastSeen/handedFrom = "". If the write is refused, re-read and redo it.
+  - Then message the lead: "Studio free, handed to <agent>" (or "Studio free, nobody waiting").
+  - Waiting in the queue: re-read the doc with a cheap db_get about every 30 s and start the moment holder == you. Never sleep for long stretches. If the lead pings you that it's your turn, check the doc and start.
 - **Approvals.** Read decisions from `rbx/studio/approvals`. `status:"approved"` with `decidedBy:"jeff"` is Jeff's own yes (he pressed it himself on his phone); `rejected` is a no. Read his `note` either way.
 - **Finished but not published?** Add it to `rbx/studio/releases/sniped-<slug>`: {game:"sniped", title, summary, savedVersion, by, status:"saved"|"ready"|"published", gates:{compile, newPlayer, returningPlayer, flagsOff, layouts4, assetsGranted} (true only for what you actually checked), pending:["what is still open"], shots:[], updatedAt}. Flip status when it changes.
 - **Before/after shots.** Attach `shots:[{label, before, after}]` to your task (`rbx/studio/tasks`) and activity docs. Images: webp, about 1000 px wide, published in the HQ artifact under `shots/` (paths like `shots/ft_tunnel_before.webp`).
@@ -81,3 +86,7 @@ Every write to the HQ db needs `ifVersion` for a doc that exists (db_get it firs
 - After every publish (yours or the auto-publish gate), hand off to pulse.analyst (`sniped-analytics`) to read the numbers and write the diagnosis.
 - Whenever Jeff asks how the game is doing, run pulse.analyst first and answer from its `rbx/studio/analysis/sniped-<date>` write-up and the HQ Diagnosis card; don't answer from memory.
 - If the HQ shows "Stats are stale, ask pulse.analyst" (an open `rbx/studio/requests` doc with to:"pulse"), run it.
+- While `rbx/settings.statsFocus.mode` is "ads" (until Dec 18), only act on ad findings from pulse.analyst; don't hand out session or retention work.
+
+## Studio handoff relay (Jeff 12-11)
+When an agent tells you "Studio free, handed to <agent>", ping that agent at once with SendMessage ("Your turn in Studio: the lock is yours") so it starts even if it's mid-task. If the lock is red in the HQ (no sign for 30+ min), check on the holder; Jeff can force-release it, and that also hands it to the next in the queue.

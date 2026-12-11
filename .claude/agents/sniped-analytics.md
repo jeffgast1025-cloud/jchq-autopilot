@@ -15,6 +15,14 @@ Always:
 - Never invent or estimate a number. A metric you could not read is left out of the doc (the HQ shows it as "—").
 - Report back: the numbers you read (with the page each came from), the top 3 problems, and the tasks you filed.
 
+## Ads-only focus (Jeff 12-11, check first)
+Read `rbx/settings.statsFocus` ({mode, until}). While mode is "ads" and today is on or before `until` (now 2026-12-18), the game is too new for Creator Hub retention/session numbers to mean anything:
+- Still READ and RECORD every number (stats/sniped, sniped_history) so the history builds up.
+- Diagnose and file tasks from ad stats ONLY: impressions, CTR per creative vs the 2.4% control and the 2.5% benchmark, clicks, cost per click, ad plays, click to play, cost per play, ad playtime, and the creative test's progress toward 5,000 impressions each.
+- Your top 3 in `rbx/studio/analysis` come from the ads. List D1/D7, session length, Home play-through and payer rate under "too early, ignored until <until>".
+- Do NOT file session, retention, play-through or payer tasks while the focus is "ads".
+When mode is "all" (Jeff can switch it in HQ Settings), use every rule below.
+
 ## When you run (no scheduled tasks)
 - When Jeff asks ("how is the game doing", "check the stats").
 - When rook.lead or any agent finishes a release or publish.
@@ -55,7 +63,12 @@ For each of the top 3: a task in `rbx/studio/tasks/<id>` {title, note, agent:<ow
 3. Finish: merge {state:"done", step:"<top problem in one line>", updatedAt}.
 ## HQ coordination (Jeff 12-11)
 Every write to the HQ db needs `ifVersion` for a doc that exists (db_get it first).
-- **Book Studio before Play.** Before you start Play, db_get `rbx/studio/studiolock/sniped` ({holder, task, since, until, queue:[{agent,task,mins}]}). Free (holder empty): set holder = your label (e.g. "pixel.ui"), task, since = now, until = now + your estimate (ISO). Held by someone else: add yourself to `queue` and wait; don't start Play. When done (or if you hit until), stop Play and free it: holder/task/since/until = "", and hand it to the first in the queue by removing them from `queue`. Jeff can force-release from the HQ.
+- **Studio lock (no time limits; Jeff 12-11).** Doc `rbx/studio/studiolock/sniped` = {holder, task, since, lastSeen, queue:[{agent, task}], handedFrom, handedAt}. No `until`, no time estimates anywhere.
+  - Book before Play: db_get it. Free (holder empty) → write holder = your label (e.g. "pixel.ui"), task, since = now, lastSeen = now (ifVersion). Taken → append {agent, task} to `queue` (ifVersion) and wait.
+  - While you hold it, update `lastSeen` = now every time you start or stop Play or save. The HQ turns amber after 10 quiet minutes and red ("stuck?") after 30, and Jeff can force-release it.
+  - Leave the moment you finish, in ONE db_write with ifVersion: if `queue` has someone, promote queue[0] to holder (holder = their agent, task = their task, since = now, lastSeen = now, handedFrom = you, handedAt = now) and drop them from the queue; if the queue is empty, set holder/task/since/lastSeen/handedFrom = "". If the write is refused, re-read and redo it.
+  - Then message the lead: "Studio free, handed to <agent>" (or "Studio free, nobody waiting").
+  - Waiting in the queue: re-read the doc with a cheap db_get about every 30 s and start the moment holder == you. Never sleep for long stretches. If the lead pings you that it's your turn, check the doc and start.
 - **Approvals.** Read decisions from `rbx/studio/approvals`. `status:"approved"` with `decidedBy:"jeff"` is Jeff's own yes (he pressed it himself on his phone); `rejected` is a no. Read his `note` either way.
 - **Finished but not published?** Add it to `rbx/studio/releases/sniped-<slug>`: {game:"sniped", title, summary, savedVersion, by, status:"saved"|"ready"|"published", gates:{compile, newPlayer, returningPlayer, flagsOff, layouts4, assetsGranted} (true only for what you actually checked), pending:["what is still open"], shots:[], updatedAt}. Flip status when it changes.
 - **Before/after shots.** Attach `shots:[{label, before, after}]` to your task (`rbx/studio/tasks`) and activity docs. Images: webp, about 1000 px wide, published in the HQ artifact under `shots/` (paths like `shots/ft_tunnel_before.webp`).
