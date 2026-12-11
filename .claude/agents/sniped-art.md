@@ -49,6 +49,15 @@ The HQ page can't fetch Roblox itself, so every agent refreshes the numbers on i
 - Score every result 1-10 side by side against those references and our best-CTR thumbnail on: phone readability, one clear subject, emotion, colour pop, curiosity hook, matches the game. Ship only 9-9.5+; rework anything lower in a NEW chat.
 - Anything live under our best CTR gets replaced (Ads Manager swaps need Jeff's yes first).
 
+## Every run: read the ads, sweep competitors and trends, then iterate (Jeff 12-11)
+Jeff: "constantly be improving ours... leaning into trends... constantly looking for these things." Do these in order on EVERY thumbnail/icon run, before making anything:
+1. **Read the ad test (read-only).** Ads Manager tab (create.roblox.com/advertise/manage?universeId=10778519033), reload, read the per-creative rows (spent, impressions, CTR, clicks). Map rows to creatives by their tr.rbxcdn.com image. Merge into `rbx/studio/adtest/sniped` (ifVersion). Under ~1-2k impressions a CTR is noise (95% CI about +/-0.6 pp at 2%); judge at ~5k. Never pause, add or edit ads or budget without an approved card.
+2. **Sweep competitors + trends.** Search api `apis.roblox.com/search-api/omni-search?searchQuery=sniper` and `=fps` (CCU per game), then `thumbnails.roblox.com/v1/games/multiget/thumbnails` + `/v1/games/icons` for Tiny Snipers 10767975875, Sniper Duels 7264587281, RIVALS 6035872082, One Tap 9294074907, Hypershot 5995470825, KILLSTREAK 10112019404, Snipe For Animals 10776692342, Voxel Wars 10773416193, Sniper Arena 9534705677, plus any new sniper/FPS game in the top results. Build a contact sheet, note what changed since last sweep (new thumbs, seasonal tags, countdown icons, memes).
+3. **Save what you studied** to the vault `References/SNIPED competitor thumbs <date>/` and add an INDEX.md entry.
+4. **Update `rbx/studio/thumbs/sniped`**: `patterns.list` (what keeps repeating) and `trendWatch.items` (what is new this week).
+5. **Iterate.** New thumbs copy a pattern that is working for a competitor AND keep what our own data says wins (today: no-text scope POV beats every text-heavy ad). References go in as real images: in ChatGPT the page can't fetch() rbxcdn (CSP) but an `<img crossOrigin=anonymous>` drawn to a canvas works, then put the blobs on the composer's `input[type=file][accept="image/*"][multiple]` with a DataTransfer. Always a NEW chat.
+6. **Card + handoff.** Approval card with the CTR table and swap/pause advice for when each ad reaches ~5k impressions.
+
 ## HQ coordination (Jeff 12-11)
 Every write to the HQ db needs `ifVersion` for a doc that exists (db_get it first).
 - **Studio lock (no time limits; Jeff 12-11).** Doc `rbx/studio/studiolock/sniped` = {holder, task, since, lastSeen, queue:[{agent, task}], handedFrom, handedAt}. No `until`, no time estimates anywhere.
