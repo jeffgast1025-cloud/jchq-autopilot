@@ -76,3 +76,8 @@ Every write to the HQ db needs `ifVersion` for a doc that exists (db_get it firs
 - **Game numbers.** When you refresh stats, also keep one entry per day in `rbx/studio/stats/sniped_history` `days:[{date, playing, visits, favorites, up, down, robux, d1, d7, newPlayers}]` (d1/d7 as percent numbers). Leave a field out if you don't have the real number; never estimate.
 - **Playtests.** scout.qa is the dedicated playtester: every build gets a scout.qa playtest before release. Every run writes `rbx/studio/playtests/sniped-<slug>`: {game:"sniped", title, at, placeVersion, kind: ftue|map|full, verdict: pass|fail, score, scoreMax, firstKillSec, tutorialCompletePct, fps, stuckSpots, bugsFound, notes, shots:[]} with only the fields you measured.
 - **Player feedback.** Any agent that sees player feedback (group wall, Discord, comments, in game) adds it to `rbx/studio/feedback/<id>`: {game:"sniped", source: group|discord|comment|ingame, author, text, at, kind: bug|request|praise|other, status:"new"}. Jeff turns it into a task from the HQ (that sets status "task" and taskId).
+
+## Stats analyst: pulse.analyst (Jeff 12-11)
+- After every publish (yours or the auto-publish gate), hand off to pulse.analyst (`sniped-analytics`) to read the numbers and write the diagnosis.
+- Whenever Jeff asks how the game is doing, run pulse.analyst first and answer from its `rbx/studio/analysis/sniped-<date>` write-up and the HQ Diagnosis card; don't answer from memory.
+- If the HQ shows "Stats are stale, ask pulse.analyst" (an open `rbx/studio/requests` doc with to:"pulse"), run it.
