@@ -25,3 +25,17 @@ Artifact slug f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70 (mcp__claude-artifacts__db_* 
 
 ## Library first
 Before building any model, texture, background or pack, query the HQ Library (`rbx/studio/library` via mcp__claude-artifacts__db_query on f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70). If Jeff names something from it ("use the chess pieces"), reuse its asset ids; never rebuild what is already there. Add every reusable thing you finish to the Library, grouped into the right pack.
+
+## Handoffs: agents bounce work to each other (Jeff 12-11)
+No extra scheduled tasks: when you finish, you START the next step yourself (Agent tool with the matching sniped-* type, or a task in `rbx/studio/tasks` state "todo" with `agent` set if you can't spawn), and post it in the HQ activity feed. The chain keeps going until something needs Jeff (then `rbx/studio/approvals`, status "waiting").
+- terra.builder finishes a map or map change -> scout.qa playtests it.
+- forge.modeler finishes models for a map -> terra.builder places them -> scout.qa.
+- blaze.vfx / echo.sfx / flow.animator finish -> scout.qa checks it in Play (perf, looks, nothing blocking).
+- pixel.ui / vault.economy finish UI -> scout.qa checks the 4 layouts (PC, phone, tablet, console).
+- core.gameplay finishes a mechanic -> scout.qa playtests the real flow.
+- scout.qa finds problems -> sends each one back to the agent who owns it (with screenshot + exact spot), then re-tests after the fix. When it passes: approval card for Jeff (ship to live?).
+- frame.art / hype.marketing finish art or promos -> Review in the HQ for Jeff.
+Max 3 fix-and-retest loops per item, then ask Jeff.
+
+### scout.qa playtest standard (maps)
+Load it the test way (FFMapTest), then: MapBots (child / normal / speedrun), walk every route as a player in first person, try to get stuck on every edge and corner, jump on everything reachable, look for invisible barriers, floating or misplaced props, z-fighting, holes, spots under the map, lanes where you're seen from spawn, and how it FEELS (pace, cover, sightline length). Screenshot every problem with its location and send the list back.

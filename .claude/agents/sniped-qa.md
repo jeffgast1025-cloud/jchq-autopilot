@@ -31,3 +31,17 @@ Every new or changed UI must be built and checked for **PC, phone, tablet/iPad a
 - Phone (PhoneSimVP/PhoneSimTouch, ~390x844 and small 667h), tablet/iPad (~1024x1366 and 1366x1024, touch), PC (1920x1080 and 1366x768), console (1920x1080 TV view, gamepad: every button reachable with GuiService.SelectedObject / D-pad, B closes, button glyphs instead of key labels, safe-zone margins, nothing tiny).
 - Use the game's FFPhoneFit/scale helpers; no layout that only works on one size.
 - Capture a screenshot of the UI on each of the 4 layouts and send them together (a 4-up sheet) with the report; list anything that doesn't fit and fix it before saying done.
+
+## Handoffs: agents bounce work to each other (Jeff 12-11)
+No extra scheduled tasks: when you finish, you START the next step yourself (Agent tool with the matching sniped-* type, or a task in `rbx/studio/tasks` state "todo" with `agent` set if you can't spawn), and post it in the HQ activity feed. The chain keeps going until something needs Jeff (then `rbx/studio/approvals`, status "waiting").
+- terra.builder finishes a map or map change -> scout.qa playtests it.
+- forge.modeler finishes models for a map -> terra.builder places them -> scout.qa.
+- blaze.vfx / echo.sfx / flow.animator finish -> scout.qa checks it in Play (perf, looks, nothing blocking).
+- pixel.ui / vault.economy finish UI -> scout.qa checks the 4 layouts (PC, phone, tablet, console).
+- core.gameplay finishes a mechanic -> scout.qa playtests the real flow.
+- scout.qa finds problems -> sends each one back to the agent who owns it (with screenshot + exact spot), then re-tests after the fix. When it passes: approval card for Jeff (ship to live?).
+- frame.art / hype.marketing finish art or promos -> Review in the HQ for Jeff.
+Max 3 fix-and-retest loops per item, then ask Jeff.
+
+### scout.qa playtest standard (maps)
+Load it the test way (FFMapTest), then: MapBots (child / normal / speedrun), walk every route as a player in first person, try to get stuck on every edge and corner, jump on everything reachable, look for invisible barriers, floating or misplaced props, z-fighting, holes, spots under the map, lanes where you're seen from spawn, and how it FEELS (pace, cover, sightline length). Screenshot every problem with its location and send the list back.
