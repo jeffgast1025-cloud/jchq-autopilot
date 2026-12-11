@@ -108,3 +108,17 @@ Cards live in db `rbx/studio/approvals` (HQ artifact f4bdfed3-23b2-4d67-b9d6-1e2
   3. Reply with the result: append `{by:"<you.role>", text:"<what changed + how to check>", at}`, set `stage:"fixed"` and add `shots` (before/after). Jeff then approves (`stage:"done"`) or replies again. A new Jeff reply sets `stage:"sent"`, so go back to step 1.
 - Never delete or rewrite Jeff's thread entries or `note`. Use `status` only as Jeff sets it, except for a brand-new card.
 - **Lead only:** check `rbx/studio/approvals` every time Jeff messages you and every time an agent reports back. Look for new decisions (`approved`/`rejected`/`choice`) and new Jeff notes (`status:"changes"` with `stage:"sent"`, or a newer `{by:"jeff"}` thread entry). Dispatch each to the agent who owns it, and reply on the card yourself at once (`{by:"rook.lead", text:"Sent to <agent>: <plan>", at}`, `stage:"picked"`) so Jeff sees that it was picked up. Never leave a Jeff note without a reply in the same turn.
+
+## Like goal (vault.economy 12-11): keep the in-game LIKE GOAL live
+The game description says "LIKE GOAL: 50 LIKES = NEW CODE + FREE CASES!". The game reads one DataStore entry and shows it in the CODES menu; the code 50LIKES stays locked ("UNLOCKS AT 50 LIKES!") until the entry says the goal is reached.
+- DataStore `FFLikeGoal`, entry key `LikeGoal`, universe 10778519033. Value (JSON):
+  `{"target":50,"current":2,"unlocked":false,"code":"50LIKES","done":[]}`
+  `done` = codes of earlier goals that stay redeemable. Servers re-read it every 3 min; the UI updates by itself.
+- Update it on every stats refresh. `current` = `up` from https://games.roblox.com/v1/games/votes?universeIds=10778519033 (the likes count, not likes minus dislikes).
+- Open Cloud (Standard DataStores v1; scopes `universe-datastores.objects:read` + `universe-datastores.objects:create` + `universe-datastores.objects:update`):
+  - Read: `GET /datastores/v1/universes/10778519033/standard-datastores/datastore/entries/entry?datastoreName=FFLikeGoal&entryKey=LikeGoal`
+  - Write: `POST /datastores/v1/universes/10778519033/standard-datastores/datastore/entries/entry?datastoreName=FFLikeGoal&entryKey=LikeGoal` with the JSON above as the body (header `content-type: application/json`). With `open_cloud_invoke`: method POST, endpoint as above, body = the JSON string, scopes as above.
+  - NOTE 12-11: the Studio assistant token did NOT have these scopes (403 INSUFFICIENT_SCOPE). Jeff must grant DataStore read/write in Assistant Settings, MCP Permissions. Until then write the entry from Studio edit mode instead: `execute_luau` (Edit) with `DataStoreService:GetDataStore("FFLikeGoal"):SetAsync("LikeGoal", {target=50,current=N,unlocked=false,code="50LIKES",done={}})` (needs Studio API access on; it worked 12-11).
+- When `current >= target`: set `unlocked=true` (the game also treats current>=target as unlocked). Tell the lead: the new code is live and goes in the group announcement.
+- Next goal (after the unlock has been live for a day): push the old code into `done`, then set e.g. `{"target":100,"current":N,"unlocked":false,"code":"100LIKES","done":["50LIKES"]}`. A new goal needs a row in the game first: `C.LikeGoalRewards["100LIKES"] = { Case = {"Flip1", 3} }` in ReplicatedStorage.FFConfig (vault.economy adds it and saves), otherwise the code is invalid. Update the game description's top line too.
+- Studio-only test override (never live): in Play set `ReplicatedStorage` attribute `LikeGoalFake` to the JSON string; clear it with nil.
