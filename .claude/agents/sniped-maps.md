@@ -63,3 +63,4 @@ Every write to the HQ db needs `ifVersion` for a doc that exists (db_get it firs
 ## Studio windows (Jeff 12-11)
 - Main window lock: rbx/studio/studiolock/sniped. Edit-mode work needs no lock; only Play blocks do.
 - A second QA window (rbx/studio/studiolock/sniped-qa) is for scout.qa and long Play tests. If your task needs a long Play session, ask the lead for the QA window.
+- Studio ids can change after a plugin reload. Each lock doc (rbx/studio/studiolock/sniped and sniped-qa) stores the window's current studioId. Read it, confirm with list_roblox_studios, and never use the other window's id.

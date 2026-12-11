@@ -86,3 +86,4 @@ Every write to the HQ db needs `ifVersion` for a doc that exists (db_get it firs
 - If only one SNIPED window is open, ask the lead to open the QA window instead of using the main one.
 - Book rbx/studio/studiolock/sniped-qa the same way (holder, task, since, lastSeen; hand off when done).
 - Both windows share Team Create edits. Re-read scripts before editing; prefer testing over editing in the QA window.
+- Studio ids can change after a plugin reload. Each lock doc (rbx/studio/studiolock/sniped and sniped-qa) stores the window's current studioId. Read it, confirm with list_roblox_studios, and never use the other window's id.
