@@ -1,0 +1,125 @@
+{
+  "sim": 19,
+  "title": "What if the Sun became a red giant?",
+  "template": "timeline",
+  "seconds": 31,
+  "speedUp": 1,
+  "counter": {
+    "label": "YEARS FROM NOW",
+    "unit": "BILLION",
+    "start": 0,
+    "perSecond": 0,
+    "decimals": 1
+  },
+  "beats": [],
+  "stages": [
+    {
+      "at": 0,
+      "label": "MYTH",
+      "value": 0,
+      "text": "Myth: the Sun explodes one day. The truth is worse",
+      "fx": {
+        "sun": 1,
+        "giant": 0,
+        "dwarf": 0,
+        "fire": 0,
+        "atmo": 1,
+        "freeze": 0,
+        "citylights": 0.6,
+        "zoom": 0,
+        "field": 0,
+        "coreCold": 0,
+        "moon": 0,
+        "meteors": 0,
+        "asteroid": 0,
+        "cut": 0
+      }
+    },
+    {
+      "at": 3.5,
+      "label": "+1 BILLION",
+      "value": 1,
+      "text": "Sun ~10% brighter. The oceans start boiling away",
+      "fx": {
+        "fire": 0.35,
+        "atmo": 0.7,
+        "citylights": 0,
+        "giant": 0.04
+      }
+    },
+    {
+      "at": 8,
+      "label": "+3.5 BILLION",
+      "value": 3.5,
+      "text": "Earth becomes a second Venus: dry, scorched, dead",
+      "fx": {
+        "fire": 0.7,
+        "atmo": 0.3,
+        "giant": 0.1
+      }
+    },
+    {
+      "at": 12.5,
+      "label": "+5 BILLION",
+      "value": 5,
+      "text": "Hydrogen runs out. The Sun starts to swell",
+      "fx": {
+        "giant": 0.45,
+        "fire": 0.8,
+        "atmo": 0.15
+      }
+    },
+    {
+      "at": 17,
+      "label": "200X WIDER",
+      "value": 7.5,
+      "text": "Red giant: up to ~200x wider. Mercury + Venus: eaten",
+      "fx": {
+        "giant": 0.88,
+        "fire": 1,
+        "atmo": 0,
+        "zoom": 0.15
+      }
+    },
+    {
+      "at": 21.5,
+      "label": "EARTH?",
+      "value": 7.6,
+      "text": "Earth likely gets dragged in and swallowed too",
+      "fx": {
+        "giant": 1,
+        "fire": 1,
+        "zoom": 0.3
+      }
+    },
+    {
+      "at": 26,
+      "label": "WHITE DWARF",
+      "value": 7.8,
+      "text": "What's left: a white dwarf the size of Earth",
+      "fx": {
+        "giant": 0,
+        "dwarf": 1,
+        "fire": 0.6,
+        "zoom": 0.1
+      },
+      "snapFx": true
+    }
+  ],
+  "end": "Follow for SIM #020",
+  "youtube": {
+    "title": "What if the Sun became a red giant? #shorts",
+    "description": "The Sun won't explode: it is far too small to go supernova (that takes about 8 times its mass). Instead it brightens about 10% every billion years, so in roughly 1 billion years Earth's oceans boil away and Earth ends up hot and dry like Venus. In about 5 billion years the Sun runs out of hydrogen in its core and swells into a red giant up to ~200 times wider, swallowing Mercury and Venus. Models (Schroder & Smith 2008) say Earth is likely dragged in around 7.6 billion years from now. What's left is a white dwarf about the size of Earth. Sources: NASA, Space.com, Physics World, The Conversation. Comment the next What If you want to see. #whatif #sun #space #science #shorts",
+    "tags": [
+      "what if",
+      "sun",
+      "red giant",
+      "white dwarf",
+      "end of the world",
+      "space",
+      "science",
+      "simulation",
+      "shorts"
+    ]
+  }
+}

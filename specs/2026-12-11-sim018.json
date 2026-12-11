@@ -1,0 +1,142 @@
+{
+  "backdrop": "lab",
+  "beats": [],
+  "counter": {
+    "decimals": 2,
+    "label": "NO BONES",
+    "perSecond": 0,
+    "start": 0,
+    "unit": "S"
+  },
+  "end": "Follow for SIM #019",
+  "seconds": 29,
+  "sim": 18,
+  "speedUp": 1,
+  "stages": [
+    {
+      "at": 0,
+      "fx": {
+        "bones": 1,
+        "slump": 0,
+        "danger": 0,
+        "float": 0,
+        "tall": 0
+      },
+      "label": "206 BONES",
+      "parts": [
+        "bones",
+        "skull",
+        "spine"
+      ],
+      "text": "You vs gravity. Your 206 bones vanish for 5 seconds",
+      "value": 0
+    },
+    {
+      "at": 3.5,
+      "fx": {
+        "bones": 0,
+        "slump": 0,
+        "danger": 0.3
+      },
+      "label": "POOF",
+      "parts": [
+        "skin"
+      ],
+      "text": "POOF. Up to 1/5 of your weight, gone. Nothing holds you up",
+      "value": 0.05,
+      "snapFx": true
+    },
+    {
+      "at": 6.5,
+      "fx": {
+        "bones": 0,
+        "slump": 1,
+        "danger": 0.6
+      },
+      "label": "0.45 S",
+      "parts": [
+        "brain"
+      ],
+      "text": "You hit the floor in 0.45 s. No skull guarding your brain",
+      "value": 0.45,
+      "snapFx": true
+    },
+    {
+      "at": 11,
+      "fx": {
+        "bones": 0,
+        "slump": 1,
+        "danger": 0.85
+      },
+      "label": "1 S",
+      "parts": [
+        "lungs"
+      ],
+      "text": "No ribs: your breathing muscles have nothing to pull on",
+      "value": 1
+    },
+    {
+      "at": 15.5,
+      "fx": {
+        "bones": 0,
+        "slump": 1,
+        "danger": 0.7
+      },
+      "label": "3 S",
+      "parts": [
+        "blood",
+        "heart"
+      ],
+      "text": "Marrow makes ~2 million red blood cells a second. Factory shut",
+      "value": 3
+    },
+    {
+      "at": 20,
+      "fx": {
+        "bones": 1,
+        "slump": 0,
+        "danger": 0.3
+      },
+      "label": "5 S",
+      "parts": [
+        "bones",
+        "skull",
+        "spine"
+      ],
+      "text": "Bones back. 99% of your calcium snaps back with them",
+      "value": 5,
+      "snapFx": true
+    },
+    {
+      "at": 24.5,
+      "fx": {
+        "bones": 1,
+        "slump": 0,
+        "danger": 0
+      },
+      "label": "SECRET",
+      "parts": [
+        "bones"
+      ],
+      "text": "Secret: you were born with ~300 bones. They fused into 206",
+      "value": 5
+    }
+  ],
+  "template": "body",
+  "title": "What if your skeleton vanished for 5 seconds?",
+  "youtube": {
+    "description": "Your 206 bones disappear for just 5 seconds. Your skeleton is about a fifth of your body weight, so with nothing holding you up you drop to the floor in under half a second, with no skull guarding your brain. With no rib cage, your diaphragm and rib muscles have nothing to pull on, so breathing fails. Your red bone marrow, which helps make about 2 million red blood cells every second, goes offline. Then the bones come back, with about 99% of your body's calcium inside them. Bonus: you were born with around 300 bones that fused into 206. Sources: Cleveland Clinic, Healthline, Merck Manual, MedlinePlus, Physiopedia. Comment the next What If you want to see. #whatif #body #science #shorts",
+    "tags": [
+      "what if",
+      "skeleton",
+      "bones",
+      "206 bones",
+      "human body",
+      "body",
+      "science",
+      "simulation",
+      "shorts"
+    ],
+    "title": "What if your skeleton vanished for 5 seconds? #shorts"
+  }
+}

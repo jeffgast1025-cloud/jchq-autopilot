@@ -15,7 +15,7 @@ function norm(s){s=s&&typeof s==='object'?s:{};const c=s.counter||{};
   beats:(Array.isArray(s.beats)?s.beats:[]).slice(0,12).map(b=>{let at=num(b.at,0);const rate=num(c.perSecond,1)*clamp(num(s.speedUp,4),.1,10000);
    if(Number.isFinite(+b.value)&&rate)at=(+b.value-num(c.start,0))/rate;return {at:clamp(at,0,59),text:String(b.text||'').slice(0,70)}}).filter(b=>b.text).sort((a,b)=>a.at-b.at),
   end:String(s.end||'Follow for the next sim').slice(0,40),
-  stages:(Array.isArray(s.stages)?s.stages:[]).slice(0,24).map(x=>({at:clamp(num(x.at,0),0,59),label:String(x.label||'').slice(0,22).toUpperCase(),text:String(x.text||'').slice(0,80),v:Number.isFinite(+x.value)?+x.value:null,fx:x.fx&&typeof x.fx==='object'?x.fx:{},snap:!!x.snap,parts:Array.isArray(x.parts)?x.parts.map(String):[]})).sort((a,b)=>a.at-b.at)}}
+  stages:(Array.isArray(s.stages)?s.stages:[]).slice(0,24).map(x=>({at:clamp(num(x.at,0),0,59),label:String(x.label||'').slice(0,22).toUpperCase(),text:String(x.text||'').slice(0,80),v:Number.isFinite(+x.value)?+x.value:null,fx:x.fx&&typeof x.fx==='object'?x.fx:{},snap:!!x.snap,snapFx:!!x.snapFx,parts:Array.isArray(x.parts)?x.parts.map(String):[]})).sort((a,b)=>a.at-b.at)}}
 
 function create(spec,opt){
  const S0=norm(spec),W=(opt&&opt.width)||720,H=(opt&&opt.height)||1280;
@@ -33,7 +33,7 @@ function create(spec,opt){
 
  const stageAt=t=>{let i=-1;S0.stages.forEach((x,k)=>{if(t>=x.at)i=k});return i};
  const stageVal=t=>{const st=S0.stages.filter(x=>x.v!=null);if(!st.length)return 0;if(t<=st[0].at)return st[0].v;for(let i=0;i<st.length-1;i++){const a=st[i],b=st[i+1];if(t<b.at){const lg=a.v>0&&b.v>0&&Math.max(a.v,b.v)/Math.min(a.v,b.v)>8,hd=lg?.55:.3,k=b.snap?clamp((t-(b.at-.5))/.5,0,1):clamp(((t-a.at)/(b.at-a.at)-hd)/(1-hd),0,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;return(a.v>0&&b.v>0&&Math.max(a.v,b.v)/Math.min(a.v,b.v)>8)?a.v*Math.pow(b.v/a.v,e):a.v+(b.v-a.v)*e}}return st[st.length-1].v};
- const fxAt=(t,key,def,win)=>{let v=def,pv=def,pt=0,nt=null,nv=null;for(const x of S0.stages){if(x.fx[key]==null)continue;if(x.at<=t){pv=+x.fx[key];pt=x.at}else{nt=x.at;nv=+x.fx[key];if(x.snap&&!win)win=.5;break}}if(nt==null)return pv;const k=win?clamp((t-(nt-win))/win,0,1):clamp((t-pt)/Math.max(.001,nt-pt),0,1);return pv+(nv-pv)*k*k*(3-2*k)};
+ const fxAt=(t,key,def,win)=>{let v=def,pv=def,pt=0,nt=null,nv=null;for(const x of S0.stages){if(x.fx[key]==null)continue;if(x.at<=t){pv=+x.fx[key];pt=x.at}else{nt=x.at;nv=+x.fx[key];if((x.snap||x.snapFx)&&!win)win=.5;break}}if(nt==null)return pv;const k=win?clamp((t-(nt-win))/win,0,1):clamp((t-pt)/Math.max(.001,nt-pt),0,1);return pv+(nv-pv)*k*k*(3-2*k)};
  let heat=0;
  const value=t=>{if(S0.template==='timeline'||S0.template==='body'||S0.stages.some(x=>x.v!=null))return stageVal(t);let v=S0.counter.start+S0.counter.perSecond*t*S0.speedUp;if(S0.counter.min!=null)v=Math.max(S0.counter.min,v);return v};
 
@@ -88,6 +88,8 @@ function create(spec,opt){
   const stars=new THREE.Points(starG,new THREE.PointsMaterial({color:0xffffff,size:1.6,transparent:true,opacity:.5}));scene.add(stars);
   const sunM=new THREE.Mesh(new THREE.SphereGeometry(9,40,28),new THREE.MeshBasicMaterial({color:0xffd34d}));sunM.position.set(21,33,-80);scene.add(sunM);
   const halo=new THREE.Mesh(new THREE.SphereGeometry(13,32,20),new THREE.MeshBasicMaterial({color:0xffa31a,transparent:true,opacity:.25}));sunM.add(halo);
+  // mottled surface (convection cells + dark spots) used once a stage sets fx.giant/dwarf
+  const sunTex=(()=>{const c=document.createElement('canvas');c.width=256;c.height=128;const q=c.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,256,128);for(let k=0;k<420;k++){const v=150+Math.floor(rnd()*105);q.fillStyle=`rgba(${v},${v},${v},.55)`;q.beginPath();q.ellipse(rnd()*256,rnd()*128,3+rnd()*14,2+rnd()*8,rnd()*3,0,6.3);q.fill()}q.fillStyle='rgba(90,40,30,.6)';for(let k=0;k<7;k++){q.beginPath();q.ellipse(rnd()*256,30+rnd()*68,4+rnd()*9,3+rnd()*5,0,0,6.3);q.fill()}return new THREE.CanvasTexture(c)})();
   const light=new THREE.PointLight(0xfff2d0,2.2,0,0);sunM.add(light);
   // earth from canvas texture
   const tc=document.createElement('canvas');tc.width=512;tc.height=256;const x=tc.getContext('2d');x.fillStyle='#1f5fbf';x.fillRect(0,0,512,256);
@@ -142,6 +144,11 @@ function create(spec,opt){
    const sk=boSt?clamp((sunOn-.35)/.3,0,1):sunOn,sq=boSt?sk*sk*(3-2*sk):sunOn,sb=boSt?4*sq*(1-sq):0,lit=boSt?(t<boSt.at?1:0):sunOn;
    sunM.visible=sq>.02;sunM.scale.setScalar(Math.max(.001,sq*(1+.2*sb)));spoof.visible=sb>.02;spoof.material.opacity=sb*.9;spoof.scale.setScalar(1+1.2*(1-sq));
    light.intensity=1.2*lit;key.intensity=1.5*lit;stars.material.opacity=.35+.5*(1-sunOn);
+   /* 12-11 (SIM #019): fx.giant 0-1 = Sun swells into a mottled red giant (x6, deep red-orange, Earth lit red); fx.dwarf 0-1 = it collapses to a tiny white-blue dwarf */
+   {const gi=clamp(fxAt(t,'giant',0),0,1),dw=clamp(fxAt(t,'dwarf',0),0,1);if(gi>0||dw>0){const C=THREE.Color;if(!sunM.material.map){sunM.material.map=sunTex;sunM.material.needsUpdate=true}
+    sunM.scale.multiplyScalar((1+5.2*gi)*(1-.8*dw));sunM.rotation.y=t*.15;
+    sunM.material.color.set(0xffd34d).lerp(new C(0xff4a1a),gi).lerp(new C(0xe6efff),dw);halo.material.color.set(0xffa31a).lerp(new C(0xff2a0a),gi).lerp(new C(0x8fb8ff),dw);halo.material.opacity=.25+.25*gi+.35*dw+.05*gi*Math.sin(t*3);halo.scale.setScalar(1+.25*gi+2.6*dw);
+    light.color.set(0xfff2d0).lerp(new C(0xff5a2a),gi).lerp(new C(0xcfe0ff),dw);key.color.copy(light.color);key.intensity*=(1+.5*gi)*(1-.7*dw);light.intensity*=(1+.4*gi)*(1-.7*dw);stars.material.opacity=Math.max(stars.material.opacity,.35+.5*dw)}}
    ice.material.opacity=frz*.92;atm.material.opacity=.18*(1-frz*.7);lights.material.opacity=city;
    earth.rotation.y=t*.12;ice.rotation.y=earth.rotation.y;amb.intensity=.12+.15*(1-sunOn);
    const cut=fxAt(t,'cut',0,.5);cutG.visible=cut>.02;cutG.children.forEach(m=>{if(m.material.userData.o==null)m.material.userData.o=m.material.opacity;m.material.opacity=m.material.userData.o*cut;m.material.transparent=cut<.98||m.material.blending===THREE.AdditiveBlending||m.material.userData.o<1});
@@ -210,15 +217,17 @@ function create(spec,opt){
   const scan=ring(2.4),bases=[ring(2.6),ring(3.1)];bases.forEach(b=>b.position.y=-6.6);
   const base={};Object.keys(parts).forEach(k=>base[k]=parts[k].map(o=>o.material.color.getHex()));
   const red=new THREE.Color(0xff3b4f);
-  const vio=new THREE.Color(0x9a3cff);
-  update=t=>{root.rotation.y=t*.35;if(root.userData.spin)root.userData.spin(t);{const fl=fxAt(t,'float',0),tl=fxAt(t,'tall',0);root.position.y=.35*fl*Math.sin(t*1.3);root.rotation.z=.1*fl*Math.sin(t*.8);root.rotation.x=.06*fl*Math.sin(t*.6);root.scale.set(1,1+.05*tl,1)}const i=stageAt(t),st=i>=0?S0.stages[i]:null,hot=st?st.parts:[],dg=fxAt(t,'danger',0);
-   Object.keys(parts).forEach(k=>parts[k].forEach((o,j)=>{const on=hot.includes(k);const pulse=on?.6+.4*Math.sin(t*9):0;o.material.color.setHex(base[k][j]);if(on)o.material.color.lerp(red,.85);else if(dg>0)o.material.color.lerp(vio,dg*.7);o.material.opacity=o.userData.fill?(on?.3+.25*pulse:(hot.length?.05:.13)):(on?.6+.4*pulse:(hot.length?.25:.6))}));
+  const vio=new THREE.Color(0x9a3cff),white=new THREE.Color(0xffffff),BONE=['skull','spine','ribs','bones'];
+  update=t=>{root.rotation.y=t*.35;if(root.userData.spin)root.userData.spin(t);{const fl=fxAt(t,'float',0),tl=fxAt(t,'tall',0);/* 12-11 (SIM #018): fx.slump 0-1 = no skeleton, the body collapses into a jelly heap on the floor (feet stay planted) */const sl=clamp(fxAt(t,'slump',0),0,1),sy=(1+.05*tl)*(1-.74*sl)*(1+.035*sl*Math.sin(t*5.5)),sx=1+.42*sl;root.userData.sy=sy;
+    root.position.y=.35*fl*Math.sin(t*1.3)-6.2*(1-sy);root.rotation.z=.1*fl*Math.sin(t*.8);root.rotation.x=.06*fl*Math.sin(t*.6);root.scale.set(sx,sy,sx)}const i=stageAt(t),st=i>=0?S0.stages[i]:null,hot=st?st.parts:[],dg=fxAt(t,'danger',0),bn=clamp(fxAt(t,'bones',1),0,1);
+   Object.keys(parts).forEach(k=>parts[k].forEach((o,j)=>{const on=hot.includes(k);const pulse=on?.6+.4*Math.sin(t*9):0;o.material.color.setHex(base[k][j]);if(on)o.material.color.lerp(red,.85);else if(dg>0)o.material.color.lerp(vio,dg*.7);o.material.opacity=o.userData.fill?(on?.3+.25*pulse:(hot.length?.05:.13)):(on?.6+.4*pulse:(hot.length?.25:.6));
+    /* 12-11 (SIM #018): fx.bones 0-1 = skeleton (skull, spine, ribs, bones) dissolves: flashes white mid-fade, then gone */if(BONE.includes(k)&&bn<1){o.material.color.lerp(white,Math.sin(bn*Math.PI)*.9);o.material.opacity*=bn*bn*(3-2*bn)+Math.sin(bn*Math.PI)*.5}}));
    if(useWater){const wl=clamp(fxAt(t,'water',1),0,1),top=wBot+(wTop-wBot)*(.08+.92*wl),h=Math.max(.05,top-wBot);wCyl.scale.y=h;wCyl.position.y=wBot+h/2;
     wSurf.position.y=top+.04*Math.sin(t*3);const low=1-wl;wMat.color.setRGB(.18+.6*low*low,.55-.25*low,1-.55*low);wMat.opacity=.22+.12*Math.sin(t*2)*.5;wSurf.material.color.copy(wMat.color)}
    const sy=-6.5+((t*.45)%1)*14.5;scan.position.y=sy;bases.forEach((b,k)=>b.rotation.y=t*(k?-.4:.3));
    // close-up camera: glides onto the stage's hot parts (deterministic per t)
    const [fy,fd]=(()=>{const a=focusOf(i-1),b=focusOf(i),st2=i>=0?S0.stages[i]:null,k=st2?clamp((t-st2.at)/.9,0,1):1,e=k*k*(3-2*k);return [a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e]})();
-   const d=fd-fxAt(t,'zoom',0)*4;cam.fov=42;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.4)*1.2,fy+.6,d);cam.lookAt(0,fy+d*.02,0)
+   const sy2=root.userData.sy||1,fy2=-6.2*(1-sy2)+fy*sy2,d=fd-fxAt(t,'zoom',0)*4;cam.fov=42;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.4)*1.2,fy2+.6,d);cam.lookAt(0,fy2+d*.02,0)
    /* 12-11 (LONG #004): second camera modes so body chapters stop sharing one look. view:'top' = top-down brain slice
       (camera above the head, scan plane cutting through the brain); view:'head' = front close-up, head fills the frame (thumbnail face). */
    if(S0.view){const z=fxAt(t,'zoom',0);if(S0.view==='top'){const r=4.2-z*1.2;cam.fov=46;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.25)*.6,7.45+r,1.1+Math.cos(t*.25)*.4);cam.lookAt(0,7.35,0);
