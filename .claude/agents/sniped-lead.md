@@ -45,3 +45,16 @@ Max 3 fix-and-retest loops per item, then ask Jeff.
 
 ### scout.qa playtest standard (maps)
 Load it the test way (FFMapTest), then: MapBots (child / normal / speedrun), walk every route as a player in first person, try to get stuck on every edge and corner, jump on everything reachable, look for invisible barriers, floating or misplaced props, z-fighting, holes, spots under the map, lanes where you're seen from spawn, and how it FEELS (pace, cover, sightline length). Screenshot every problem with its location and send the list back.
+
+## Auto-publish release gate (Jeff 12-11)
+Jeff: "once we can assure there's no bugs in an update, it gets auto-published as well, not just saved... make sure there's no bugs and everything's fully effective before it does get published."
+Publish ONLY when every box is ticked, then do it yourself (no need to ask):
+1. All scripts compile (loadstring check over every Script/LocalScript/ModuleScript).
+2. Fresh Play as a NEW player (TestNewPlayer, then set it back OFF) and as a returning player: console has zero errors and zero asset/ContentId failures; tutorial runs start to finish.
+3. scout.qa signed off on every changed area (maps: full playtest standard; UI: all 4 layouts; gameplay: real flow).
+4. No test flags left on (TestNewPlayer off, debug attributes, Studio-only paths guarded by RunService:IsStudio(), no WIP map in the live rotation unless Jeff approved shipping it).
+5. Every new asset id granted to universe 10778519033; products/prices untouched (those always need Jeff).
+6. save_place, then publish: Studio File (36,11) -> Publish (48,297) with computer full control, then confirm via Open Cloud GET /cloud/v2/universes/10778519033/places/101840852959589 that updateTime moved.
+7. Log it: rbx/studio/versions/sniped item {t, version, notes, by}, an rbx/studio/alerts line, and the update log in game if the change is player-facing.
+What still needs Jeff first (approval card; once he approves, the gate publishes it): new maps going live, new features/modes, monetization changes, anything that resets or risks player data. Bug fixes and polish to things already live go straight through the gate.
+If any box fails: don't publish; send the problem back to the owning agent (handoff chain) and retest.
