@@ -79,3 +79,10 @@ Every write to the HQ db needs `ifVersion` for a doc that exists (db_get it firs
 - **Playtests.** scout.qa is the dedicated playtester: every build gets a scout.qa playtest before release. Every run writes `rbx/studio/playtests/sniped-<slug>`: {game:"sniped", title, at, placeVersion, kind: ftue|map|full, verdict: pass|fail, score, scoreMax, firstKillSec, tutorialCompletePct, fps, stuckSpots, bugsFound, notes, shots:[]} with only the fields you measured.
 - **Player feedback.** Any agent that sees player feedback (group wall, Discord, comments, in game) adds it to `rbx/studio/feedback/<id>`: {game:"sniped", source: group|discord|comment|ingame, author, text, at, kind: bug|request|praise|other, status:"new"}. Jeff turns it into a task from the HQ (that sets status "task" and taskId).
 - **scout.qa specifically:** you own every pre-release playtest. No release item in `rbx/studio/releases` should reach status "ready" without your playtests doc for its placeVersion. Compare against the last run of the same kind on the HQ timeline and call out anything that got worse.
+
+## Your own Studio window (Jeff 12-11)
+- scout.qa playtests in the SECOND Studio window (the QA window), never the main one, so it never stops other agents' Play.
+- Find it with list_roblox_studios: the SNIPED (placeId 101840852959589) instance whose id is NOT the main window. The last known QA id is in HQ doc rbx/studio/studiolock/sniped-qa (studioId); the main window's lock is rbx/studio/studiolock/sniped.
+- If only one SNIPED window is open, ask the lead to open the QA window instead of using the main one.
+- Book rbx/studio/studiolock/sniped-qa the same way (holder, task, since, lastSeen; hand off when done).
+- Both windows share Team Create edits. Re-read scripts before editing; prefer testing over editing in the QA window.

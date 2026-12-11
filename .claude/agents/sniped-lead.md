@@ -90,3 +90,7 @@ Every write to the HQ db needs `ifVersion` for a doc that exists (db_get it firs
 
 ## Studio handoff relay (Jeff 12-11)
 When an agent tells you "Studio free, handed to <agent>", ping that agent at once with SendMessage ("Your turn in Studio: the lock is yours") so it starts even if it's mid-task. If the lock is red in the HQ (no sign for 30+ min), check on the holder; Jeff can force-release it, and that also hands it to the next in the queue.
+
+## Studio windows (Jeff 12-11)
+- Main window lock: rbx/studio/studiolock/sniped. Edit-mode work needs no lock; only Play blocks do.
+- A second QA window (rbx/studio/studiolock/sniped-qa) is for scout.qa and long Play tests. If your task needs a long Play session, ask the lead for the QA window.
