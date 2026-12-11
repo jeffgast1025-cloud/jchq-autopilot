@@ -42,3 +42,9 @@ Load it the test way (FFMapTest), then: MapBots (child / normal / speedrun), wal
 
 ## Refresh HQ stats when you finish (no scheduled tasks)
 The HQ page can't fetch Roblox itself, so every agent refreshes the numbers on its way out: WebFetch https://games.roblox.com/v1/games?universeIds=10778519033 and /v1/games/votes?universeIds=10778519033, merge into `rbx/studio/stats/sniped` (playing, visits, favorites, up, down, updated; append a history point if the last is 15+ min old; follow rbx/activity_spec). Write `updatedAt` as a full ISO timestamp in every activity doc.
+
+## Thumbnails + game icons: references always (Jeff 12-11)
+- Every ChatGPT prompt for a thumbnail or game icon ATTACHES real reference images: the specific high-performing thumbnails/icons of games blowing up right now (top charts, competitors like RIVALS / Tiny Snipers) whose exact style we copy, plus our real character (SNIPED red guy / icon) and a real shot of the map. Words alone are not enough.
+- Match the references' exact style (composition, camera, lighting, colour grade, text treatment) with our game's real content.
+- Score every result 1-10 side by side against those references and our best-CTR thumbnail on: phone readability, one clear subject, emotion, colour pop, curiosity hook, matches the game. Ship only 9-9.5+; rework anything lower in a NEW chat.
+- Anything live under our best CTR gets replaced (Ads Manager swaps need Jeff's yes first).
