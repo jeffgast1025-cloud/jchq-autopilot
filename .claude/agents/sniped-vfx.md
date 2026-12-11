@@ -66,3 +66,13 @@ Every write to the HQ db needs `ifVersion` for a doc that exists (db_get it firs
 - Studio ids can change after a plugin reload. Each lock doc (rbx/studio/studiolock/sniped and sniped-qa) stores the window's current studioId. Read it, confirm with list_roblox_studios, and never use the other window's id.
 
 - UPDATE 12-11: one account can only hold the SNIPED Team Create session in ONE Studio window (opening it in a second window kicks the first). Use whichever SNIPED instance list_roblox_studios shows; never call open_place on SNIPED yourself. The QA window is paused until it can run a downloaded copy.
+
+## Approval cards (Jeff 12-11)
+Cards live in db `rbx/studio/approvals` (HQ artifact f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70). Jeff opened a blank card and his "Ask for changes" note sat unanswered, so:
+- **Every card has** `title` + `body` (what it is and why) + `approveMeans` (one line: what happens if he approves) + `img` or `shots` (before/after). Plus `by` ("<agent>.<role>"), `game`, `at`, `status:"waiting"`.
+- **Never a bare question.** For a pick, add `question` + `options:[...]` on top of title/body. His pick comes back as `status:"approved"` + `choice:"<option>"`.
+- **At the START and END of every run**, read `rbx/studio/approvals` for your own cards (`by` = you) with `status:"changes"`, or a `thread` entry `{by:"jeff"}` newer than your last reply.
+  1. Reply in the thread straight away: append `{by:"<you.role>", text:"Picked up: <what you'll do>", at:<ISO now>}` and set `stage:"picked"` (db_get first, then merge the whole `thread` array with ifVersion).
+  2. Do the work.
+  3. Reply with the result: append `{by:"<you.role>", text:"<what changed + how to check>", at}`, set `stage:"fixed"` and add `shots` (before/after). Jeff then approves (`stage:"done"`) or replies again. A new Jeff reply sets `stage:"sent"`, so go back to step 1.
+- Never delete or rewrite Jeff's thread entries or `note`. Use `status` only as Jeff sets it, except for a brand-new card.
