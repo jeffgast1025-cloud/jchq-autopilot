@@ -36,6 +36,7 @@ Post Hub account: `accounts/youtube-long` (same Buffer channel as `youtube`, slo
    Before the full render, check one engine still per chapter (subject visible, no early breakup) - cheaper than a 35 min re-render.
 7. **Thumbnail** `python3 long/thumb.py <before still> <after still> "<LEFT WORD>" "<RIGHT WORD>" <out.jpg> [--full]` (`--full` for scene frames with sky/ground instead of a subject on black): split contrast, DAY-style stamp,
    real frames from the video only (never AI images). Must read clearly at 320x180.
+   12-11: default to `--single` (one close-up subject filling 60%+ of the frame + 2-word number text, e.g. `thumb.py head.jpg x "DAY 11" "" out.jpg --single --top "264 HOURS"`) until a split thumb beats its CTR.
 8. **Self-review gate** (score /10 each: hook, visuals, pacing, sound, captions). Any < 7 -> fix and re-render once. Log the scores in the slot doc title.
 9. **Queue it** (SLOTS.md rules, account `youtube-long`, slots from `accounts/youtube-long.slots`, window now+70 min to now+48 h, soonest empty first, 1 video per run):
    - Host: commit the mp4 as `<docId>.mp4` and the thumbnail as `<docId>.jpg` on the `postq` branch (keep < 95 MB; re-encode crf 26 if bigger).

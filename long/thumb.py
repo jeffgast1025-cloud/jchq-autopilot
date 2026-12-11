@@ -4,7 +4,7 @@ Left = before (warm), right = after (cold), jagged split, DAY-style stamps top c
 import sys, argparse
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance, ImageOps
 ap = argparse.ArgumentParser(); ap.add_argument("left"); ap.add_argument("right"); ap.add_argument("ls"); ap.add_argument("rs"); ap.add_argument("out")
-ap.add_argument("--top", default=""); ap.add_argument("--full", action="store_true", help="scene frames (sky, ground): fill each side with the frame instead of keying a subject out of black space")
+ap.add_argument("--top", default=""); ap.add_argument("--single", action="store_true", help="12-11: ONE close-up subject (left frame) filling 60%+ of the thumbnail, big number text left, no split (CTR 1.8%/0% on split thumbs)"); ap.add_argument("--full", action="store_true", help="scene frames (sky, ground): fill each side with the frame instead of keying a subject out of black space")
 a = ap.parse_args()
 W, H = 1280, 720
 FONT = "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf"
@@ -26,6 +26,20 @@ def subject(path, icy):
     im.putalpha(alpha)
     return im
 bg = Image.new("RGB", (W, H))
+if a.single:
+    im = Image.open(a.left).convert("RGB"); w, h = im.size
+    s_ = int(h * .62); cx, cy = w // 2, int(h * .40)   # subject sits upper-centre in the stills
+    im = im.crop((cx - s_ // 2, cy - s_ // 2, cx + s_ // 2, cy + s_ // 2)).resize((H, H), Image.LANCZOS)
+    im = ImageEnhance.Brightness(ImageEnhance.Color(ImageEnhance.Contrast(im).enhance(1.45)).enhance(1.5)).enhance(1.35)
+    bg = Image.new("RGB", (W, H), (18, 2, 6)); bg.paste(im, (W - H + 40, 0))
+    fade = Image.linear_gradient("L").rotate(90).resize((260, H))
+    bg.paste(Image.new("RGB", (260, H), (18, 2, 6)), (W - H + 40, 0), ImageOps.invert(fade).point(lambda v: v))
+    d = ImageDraw.Draw(bg)
+    words = a.top.split()
+    d.text((40, 70), words[0], font=font(330), fill=(255, 214, 58), anchor="la", stroke_width=16, stroke_fill=(0, 0, 0))
+    d.text((48, 450), " ".join(words[1:]), font=font(150), fill=(255, 255, 255), anchor="la", stroke_width=12, stroke_fill=(0, 0, 0))
+    if a.ls: d.text((W - 30, 18), a.ls, font=font(80), fill=(255, 255, 255), anchor="ra", stroke_width=8, stroke_fill=(0, 0, 0))
+    bg.save(a.out, quality=92); print("thumb", a.out); sys.exit(0)
 L = Image.linear_gradient("L").rotate(90).resize((W, H))
 warm = Image.composite(Image.new("RGB", (W, H), (255, 120, 20)), Image.new("RGB", (W, H), (255, 210, 60)), L)
 cold = Image.composite(Image.new("RGB", (W, H), (10, 20, 70)), Image.new("RGB", (W, H), (40, 120, 220)), L)

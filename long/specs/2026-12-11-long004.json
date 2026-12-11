@@ -1,0 +1,978 @@
+{
+ "long": 4,
+ "title": "What If You Stayed Awake 11 Days? (Day by Day)",
+ "music": {
+  "roots": [
+   146.83,
+   116.54,
+   174.61,
+   130.81
+  ],
+  "minor": [
+   146.83
+  ],
+  "chord": 6,
+  "tick": true
+ },
+ "stills": [
+  [
+   "head",
+   6,
+   30.0
+  ],
+  [
+   "fresh",
+   0,
+   1.0
+  ],
+  [
+   "day11",
+   7,
+   40.0
+  ],
+  [
+   "top",
+   4,
+   30.0
+  ]
+ ],
+ "hook": [
+  {
+   "text": "Two hundred sixty four hours awake. A seventeen year old did it.",
+   "clip": [
+    7,
+    3
+   ]
+  },
+  {
+   "text": "When scientists tried it on rats, every single one died.",
+   "clip": [
+    0,
+    3
+   ]
+  },
+  {
+   "text": "So what happens to you? Day by day.",
+   "clip": [
+    6,
+    0
+   ],
+   "emph": true
+  }
+ ],
+ "chapters": [
+  {
+   "label": "HOUR 17",
+   "title": "Already drunk",
+   "sim": {
+    "template": "body",
+    "counter": {
+     "label": "HOURS AWAKE",
+     "unit": "HRS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "DAYS",
+      "factor": 0.041667,
+      "decimals": 1
+     }
+    },
+    "tint": "#0a0f24"
+   },
+   "lines": [
+    {
+     "text": "Hour seventeen. You've been up since this morning, and you feel basically fine. You're not.",
+     "stage": {
+      "label": "HOUR 17",
+      "value": 17,
+      "parts": [
+       "brain"
+      ],
+      "fx": {
+       "danger": 0.1
+      }
+     }
+    },
+    {
+     "text": "The CDC says seventeen hours awake impairs you about as much as a blood alcohol level of zero point zero five. Some countries call that drunk driving.",
+     "stage": {
+      "label": "= 0.05% BAC",
+      "value": 17,
+      "parts": [
+       "brain",
+       "skull"
+      ],
+      "fx": {
+       "danger": 0.2
+      }
+     }
+    },
+    {
+     "text": "Now, those rats. In a study published in 1989, sleep scientists kept ten rats awake on a slowly turning disk. Their partner rats, on the same disk, were allowed to sleep.",
+     "stage": {
+      "label": "10 RATS",
+      "value": 17,
+      "parts": [
+       "brain"
+      ]
+     }
+    },
+    {
+     "text": "Every rat kept awake died, or was put down right before death, somewhere between eleven and thirty two days.",
+     "stage": {
+      "label": "ALL DIED",
+      "value": 17,
+      "parts": [
+       "heart"
+      ],
+      "fx": {
+       "danger": 0.5
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "They ate more food than ever, and still lost weight. Their bodies were burning energy at more than twice the normal rate. And the scientists never found an obvious cause.",
+     "stage": {
+      "label": "2X ENERGY",
+      "value": 17,
+      "parts": [
+       "stomach",
+       "heart"
+      ],
+      "fx": {
+       "danger": 0.4
+      }
+     }
+    },
+    {
+     "text": "So keep that in mind. Because a human is about to try eleven days."
+    }
+   ]
+  },
+  {
+   "label": "HOUR 24",
+   "title": "Over the limit",
+   "sim": {
+    "template": "body",
+    "counter": {
+     "label": "HOURS AWAKE",
+     "unit": "HRS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "DAYS",
+      "factor": 0.041667,
+      "decimals": 1
+     }
+    },
+    "tint": "#140a22",
+    "view": "top"
+   },
+   "lines": [
+    {
+     "text": "Hour twenty four. One full day. Let's look straight down into your brain.",
+     "stage": {
+      "label": "HOUR 24",
+      "value": 24,
+      "parts": [
+       "brain"
+      ],
+      "fx": {
+       "zoom": 0
+      }
+     }
+    },
+    {
+     "text": "According to the CDC, twenty four hours awake is like a blood alcohol level of zero point one zero. The legal limit for driving in the US is zero point zero eight.",
+     "stage": {
+      "label": "= 0.10% BAC",
+      "value": 24,
+      "parts": [
+       "brain"
+      ],
+      "fx": {
+       "zoom": 0.4,
+       "danger": 0.3
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "You are now, in effect, too impaired to legally drive. Without a single drink.",
+     "stage": {
+      "label": "OVER THE LIMIT",
+      "value": 24,
+      "parts": [
+       "brain",
+       "skull"
+      ],
+      "fx": {
+       "zoom": 0.6,
+       "danger": 0.4
+      }
+     }
+    },
+    {
+     "text": "Here's why. While you sleep, your brain runs a cleaning system. In mice, researchers at the University of Rochester found it was almost ten times more active during sleep.",
+     "stage": {
+      "label": "10X CLEANING",
+      "value": 24,
+      "parts": [
+       "brain"
+      ],
+      "fx": {
+       "zoom": 0.3
+      }
+     }
+    },
+    {
+     "text": "Brain cells shrink a little and open up space, so fluid can wash the waste out. Including amyloid beta, a protein linked to Alzheimer's.",
+     "stage": {
+      "label": "WASTE BUILDS",
+      "value": 25,
+      "parts": [
+       "brain"
+      ],
+      "fx": {
+       "zoom": 0.7,
+       "danger": 0.5
+      }
+     }
+    },
+    {
+     "text": "Stay awake, and the cleaning crew never gets its shift."
+    }
+   ]
+  },
+  {
+   "label": "DEC 28, 1963",
+   "title": "The science fair",
+   "sim": {
+    "template": "timeline",
+    "counter": {
+     "label": "HOURS AWAKE",
+     "unit": "HRS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "DAYS",
+      "factor": 0.041667,
+      "decimals": 1
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "So who actually did this? Rewind to San Diego, December twenty eighth, nineteen sixty three. Winter break.",
+     "stage": {
+      "label": "DEC 28, 1963",
+      "value": 0,
+      "fx": {
+       "sun": 1,
+       "zoom": 0.4
+      }
+     }
+    },
+    {
+     "text": "Randy Gardner is seventeen. He and two friends, Bruce McAllister and Joe Marciano, want to win the Greater San Diego Science Fair.",
+     "stage": {
+      "label": "AGE 17",
+      "value": 0,
+      "fx": {
+       "sun": 1,
+       "zoom": 0.5
+      }
+     }
+    },
+    {
+     "text": "Their idea came from a radio deejay who'd gone two hundred sixty hours without sleep. They'd beat it.",
+     "stage": {
+      "label": "BEAT 260 HRS",
+      "value": 0,
+      "fx": {
+       "sun": 1,
+       "zoom": 0.45
+      }
+     }
+    },
+    {
+     "text": "Someone had to be the test subject. Randy lost the coin toss.",
+     "stage": {
+      "label": "COIN TOSS",
+      "value": 0,
+      "fx": {
+       "sun": 0,
+       "citylights": 1,
+       "zoom": 0.5
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "No pills. Just Coca Cola, loud music and cold showers, and two friends keeping a log around the clock.",
+     "stage": {
+      "label": "NO PILLS",
+      "value": 8,
+      "fx": {
+       "sun": 0,
+       "citylights": 1,
+       "zoom": 0.4
+      }
+     }
+    },
+    {
+     "text": "And here's the question to hold onto. Those rats all died. So why didn't Randy? Stick around, the answer is the strangest part of this whole story.",
+     "stage": {
+      "label": "WHY NOT?",
+      "value": 12,
+      "fx": {
+       "sun": 1,
+       "zoom": 0.55
+      }
+     }
+    }
+   ]
+  },
+  {
+   "label": "DAY 3",
+   "title": "The first cracks",
+   "sim": {
+    "template": "body",
+    "counter": {
+     "label": "HOURS AWAKE",
+     "unit": "HRS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "DAYS",
+      "factor": 0.041667,
+      "decimals": 1
+     }
+    },
+    "tint": "#04181a"
+   },
+   "lines": [
+    {
+     "text": "Day three. Seventy two hours awake.",
+     "stage": {
+      "label": "DAY 3",
+      "value": 72,
+      "parts": [
+       "brain"
+      ],
+      "fx": {
+       "danger": 0.3
+      }
+     }
+    },
+    {
+     "text": "According to NPR's account, this is when Randy started feeling nauseous, and when he started having trouble remembering things.",
+     "stage": {
+      "label": "NAUSEA",
+      "value": 72,
+      "parts": [
+       "stomach"
+      ],
+      "fx": {
+       "danger": 0.35
+      }
+     }
+    },
+    {
+     "text": "Physically, he was mostly fine. His heart, his lungs, his muscles kept working.",
+     "stage": {
+      "label": "BODY OK",
+      "value": 73,
+      "parts": [
+       "heart",
+       "lungs"
+      ]
+     }
+    },
+    {
+     "text": "The damage was happening upstairs. Memory, focus and mood were starting to slide.",
+     "stage": {
+      "label": "MEMORY SLIPS",
+      "value": 74,
+      "parts": [
+       "brain"
+      ],
+      "fx": {
+       "danger": 0.45
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "He got more and more irritable, the way you get after one bad night, except this was night three with no end in sight.",
+     "stage": {
+      "label": "IRRITABLE",
+      "value": 75,
+      "parts": [
+       "brain",
+       "skull"
+      ],
+      "fx": {
+       "danger": 0.5
+      }
+     }
+    },
+    {
+     "text": "Think about how you feel after one all nighter. Now stack two more on top of it, with no coffee break from the clock.",
+     "stage": {
+      "label": "NIGHT 3",
+      "value": 76,
+      "parts": [
+       "brain",
+       "skull"
+      ],
+      "fx": {
+       "danger": 0.5
+      }
+     }
+    },
+    {
+     "text": "And his friends still had eight more days of logging to go."
+    }
+   ]
+  },
+  {
+   "label": "DAY 4",
+   "title": "Seeing things",
+   "sim": {
+    "template": "body",
+    "counter": {
+     "label": "HOURS AWAKE",
+     "unit": "HRS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "DAYS",
+      "factor": 0.041667,
+      "decimals": 1
+     }
+    },
+    "tint": "#1a0820",
+    "view": "top"
+   },
+   "lines": [
+    {
+     "text": "Day four. Back inside the brain.",
+     "stage": {
+      "label": "DAY 4",
+      "value": 96,
+      "parts": [
+       "brain"
+      ],
+      "fx": {
+       "zoom": 0.2,
+       "danger": 0.5
+      }
+     }
+    },
+    {
+     "text": "Doctor John Ross, a navy doctor monitoring Randy's health, reported hallucinations by around day four.",
+     "stage": {
+      "label": "HALLUCINATIONS",
+      "value": 96,
+      "parts": [
+       "brain"
+      ],
+      "fx": {
+       "zoom": 0.6,
+       "danger": 0.65
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "He also reported delusions, and an extremely short attention span.",
+     "stage": {
+      "label": "DELUSIONS",
+      "value": 98,
+      "parts": [
+       "brain",
+       "skull"
+      ],
+      "fx": {
+       "zoom": 0.8,
+       "danger": 0.7
+      }
+     }
+    },
+    {
+     "text": "Ross's notes list moodiness, trouble concentrating, short term memory problems, and paranoia.",
+     "stage": {
+      "label": "PARANOIA",
+      "value": 100,
+      "parts": [
+       "brain"
+      ],
+      "fx": {
+       "zoom": 0.5,
+       "danger": 0.75
+      }
+     }
+    },
+    {
+     "text": "Randy himself later said the trouble started maybe day four or five, and that it just kept going downhill from there.",
+     "stage": {
+      "label": "DOWNHILL",
+      "value": 104,
+      "parts": [
+       "brain"
+      ],
+      "fx": {
+       "zoom": 0.9,
+       "danger": 0.8
+      }
+     }
+    },
+    {
+     "text": "None of this is the body breaking down. It is the brain, running far too long without its nightly reset, starting to fill in the gaps on its own.",
+     "stage": {
+      "label": "NO RESET",
+      "value": 106,
+      "parts": [
+       "brain"
+      ],
+      "fx": {
+       "zoom": 0.4,
+       "danger": 0.8
+      }
+     }
+    },
+    {
+     "text": "Remember the cleaning system? By now it has missed four shifts in a row."
+    }
+   ]
+  },
+  {
+   "label": "DAY 7",
+   "title": "The professor arrives",
+   "sim": {
+    "template": "timeline",
+    "counter": {
+     "label": "HOURS AWAKE",
+     "unit": "HRS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "DAYS",
+      "factor": 0.041667,
+      "decimals": 1
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Day seven. The story gets out, and a Stanford sleep researcher named William Dement shows up to watch.",
+     "stage": {
+      "label": "DAY 7",
+      "value": 168,
+      "fx": {
+       "sun": 1,
+       "zoom": 0.4
+      }
+     }
+    },
+    {
+     "text": "Dement's job quickly becomes keeping a teenager awake at three in the morning.",
+     "stage": {
+      "label": "3 AM",
+      "value": 170,
+      "fx": {
+       "sun": 0,
+       "citylights": 1,
+       "zoom": 0.5
+      }
+     }
+    },
+    {
+     "text": "So they played basketball. They played pinball. They kept moving, because sitting still was the enemy.",
+     "stage": {
+      "label": "BASKETBALL",
+      "value": 175,
+      "fx": {
+       "sun": 0,
+       "citylights": 1,
+       "zoom": 0.45
+      }
+     }
+    },
+    {
+     "text": "Every night the Earth turned the city dark, and every night Randy stayed up through it.",
+     "stage": {
+      "label": "NIGHT 7",
+      "value": 180,
+      "fx": {
+       "sun": 0,
+       "citylights": 1,
+       "zoom": 0.6
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "Dement later said Randy's thinking, perception, motivation, memory and coordination were all affected to different degrees.",
+     "stage": {
+      "label": "ALL AFFECTED",
+      "value": 190,
+      "fx": {
+       "sun": 1,
+       "zoom": 0.5
+      }
+     }
+    },
+    {
+     "text": "Picture it. A teenager who has not slept in a week, beating a sleep scientist at games in the middle of the night, with his friends writing down every hour.",
+     "stage": {
+      "label": "STILL UP",
+      "value": 200,
+      "fx": {
+       "sun": 0,
+       "citylights": 1,
+       "zoom": 0.55
+      }
+     }
+    },
+    {
+     "text": "But he saw no psychiatric breakdown. And that's where it gets weird."
+    }
+   ]
+  },
+  {
+   "label": "DAY 10",
+   "title": "The pinball champ",
+   "sim": {
+    "template": "body",
+    "counter": {
+     "label": "HOURS AWAKE",
+     "unit": "HRS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "DAYS",
+      "factor": 0.041667,
+      "decimals": 1
+     }
+    },
+    "tint": "#1e0a12",
+    "view": "head"
+   },
+   "lines": [
+    {
+     "text": "Day ten. Two hundred forty hours. Look at this face.",
+     "stage": {
+      "label": "DAY 10",
+      "value": 240,
+      "parts": [
+       "brain",
+       "skull"
+      ],
+      "fx": {
+       "zoom": 0,
+       "danger": 0.6
+      }
+     }
+    },
+    {
+     "text": "You'd expect a zombie. Instead, according to Dement, Randy beat him at pinball.",
+     "stage": {
+      "label": "WON PINBALL",
+      "value": 240,
+      "parts": [
+       "brain"
+      ],
+      "fx": {
+       "zoom": 0.4,
+       "danger": 0.5
+      }
+     }
+    },
+    {
+     "text": "Not once. Guinness says he won every game at the arcade in those final days.",
+     "stage": {
+      "label": "EVERY GAME",
+      "value": 242,
+      "parts": [
+       "brain"
+      ],
+      "fx": {
+       "zoom": 0.6,
+       "danger": 0.5
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "Reflexes, still there. Hand eye coordination, still there. The parts of the brain that run on autopilot kept running.",
+     "stage": {
+      "label": "AUTOPILOT",
+      "value": 246,
+      "parts": [
+       "brain",
+       "spine"
+      ],
+      "fx": {
+       "zoom": 0.3
+      }
+     }
+    },
+    {
+     "text": "But ask him to hold a thought for more than a few seconds, and it slipped away.",
+     "stage": {
+      "label": "THOUGHT GONE",
+      "value": 250,
+      "parts": [
+       "brain",
+       "skull"
+      ],
+      "fx": {
+       "zoom": 0.8,
+       "danger": 0.7
+      }
+     }
+    },
+    {
+     "text": "If this were a video game, his health bar would look full. His focus bar would be almost empty. And the gap between the two keeps growing every hour.",
+     "stage": {
+      "label": "FOCUS: LOW",
+      "value": 252,
+      "parts": [
+       "brain"
+      ],
+      "fx": {
+       "zoom": 0.5,
+       "danger": 0.8
+      }
+     }
+    },
+    {
+     "text": "One more day to go."
+    }
+   ]
+  },
+  {
+   "label": "DAY 11",
+   "title": "Two hundred sixty four",
+   "sim": {
+    "template": "body",
+    "counter": {
+     "label": "HOURS AWAKE",
+     "unit": "HRS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "DAYS",
+      "factor": 0.041667,
+      "decimals": 1
+     }
+    },
+    "tint": "#22060c"
+   },
+   "lines": [
+    {
+     "text": "Day eleven. January eighth, nineteen sixty four.",
+     "stage": {
+      "label": "DAY 11",
+      "value": 255,
+      "parts": [
+       "brain"
+      ],
+      "fx": {
+       "danger": 0.8
+      }
+     }
+    },
+    {
+     "text": "Someone asks Randy to start at one hundred and keep subtracting seven.",
+     "stage": {
+      "label": "100 - 7 = ?",
+      "value": 258,
+      "parts": [
+       "brain"
+      ],
+      "fx": {
+       "danger": 0.8
+      }
+     }
+    },
+    {
+     "text": "Ninety three, eighty six, seventy nine, seventy two. He stops at sixty five, and says he's forgotten what he was doing.",
+     "stage": {
+      "label": "STOPPED AT 65",
+      "value": 261,
+      "parts": [
+       "brain",
+       "skull"
+      ],
+      "fx": {
+       "danger": 0.9
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "Then the clock passes it. Two hundred sixty four hours. Eleven days and about twenty five minutes.",
+     "stage": {
+      "label": "HOUR 264",
+      "value": 264,
+      "parts": [
+       "brain",
+       "heart",
+       "lungs"
+      ],
+      "fx": {
+       "danger": 1
+      }
+     }
+    },
+    {
+     "text": "He holds a press conference and looks healthy. He later admitted he snapped at the reporters.",
+     "stage": {
+      "label": "PRESS DAY",
+      "value": 264,
+      "parts": [
+       "skull"
+      ]
+     }
+    },
+    {
+     "text": "The deejay's record of two hundred sixty hours is gone. A high school science project just set a new world record for staying awake.",
+     "stage": {
+      "label": "NEW RECORD",
+      "value": 264,
+      "parts": [
+       "heart"
+      ],
+      "fx": {
+       "danger": 0.6
+      }
+     }
+    },
+    {
+     "text": "Then he goes to a naval hospital and finally, finally, goes to sleep."
+    }
+   ]
+  },
+  {
+   "label": "AFTER",
+   "title": "Why he survived",
+   "sim": {
+    "template": "body",
+    "counter": {
+     "label": "HOURS AWAKE",
+     "unit": "HRS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "DAYS",
+      "factor": 0.041667,
+      "decimals": 1
+     }
+    },
+    "tint": "#041019"
+   },
+   "lines": [
+    {
+     "text": "He slept fourteen hours and forty six minutes. Then he was up a full day, and slept another ten and a half.",
+     "stage": {
+      "label": "14 H 46 M",
+      "value": 264,
+      "parts": [
+       "brain"
+      ],
+      "fx": {
+       "danger": 0
+      }
+     }
+    },
+    {
+     "text": "Sleep recordings at one, six and ten weeks showed no significant differences. And the team won first place at the science fair.",
+     "stage": {
+      "label": "1ST PLACE",
+      "value": 264,
+      "parts": [
+       "heart"
+      ]
+     }
+    },
+    {
+     "text": "So why did the rats die, and Randy didn't? Here's the strange part. Microsleeps.",
+     "stage": {
+      "label": "MICROSLEEPS",
+      "value": 264,
+      "parts": [
+       "brain"
+      ],
+      "fx": {
+       "danger": 0.3
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "Lapses into sleep lasting just a few seconds, with your eyes open. You can't reliably spot them without constant brain recordings, and Dement later accepted Randy probably had them.",
+     "stage": {
+      "label": "SECONDS OF SLEEP",
+      "value": 264,
+      "parts": [
+       "brain",
+       "skull"
+      ]
+     }
+    },
+    {
+     "text": "His brain was stealing sleep behind his back. Even so, decades later Randy developed serious insomnia, which he called karmic payback.",
+     "stage": {
+      "label": "INSOMNIA",
+      "value": 264,
+      "parts": [
+       "brain"
+      ],
+      "fx": {
+       "danger": 0.4
+      }
+     }
+    },
+    {
+     "text": "Guinness no longer accepts these record attempts, because it's dangerous. And the CDC says about one in three adults already don't get the seven hours they need.",
+     "stage": {
+      "label": "1 IN 3",
+      "value": 264,
+      "parts": [
+       "brain"
+      ]
+     }
+    },
+    {
+     "text": "So tonight, go to bed. Your brain has some cleaning to do.",
+     "emph": true
+    }
+   ]
+  }
+ ],
+ "sources": [
+  "CDC/NIOSH: Impairments due to sleep loss (17 h ~ 0.05% BAC, 24 h ~ 0.10%) https://archive.cdc.gov/www_cdc_gov/niosh/emres/longhourstraining/impaired.html",
+  "Sleep deprivation in the rat (1989), PubMed 2928622 https://pubmed.ncbi.nlm.nih.gov/2928622/",
+  "Randy Gardner sleep deprivation experiment, Wikipedia https://en.wikipedia.org/wiki/Randy_Gardner_sleep_deprivation_experiment",
+  "NPR (2024): Lessons from sleeplessness, 60th anniversary https://www.npr.org/2024/01/28/1227217274/sleep-deprivation-record",
+  "Guinness World Records: What's the limit to how long a human can stay awake? https://guinnessworldrecords.com/news/2023/1/whats-the-limit-to-how-long-a-human-can-stay-awake-733188",
+  "University of Rochester (2013): To sleep, perchance to clean https://www.urmc.rochester.edu/news/story/to-sleep-perchance-to-clean",
+  "CDC (2016): 1 in 3 adults don't get enough sleep https://archive.cdc.gov/www_cdc_gov/media/releases/2016/p0215-enough-sleep.html"
+ ],
+ "youtube": {
+  "title": "What If You Stayed Awake 11 Days? (Day by Day)",
+  "tags": [
+   "what if",
+   "sleep deprivation",
+   "randy gardner",
+   "no sleep",
+   "science",
+   "simulation",
+   "brain"
+  ]
+ }
+}

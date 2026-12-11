@@ -17,6 +17,7 @@
 14. Hook clips open ON the stage they show (stamp + counter visible in frame 1), never on the calm state just before it.
 15. Nothing cut off at the frame edge in 16:9 (set dressing that only fits 9:16 is hidden in wide).
 16. YPP deadline: 1,000 subs + 4,000 watch hours before Feb 1 2027 (then 8,000 h). Long-form exists to earn watch hours: optimise for average view duration.
+17. Every long gets its own `spec.music` bed (roots/chord length/tick) and at least 2 camera modes for its main template (body: full / `view:"top"` / `view:"head"`); frame 1 is never covered by a flash or fade.
 
 ## Sources (12-06 research)
 - Retention/structure: chapters + timestamps, segmenting long videos, visual variety, iterate on watch-time metrics (Search Engine Land, "How to make engaging long-form YouTube videos").
@@ -32,6 +33,11 @@
 - "Your Life as ..." format test: Your life as a raindrop / a photon from the Sun / an astronaut on the ISS (Day 1 ... Day X)
 
 ## Log (newest first)
+- 2026-12-11 LONG #004 "What If You Stayed Awake 11 Days? (Day by Day)" queued youtube-long-20261211-1600 (Dec 11 4 PM CT, 8:56). Self-review: hook 8 (frame 1 = HOUR 264, no flash, ch1 at 0:16), visuals 7 (3 body modes + 2 Earth cuts; full-body shots still crop the head), pacing 7, sound 7 (new bed + tick), captions 9 = 38/50. Thumb: --single head close-up + "264 HOURS". (council directive; expands the 11-day Short, 54.8% stayed). 9 chapters: body x6 in 3 camera modes (full / top-down brain / head close-up), 2 timeline (Earth day-night) cuts, rats loop opened in the hook and paid at ~0:35, second loop ("why didn't Randy die?") opened ch3, paid in the last chapter (microsleeps).
+  Numbers (Studio 12-11 01:25Z): LONG #001 34 views, 1.1K impr, CTR 1.8%, AVD 1:24 = 17%, 28 of 33 views from Suggested; LONG #002 1 view, 185 impr, CTR 0.0%, AVD 0:24; LONG #003 3.5 h old: 5 impressions, 0 views (posted on time 4 PM CT).
+  Flaws seen in #003 frames: (a) frame 0 is washed-out grey: the hook clip's white flash covers frame 1, the exact frame that has to grab; (b) 7 of 9 chapters = the same full-body wireframe from the same angle; (c) the music bed is the identical Am-F-C-G pad in all 3 longs; (d) DAYS alt counter shows "1 DAYS" at hour 17 (rounded).
+  Fixed in the engine today: no flash on frame 1; body `view:"top"` (top-down brain slice, scan ring through the head) and `view:"head"` (head fills the frame, used for the thumbnail); `spec.music` {roots, minor, chord, tick} = new beds per video (#004: Dm-Bb-F-C, 6 s chords, clock tick-tock each second in sims); `counter.alt.decimals`; thumb.py `--single` (one close-up subject 60%+ of the frame + big number, no split).
+  **Fix next:** 1) at 24 h compare #004 AVD + 0:15 retention vs #001 (17%): 15 s hook vs 24 s; if better, make <=15 s hooks a rule; 2) #004 thumbnail is the first single-subject one: compare CTR vs 1.8%; 3) the body wireframe still has no face: add simple eyes/eyelids (eyelids droop with fx.tired) so the head close-up reads as a person, not a sphere.
 - 2026-12-09 LONG #003 "What If You Stopped Drinking Water? (Hour by Hour)" (council d4; expands the water Short, 59.9% stayed). 9 chapters: body x7 (new water level + kidneys + blood vessels, per-chapter tint), scale/sun heat chapter, city close.
   Queued youtube-long-20261210-1600 (Dec 10 4 PM CT, 8:46). Self-review: hook 8 (frame 1 = KIDNEYS FAIL stamp, chapter 1 card at 0:24), visuals 7 (7 of 9 chapters are the body; tints + water level keep them apart), pacing 7, sound 7 (bed unchanged), captions 9 = 38/50. Thumbnail: custom split from real frames, full blue body vs drained red DAY 3, one big subject per side.
   Numbers (Studio 12-10 01:30Z): LONG #001 26 views, 1.0K impressions, CTR 1.6%, AVD 1:15 = 15%, +1 sub; retention: steepest drop 0:00-0:15, still falling to ~0:45, flat after ~1:10 (the people who pass the first minute stay).
