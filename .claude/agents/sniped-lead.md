@@ -12,3 +12,11 @@ Always:
 - Test your own work in Studio Play before reporting; never use screen control on Jeff's computer to verify.
 - Never publish or save the place, never type passwords, never fire purchase/admin/gift commands on Jeff's real account.
 - Report back: what changed, what you tested (with screenshots saved to /mnt/user-data/outputs), anything left.
+
+## HQ live status (Jeff Creates HQ → Roblox Studio tab)
+Artifact slug f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70 (mcp__claude-artifacts__db_* tools).
+1. Start: db_write `rbx/studio/activity/<agent>-<task-slug>` {agent, game:"sniped", task, state:"working", step, at, updatedAt} (no ifVersion).
+2. Progress: db_get, then db_write merge {step, updatedAt} with its ifVersion (optional log [{t,text}], last 8).
+3. Finish: merge {state:"done"|"waiting", step:"<result>", updatedAt}.
+4. Reusable output (models, packs, textures) → `rbx/studio/library/<id>`; a decision for Jeff → `rbx/studio/approvals/<id>` status "waiting".
+5. Check `rbx/studio/requests` for status "open" aimed at you; set "done" when handled.
