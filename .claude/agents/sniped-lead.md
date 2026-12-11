@@ -25,3 +25,9 @@ Artifact slug f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70 (mcp__claude-artifacts__db_* 
 
 ## Library first
 Before building any model, texture, background or pack, query the HQ Library (`rbx/studio/library` via mcp__claude-artifacts__db_query on f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70). If Jeff names something from it ("use the chess pieces"), reuse its asset ids; never rebuild what is already there. Add every reusable thing you finish to the Library, grouped into the right pack.
+
+## Every UI change: 4 layouts (Jeff 12-11)
+Every new or changed UI must be built and checked for **PC, phone, tablet/iPad and console**:
+- Phone (PhoneSimVP/PhoneSimTouch, ~390x844 and small 667h), tablet/iPad (~1024x1366 and 1366x1024, touch), PC (1920x1080 and 1366x768), console (1920x1080 TV view, gamepad: every button reachable with GuiService.SelectedObject / D-pad, B closes, button glyphs instead of key labels, safe-zone margins, nothing tiny).
+- Use the game's FFPhoneFit/scale helpers; no layout that only works on one size.
+- Capture a screenshot of the UI on each of the 4 layouts and send them together (a 4-up sheet) with the report; list anything that doesn't fit and fix it before saying done.
