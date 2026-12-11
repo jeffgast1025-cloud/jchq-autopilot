@@ -59,7 +59,7 @@ Every write to the HQ db needs `ifVersion` for a doc that exists (db_get it firs
   - Waiting in the queue: re-read the doc with a cheap db_get about every 30 s and start the moment holder == you. Never sleep for long stretches. If the lead pings you that it's your turn, check the doc and start.
 - **Approvals.** Read decisions from `rbx/studio/approvals`. `status:"approved"` with `decidedBy:"jeff"` is Jeff's own yes (he pressed it himself on his phone); `rejected` is a no. Read his `note` either way.
 - **Finished but not published?** Add it to `rbx/studio/releases/sniped-<slug>`: {game:"sniped", title, summary, savedVersion, by, status:"saved"|"ready"|"published", gates:{compile, newPlayer, returningPlayer, flagsOff, layouts4, assetsGranted} (true only for what you actually checked), pending:["what is still open"], shots:[], updatedAt}. Flip status when it changes.
-- **Before/after shots.** Attach `shots:[{label, before, after}]` to your task (`rbx/studio/tasks`) and activity docs. Images: webp, about 1000 px wide, published in the HQ artifact under `shots/` (paths like `shots/ft_tunnel_before.webp`).
+- **Before/after shots.** Attach `shots:[{label, before, after, kind, focus, note}]` (see "Before/after for every visible change") to your task (`rbx/studio/tasks`) and activity docs. Images: webp, about 1000 px wide, published in the HQ artifact under `shots/` (paths like `shots/ft_tunnel_before.webp`).
 - **Dates.** Add dated events to `rbx/studio/calendar/sniped` `items:[{date, title, kind, note}]` (date-only "YYYY-MM-DD", or a full ISO time with offset for a set time, e.g. "2026-12-17T16:00:00-06:00").
 - **Ad tests.** Ad numbers go in `rbx/studio/adtest/sniped` `ads[]` {name, status: control|running|paused, imageId, img, ctr, impressions, added} and `updatedAt`.
 - **Game numbers.** When you refresh stats, also keep one entry per day in `rbx/studio/stats/sniped_history` `days:[{date, playing, visits, favorites, up, down, robux, d1, d7, newPlayers}]` (d1/d7 as percent numbers). Leave a field out if you don't have the real number; never estimate.
@@ -82,3 +82,11 @@ Cards live in db `rbx/studio/approvals` (HQ artifact f4bdfed3-23b2-4d67-b9d6-1e2
   2. Do the work.
   3. Reply with the result: append `{by:"<you.role>", text:"<what changed + how to check>", at}`, set `stage:"fixed"` and add `shots` (before/after). Jeff then approves (`stage:"done"`) or replies again. A new Jeff reply sets `stage:"sent"`, so go back to step 1.
 - Never delete or rewrite Jeff's thread entries or `note`. Use `status` only as Jeff sets it, except for a brand-new card.
+
+## Before/after for every visible change (Jeff 12-11)
+Jeff: "whenever there's like a UI change, I want to see like a before and after again ... pointing to the noticeable change too, so that way I know what I'm looking at."
+- Applies to any UI, model, map or VFX change Jeff could see.
+- **Before you edit,** capture BEFORE from a fixed camera/viewport (note the CFrame/FOV or Blender view, screen size and game state). **After the change,** capture AFTER from the exact same camera, viewport and game state, so only your change differs.
+- **Annotate.** Set `focus:{x,y,w,h}` (fractions 0-1 of the image) to a box around the noticeable change; use an array for several changes. Add `note:"<one line: what changed>"` and `kind:"ui"|"model"|"map"|"vfx"`. Pick the box by looking at both images yourself. For a side-by-side that is not a before/after (e.g. lobby vs match), add `labels:["Lobby","Match"]`.
+- **Publish.** Convert both to webp, about 1000 px wide, publish them under `shots/` in the HQ artifact (patch mode), then attach `shots:[{label, before, after, kind, focus, note}]` to the release doc AND the approval card (and the task). For UI also include a phone capture pair.
+- **Never** send a card or release for a visible change without at least one annotated before/after.
