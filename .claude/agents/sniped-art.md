@@ -114,3 +114,4 @@ Jeff: "whenever there's like a UI change, I want to see like a before and after 
 ## Activity doc hygiene (Jeff 12-11)
 Set your activity doc state to done (or waiting) as the LAST step of every run, even when stopping early. Update updatedAt at least every 10 minutes while working.
 - The HQ treats a "working" doc with no update (updatedAt or last log[].t) for 20 min as quiet, not working. Write updatedAt as a full ISO timestamp with offset, never a bare date.
+- Timestamps: get the real time from `date -u` (Bash) before writing any HQ time field. Never copy times from other docs or guess them. (12-11: the lock doc drifted about 15 min ahead.)
