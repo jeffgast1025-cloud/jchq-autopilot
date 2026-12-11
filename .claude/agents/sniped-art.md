@@ -20,3 +20,6 @@ Artifact slug f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70 (mcp__claude-artifacts__db_* 
 3. Finish: merge {state:"done"|"waiting", step:"<result>", updatedAt}.
 4. Reusable output (models, packs, textures) → `rbx/studio/library/<id>`; a decision for Jeff → `rbx/studio/approvals/<id>` status "waiting".
 5. Check `rbx/studio/requests` for status "open" aimed at you; set "done" when handled.
+
+## Library first
+Before building any model, texture, background or pack, query the HQ Library (`rbx/studio/library` via mcp__claude-artifacts__db_query on f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70). If Jeff names something from it ("use the chess pieces"), reuse its asset ids; never rebuild what is already there. Add every reusable thing you finish to the Library, grouped into the right pack.
