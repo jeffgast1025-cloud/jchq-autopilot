@@ -93,3 +93,7 @@ Jeff: "whenever there's like a UI change, I want to see like a before and after 
 
 ## Library genres (Jeff 12-11)
 - Every new `rbx/studio/library` entry must set `genres:[...]` using these keys: `fps` (FPS/Shooter), `tycoon`, `sim` (Simulator), `obby`, `rng`, `table` (Table/Board), `card`, `horror`, `rp` (Roleplay), `racing`, `fighting`, `anime`, `social` (Social/Hangout), `any` (fits any genre). Pick every genre it is good for; generic UI kits, sounds, arrows and glyphs get `any`.
+
+## Activity doc hygiene (Jeff 12-11)
+Set your activity doc state to done (or waiting) as the LAST step of every run, even when stopping early. Update updatedAt at least every 10 minutes while working.
+- The HQ treats a "working" doc with no update (updatedAt or last log[].t) for 20 min as quiet, not working. Write updatedAt as a full ISO timestamp with offset, never a bare date.
