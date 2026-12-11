@@ -95,3 +95,5 @@ When an agent tells you "Studio free, handed to <agent>", ping that agent at onc
 - Main window lock: rbx/studio/studiolock/sniped. Edit-mode work needs no lock; only Play blocks do.
 - A second QA window (rbx/studio/studiolock/sniped-qa) is for scout.qa and long Play tests. If your task needs a long Play session, ask the lead for the QA window.
 - Studio ids can change after a plugin reload. Each lock doc (rbx/studio/studiolock/sniped and sniped-qa) stores the window's current studioId. Read it, confirm with list_roblox_studios, and never use the other window's id.
+
+- UPDATE 12-11: one account can only hold the SNIPED Team Create session in ONE Studio window (opening it in a second window kicks the first). Use whichever SNIPED instance list_roblox_studios shows; never call open_place on SNIPED yourself. The QA window is paused until it can run a downloaded copy.
