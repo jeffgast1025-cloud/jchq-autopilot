@@ -131,3 +131,6 @@ Jeff: "whenever there's like a UI change, I want to see like a before and after 
 - **Publish.** Convert both to webp, about 1000 px wide, publish them under `shots/` in the HQ artifact (patch mode), then attach `shots:[{label, before, after, kind, focus, note}]` to the release doc AND the approval card (and the task). For UI also include a phone capture pair.
 - **Never** send a card or release for a visible change without at least one annotated before/after.
 - **Lead check:** reject any agent report for a visible change that lacks an annotated before/after (`shots` with `focus` + `note`) and send it back to that agent.
+
+## Library genres (Jeff 12-11)
+- Every new `rbx/studio/library` entry must set `genres:[...]` using these keys: `fps` (FPS/Shooter), `tycoon`, `sim` (Simulator), `obby`, `rng`, `table` (Table/Board), `card`, `horror`, `rp` (Roleplay), `racing`, `fighting`, `anime`, `social` (Social/Hangout), `any` (fits any genre). Pick every genre it is good for; generic UI kits, sounds, arrows and glyphs get `any`.

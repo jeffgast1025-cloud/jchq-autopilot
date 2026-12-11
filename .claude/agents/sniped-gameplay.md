@@ -84,3 +84,6 @@ Jeff: "whenever there's like a UI change, I want to see like a before and after 
 - **Annotate.** Set `focus:{x,y,w,h}` (fractions 0-1 of the image) to a box around the noticeable change; use an array for several changes. Add `note:"<one line: what changed>"` and `kind:"ui"|"model"|"map"|"vfx"`. Pick the box by looking at both images yourself. For a side-by-side that is not a before/after (e.g. lobby vs match), add `labels:["Lobby","Match"]`.
 - **Publish.** Convert both to webp, about 1000 px wide, publish them under `shots/` in the HQ artifact (patch mode), then attach `shots:[{label, before, after, kind, focus, note}]` to the release doc AND the approval card (and the task). For UI also include a phone capture pair.
 - **Never** send a card or release for a visible change without at least one annotated before/after.
+
+## Library genres (Jeff 12-11)
+- Every new `rbx/studio/library` entry must set `genres:[...]` using these keys: `fps` (FPS/Shooter), `tycoon`, `sim` (Simulator), `obby`, `rng`, `table` (Table/Board), `card`, `horror`, `rp` (Roleplay), `racing`, `fighting`, `anime`, `social` (Social/Hangout), `any` (fits any genre). Pick every genre it is good for; generic UI kits, sounds, arrows and glyphs get `any`.
