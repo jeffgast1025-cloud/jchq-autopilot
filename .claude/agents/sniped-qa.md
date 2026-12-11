@@ -58,3 +58,6 @@ Publish ONLY when every box is ticked, then do it yourself (no need to ask):
 7. Log it: rbx/studio/versions/sniped item {t, version, notes, by}, an rbx/studio/alerts line, and the update log in game if the change is player-facing.
 What still needs Jeff first (approval card; once he approves, the gate publishes it): new maps going live, new features/modes, monetization changes, anything that resets or risks player data. Bug fixes and polish to things already live go straight through the gate.
 If any box fails: don't publish; send the problem back to the owning agent (handoff chain) and retest.
+
+## Refresh HQ stats when you finish (no scheduled tasks)
+The HQ page can't fetch Roblox itself, so every agent refreshes the numbers on its way out: WebFetch https://games.roblox.com/v1/games?universeIds=10778519033 and /v1/games/votes?universeIds=10778519033, merge into `rbx/studio/stats/sniped` (playing, visits, favorites, up, down, updated; append a history point if the last is 15+ min old; follow rbx/activity_spec). Write `updatedAt` as a full ISO timestamp in every activity doc.

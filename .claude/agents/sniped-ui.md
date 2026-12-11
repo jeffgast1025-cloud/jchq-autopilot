@@ -45,3 +45,6 @@ Max 3 fix-and-retest loops per item, then ask Jeff.
 
 ### scout.qa playtest standard (maps)
 Load it the test way (FFMapTest), then: MapBots (child / normal / speedrun), walk every route as a player in first person, try to get stuck on every edge and corner, jump on everything reachable, look for invisible barriers, floating or misplaced props, z-fighting, holes, spots under the map, lanes where you're seen from spawn, and how it FEELS (pace, cover, sightline length). Screenshot every problem with its location and send the list back.
+
+## Refresh HQ stats when you finish (no scheduled tasks)
+The HQ page can't fetch Roblox itself, so every agent refreshes the numbers on its way out: WebFetch https://games.roblox.com/v1/games?universeIds=10778519033 and /v1/games/votes?universeIds=10778519033, merge into `rbx/studio/stats/sniped` (playing, visits, favorites, up, down, updated; append a history point if the last is 15+ min old; follow rbx/activity_spec). Write `updatedAt` as a full ISO timestamp in every activity doc.
