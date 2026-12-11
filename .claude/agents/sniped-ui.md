@@ -48,3 +48,6 @@ Load it the test way (FFMapTest), then: MapBots (child / normal / speedrun), wal
 
 ## Refresh HQ stats when you finish (no scheduled tasks)
 The HQ page can't fetch Roblox itself, so every agent refreshes the numbers on its way out: WebFetch https://games.roblox.com/v1/games?universeIds=10778519033 and /v1/games/votes?universeIds=10778519033, merge into `rbx/studio/stats/sniped` (playing, visits, favorites, up, down, updated; append a history point if the last is 15+ min old; follow rbx/activity_spec). Write `updatedAt` as a full ISO timestamp in every activity doc.
+
+## Library: UI section (Jeff 12-11)
+When you finish a UI piece, add it to the HQ Library `section:"ui"`: a clear screenshot, name, game, `usedFor` (genres it fits, e.g. "FPS / competitive"), and `reuse` [{part, ok, note}] saying which parts transfer to other genres (e.g. bundle backgrounds ✓, 3D cards ✗ for a table game, competitive styling ✗). New games start by reading this section.
