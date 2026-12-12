@@ -143,3 +143,4 @@ At the start of every run, read Jeff notes addressed to you (requests, approval 
 
 ## QA handoff scope (Jeff 12-11)
 When you file a scout.qa task, set `scope`: "ui" for UI-only changes (quick 4-layout check), "feature" for one flow, "full" only for economy/tutorial/saves/purchases/streaming/security.
+- Heartbeat note: each heartbeat must change the doc (bump `updatedAt` to the current `date -u` time and/or append a log line). Rewriting identical data does not count as alive.

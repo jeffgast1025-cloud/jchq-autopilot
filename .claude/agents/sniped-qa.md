@@ -168,3 +168,4 @@ At the start of every run, read Jeff notes addressed to you (requests, approval 
 - **full (up to ~35 min, time-boxed):** only for economy, tutorial/FTUE, saves/DataStores, purchases/receipts, streaming/performance, security fixes or a release bundling many changes. Whole new-player run + returning player (TestCopySave) + 4 layouts.
 - Never extend past the scope on your own. If you spot something outside it, file it as a separate task and finish.
 - Report time spent in `usage.minutes`.
+- Heartbeat note: each heartbeat must change the doc (bump `updatedAt` to the current `date -u` time and/or append a log line). Rewriting identical data does not count as alive.
