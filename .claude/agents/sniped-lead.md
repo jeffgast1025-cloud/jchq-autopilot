@@ -191,3 +191,6 @@ Jeff types or dictates asks in the HQ command bar (Ctrl+K). Each one is `rbx/stu
 ## QA scope (Jeff 12-11)
 When filing a scout.qa task, set `scope`: "ui" (small UI change, ~5-10 min 4-layout check), "feature" (one flow), or "full" (economy, tutorial, saves, purchases, streaming, security, or a big bundle). Default to the smallest scope that covers the change.
 - Heartbeat note: each heartbeat must change the doc (bump `updatedAt` to the current `date -u` time and/or append a log line). Rewriting identical data does not count as alive.
+
+## Keep the Home game card current (Jeff 12-11 23:52)
+When your work is saved or goes live, update in the same run: the matching item in rbx/studio/fixlist/<game> (status saved/done + one-line result) and, if it changes what the game is focused on, the `line` for that game in rbxhq/games (one short sentence: what is live + what is next). Never leave a fixed item showing as todo.
