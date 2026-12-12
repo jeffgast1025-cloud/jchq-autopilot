@@ -124,3 +124,10 @@ Jeff: "whenever there's like a UI change, I want to see like a before and after 
 Set your activity doc state to done (or waiting) as the LAST step of every run, even when stopping early. Update updatedAt at least every 10 minutes while working.
 - The HQ treats a "working" doc with no update (updatedAt or last log[].t) for 20 min as quiet, not working. Write updatedAt as a full ISO timestamp with offset, never a bare date.
 - Timestamps: get the real time from `date -u` (Bash) before writing any HQ time field. Never copy times from other docs or guess them. (12-11: the lock doc drifted about 15 min ahead.)
+
+## 5. Fix list (every run, Jeff 12-11)
+Every run ends by regenerating `rbx/studio/fixlist/sniped` (set the whole doc; db_get first for ifVersion): {updatedAt, focus, apiStatus, items:[{rank, metric, value, benchmark, status:"red|amber|green|early", cause, fix, owner, effort:"S|M|L", impact, taskId}]}.
+- While statsFocus is "ads": rank ad metrics first (CTR, creative test progress toward 5,000 imp each, click to play, cost per click, ad plays), then Creator Hub metrics (session, Home play-through, D1/D7, payer rate, likes) with status "early". Mode "all": rank everything by severity vs benchmark.
+- red/amber = misses benchmark with enough data; green = meets it; early = too few players/days or not readable yet.
+- Every non-early item links a `taskId` in `rbx/studio/tasks`; file tasks for the top 3 unless one is already open. Never invent a number; unreadable = say so in value.
+- Analytics Query API (base https://apis.roblox.com/analytics-query-api/, POST v1/universes/10778519033/metrics, x-api-key or open_cloud_invoke scope `universe.analytics:read`; metrics like ForwardD1Retention, ForwardD7Retention, AverageSessionLengthMinutes, DailyRevenue, PayingUsersCVR, RFYPlayThroughRate, SponsoredAdsClicks/Impressions/SpendUsd, Funnel*). Try it once per run; if denied for scope (12-11: not granted), do not retry, note it in `apiStatus`, and read Creator Hub in the browser instead. Jeff must enable `universe.analytics:read` in Assistant Settings, MCP Permissions.

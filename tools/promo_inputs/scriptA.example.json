@@ -1,0 +1,21 @@
+{
+  "title": "Script A - Finding Roblox games that are ACTUALLY fun",
+  "template": "sniped_fastcut_16s",
+  "clips": {
+    "hook": {"file": "hook.mp4", "ss": 0.0},
+    "scope": {"file": "scope.mp4"},
+    "hit": {"file": "PLACEHOLDER", "placeholder": "[JEFF] kill feed"},
+    "montage": ["map1.mp4", "map2.mp4"],
+    "endcard": {"file": "endcard_bg.mp4"}
+  },
+  "captions": [
+    {"t": 0.0, "text": "Finding"},
+    {"t": 0.4, "text": "ROBLOX", "color": "red"},
+    {"t": 0.8, "text": "games"},
+    {"t": 1.2, "text": "that are"},
+    {"t": 1.6, "text": "ACTUALLY", "color": "green"},
+    {"t": 2.2, "text": "fun."}
+  ],
+  "icon": "icon.png",
+  "music": null
+}

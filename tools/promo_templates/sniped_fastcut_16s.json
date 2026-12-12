@@ -1,0 +1,40 @@
+{
+  "name": "sniped_fastcut_16s",
+  "source": "SNIPED - TikTok fast-cut style study (12-11), ambulance ref",
+  "size": [1080, 1920],
+  "fps": 30,
+  "duration": 16.0,
+  "caption": {
+    "font": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+    "size": 150,
+    "y_frac": 0.42,
+    "border": 12,
+    "default_color": "white",
+    "colors": {"red": "0xFF3B30", "green": "0x34E26B", "yellow": "0xFFD60A", "white": "white"}
+  },
+  "shots": [
+    {"id": "hook",    "role": "hook",   "start": 0.0,  "end": 2.6},
+    {"id": "scope",   "role": "snipe",  "start": 2.6,  "end": 4.0},
+    {"id": "hit",     "role": "snipe",  "start": 4.0,  "end": 5.5},
+    {"id": "noscope", "role": "kill",   "start": 5.5,  "end": 6.6},
+    {"id": "knife",   "role": "kill",   "start": 6.6,  "end": 7.7},
+    {"id": "slide",   "role": "move",   "start": 7.7,  "end": 8.7},
+    {"id": "fast1",   "role": "move",   "start": 8.7,  "end": 9.3},
+    {"id": "fast2",   "role": "move",   "start": 9.3,  "end": 9.9},
+    {"id": "fast3",   "role": "move",   "start": 9.9,  "end": 10.5},
+    {"id": "fast4",   "role": "move",   "start": 10.5, "end": 11.0},
+    {"id": "fast5",   "role": "move",   "start": 11.0, "end": 11.5},
+    {"montage": true, "role": "map", "start": 11.5, "end": 14.0, "cut": 0.25},
+    {"id": "endcard", "role": "endcard", "start": 14.0, "end": 16.0}
+  ],
+  "sfx": {
+    "hit_at": [0.0],
+    "whoosh_on_cuts_from": 2.6,
+    "riser": [11.0, 14.0],
+    "silence_before_reveal": [13.85, 14.0],
+    "reveal_hit_at": 14.0,
+    "tick_on_keywords": true,
+    "gain_db": {"hit": -3, "whoosh": -9, "riser": -14, "tick": -14}
+  },
+  "endcard": {"title": "SNIPED", "sub": "FREE ON ROBLOX", "title_at": 14.0, "sub_at": 15.0, "blur": 30}
+}
