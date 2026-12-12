@@ -62,6 +62,17 @@ If any box fails: don't publish; send the problem back to the owning agent (hand
 ## Refresh HQ stats when you finish (no scheduled tasks)
 The HQ page can't fetch Roblox itself, so every agent refreshes the numbers on its way out: WebFetch https://games.roblox.com/v1/games?universeIds=10778519033 and /v1/games/votes?universeIds=10778519033, merge into `rbx/studio/stats/sniped` (playing, visits, favorites, up, down, updated; append a history point if the last is 15+ min old; follow rbx/activity_spec). Write `updatedAt` as a full ISO timestamp in every activity doc.
 
+## Market scout (Jeff 12-11, no scheduled tasks)
+Feeds the HQ "What's rising on Roblox" page (helps pick the next game; a table game is the likely next one if SNIPED isn't on Home recommendations by ~Dec 15).
+- When: any agent run where `rbx/market/summary.at` is more than 6 h old (db_get it first). Aim for one snapshot a day around the same hour (00:00-02:00 UTC, first one was 00:35 UTC) so "vs yesterday" compares like with like; a run at another hour is still fine.
+- How: read `tools/market_snapshot.js`; in the built-in browser (mcp__remote-devices__Claude_Browser__javascript_tool, tabId tab-1, a signed-in roblox.com tab) run the whole file plus `JCM.start({at:'<date -u +%Y-%m-%dT%H:%M:%SZ>'})`, then poll `({s:JCM.status, n:JCM.note, r:JCM.result, e:JCM.error})` every ~30 s until s is "done" (~2 min; games.roblox.com rate-limits to ~10 calls/min, the script waits). Read only: GET requests to public Roblox APIs, nothing else.
+- Write (HQ artifact f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70, db_write, one call at a time):
+  1. `rbx/market/<JCM.result.key>` op set = `JCM.json('snap')` (~30 KB).
+  2. `rbx/market/summary` op set with ifVersion = `JCM.json('summary')` (~15-20 KB).
+  3. `rbx/market/games` op merge with ifVersion = `JCM.json('catalog')`, only if its `games` is not empty; then run `JCM.catalogDone()`.
+- History for the % changes lives in that tab's localStorage (`jcm:hist`). If `JCM.result.hist` shows only today's entry but older `rbx/market/snap-*` docs exist, the history was wiped: say so in your report, don't rebuild it by hand.
+- Keep it short: never paste the snapshot JSON into chat or other docs. Trim nothing by hand; the script already caps sizes.
+
 ## Library: UI section (Jeff 12-11)
 When you finish a UI piece, add it to the HQ Library `section:"ui"`: a clear screenshot, name, game, `usedFor` (genres it fits, e.g. "FPS / competitive"), and `reuse` [{part, ok, note}] saying which parts transfer to other genres (e.g. bundle backgrounds ✓, 3D cards ✗ for a table game, competitive styling ✗). New games start by reading this section.
 

@@ -1,0 +1,420 @@
+// Jeff Creates HQ - Market scout snapshot (browser-console JS, READ ONLY on Roblox).
+//
+// HOW TO RUN (agents: see "Market scout" in .claude/agents/sniped-lead.md)
+// 1. Built-in browser, signed-in roblox tab (tab-1 on create.roblox.com):
+//    mcp__remote-devices__Claude_Browser__javascript_tool  text = this whole file + "\nJCM.start({at:'<date -u +%Y-%m-%dT%H:%M:%SZ>'})"
+// 2. Poll every ~30 s:  ({s:JCM.status, n:JCM.note, r:JCM.result, e:JCM.error})   until s is 'done' (~2 min:
+//    games.roblox.com allows only ~10 calls/min, the script waits it out). JCM.result is a short report.
+// 3. Write to the HQ database (artifact f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70, mcp__claude-artifacts__db_write):
+//    JCM.json('snap')     -> rbx/market/snap-<yyyymmddHH>   op "set" (new doc, no ifVersion)        ~30 KB
+//    JCM.json('catalog')  -> rbx/market/games               op "merge" + ifVersion (no ifVersion if it does not exist)
+//                            = name/genre/icon of games the summary shows, new or changed only (~0-5 KB);
+//                            skip the write when its games:{} is empty; after a successful write call JCM.catalogDone()
+//    JCM.json('summary')  -> rbx/market/summary             op "set" + ifVersion                    ~15 KB
+//
+// DOC SHAPES
+//   snap:    {at, v:2, chartNames:{sortId:name}, charts:{sortId:[universeId,...]} (rank = index+1; 6 core charts top 100,
+//             other charts top 15), fields:['playing','visits','fav','up','down'],
+//             games:{universeId:[...values in fields order]} (games on the 6 core charts), catalog:'rbx/market/games', meta}
+//            Names/genre/icon are NOT in the snap (relay size); they are in the summary cards and in the lazy catalog.
+//   games:   {iconPre, iconSuf, fields:['name','genre','created','updated','icon'],
+//             games:{universeId:[name, 'L1/L2', 'yyyy-mm-dd', 'yyyy-mm-dd', iconHash]}}
+//            icon URL = iconPre + iconHash + iconSuf
+//   summary: see docs/market-page-spec.md
+//
+// History for "vs yesterday / last week" lives in this tab's localStorage (jcm:hist, compact: playing + core ranks,
+// 15 days), so old snapshots never need to be relayed back. If it was wiped, rebuild from the DB: for the ~24 h and
+// ~7 d old snap docs, JCM.seed({at, games:{id:{playing}}, charts}) (convert arrays: playing = games[id][0]).
+//
+// ENDPOINTS (all GET, credentials:'include'; they are public, the cookie only helps rate limits)
+//   apis.roblox.com/explore-api/v1/get-sorts?sessionId=<uuid>&device=computer&country=all[&sortsPageToken=<next>]
+//       -> {sorts:[{sortId, sortDisplayName, contentType:'Games', games:[{universeId, name, playerCount,
+//          totalUpVotes, totalDownVotes, genreL1, rootPlaceId, isSponsored}]}], nextSortsPageToken}
+//          5 pages, ~29 sorts, games inline (<=100 per sort). get-sort-content is not needed.
+//   games.roblox.com/v1/games?universeIds=<=50 ids  -> playing, visits, favoritedCount, genre_l1, genre_l2, created, updated
+//       (100 ids -> 400; ~10 calls/min then 429)
+//   thumbnails.roblox.com/v1/games/icons?universeIds=<=100 ids&size=150x150&format=Webp&returnPolicy=PlaceHolder&isCircular=false
+//   games.roblox.com/v1/games/votes?universeIds=..  (works, not needed: votes come with the sorts)
+
+(() => {
+  const CORE = ['top-trending', 'up-and-coming', 'top-playing-now', 'top-earning', 'top-rated', 'top-revisited'];
+  const CORE_NAMES = {
+    'top-trending': 'Trending', 'up-and-coming': 'Up and coming', 'top-playing-now': 'Most played',
+    'top-earning': 'Top earning', 'top-rated': 'Top rated', 'top-revisited': 'Top revisited',
+  };
+  const SKIP = new Set(['filters_v5', 'music-top-100', 'more-when-you-subscribe', 'try-voice-chat', 'learning-and-explore']);
+  const CORE_TOP = 100;   // games kept per core chart
+  const EXTRA_TOP = 15;   // games kept per other chart (Trending in <genre>, Most popular, Fun with friends...)
+  const HIST_KEY = 'jcm:hist';
+  const MIN_PLAYING = 500;  // ignore tiny games for % jumps (noise)
+  // table / board / card games (not card-collecting sims): genre L2 'Board & Card Games' or one of these words
+  const TABLE_RE = /\b(chess|checkers|uno|poker|blackjack|dominoes|domino|ludo|monopoly|mahjong|bingo|8 ?ball|billiards|backgammon|connect ?4|tic ?tac ?toe|yahtzee|solitaire|spades|rummy|scrabble|go fish|jenga|air hockey|ping ?pong|table tennis|foosball|card game|board game|tabletop|crazy ?8|old maid|war card)\b/i;
+  const ICON_PRE = 'https://tr.rbxcdn.com/', ICON_SUF = '/150/150/Image/Webp/noFilter';
+  const iconHash = (u) => (u && u.startsWith(ICON_PRE) && u.endsWith(ICON_SUF) ? u.slice(ICON_PRE.length, -ICON_SUF.length) : u || null);
+  const CAT_KEY = 'jcm:cat';
+
+  const H = 3600e3;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // games.roblox.com allows only ~10 calls per minute per user: back off hard on 429
+  async function getJson(url, tries = 8) {
+    for (let i = 0; i < tries; i++) {
+      const r = await fetch(url, { credentials: 'include' });
+      if (r.ok) return r.json();
+      if (r.status === 429 || r.status >= 500) { JCM.note = `429, waiting ${Math.min(10 * (i + 1), 40)}s`; await sleep(Math.min(10e3 * (i + 1), 40e3)); continue; }
+      throw new Error(r.status + ' ' + url);
+    }
+    throw new Error('retries exhausted ' + url);
+  }
+  const pct = (a, b) => (b ? Math.round(((a - b) / b) * 1000) / 10 : null);
+  const day = (iso) => (iso ? iso.slice(0, 10) : null);
+  const keyOf = (at) => 'snap-' + at.replace(/[-:T]/g, '').slice(0, 10);
+  const isTable = (g) => /board & card/i.test(g.genre || '') || TABLE_RE.test(g.name || '');
+
+  function loadHist() { try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch { return []; } }
+  function saveHist(h) {
+    const cut = Date.now() - 15 * 24 * H;
+    h = h.filter((s) => Date.parse(s.at) > cut).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+    localStorage.setItem(HIST_KEY, JSON.stringify(h));
+    return h;
+  }
+  // compact copy for history: playing per game + core chart order
+  function compact(snap) {
+    const p = {};
+    for (const [id, g] of Object.entries(snap.games)) p[id] = g.playing;
+    const r = {};
+    for (const s of CORE) if (snap.charts[s]) r[s] = snap.charts[s];
+    return { at: snap.at, p, r };
+  }
+
+  let snapErrors = null;
+  async function snapshot(at) {
+    snapErrors = null;
+    const sid = crypto.randomUUID();
+    const base = `https://apis.roblox.com/explore-api/v1/get-sorts?sessionId=${sid}&device=computer&country=all`;
+    let tok = null, pages = 0; const sorts = [];
+    do {
+      const j = await getJson(base + (tok ? `&sortsPageToken=${encodeURIComponent(tok)}` : ''));
+      sorts.push(...(j.sorts || [])); tok = j.nextSortsPageToken; pages++;
+    } while (tok && pages < 12);
+
+    const charts = {}, names = {}, games = {};
+    const extraTop = EXTRA_TOP;
+    for (const s of sorts) {
+      if (SKIP.has(s.sortId) || s.contentType !== 'Games' || !(s.games || []).length) continue;
+      names[s.sortId] = s.sortDisplayName;
+      charts[s.sortId] = s.games.map((g) => g.universeId);
+      for (const g of s.games) if (!games[g.universeId]) games[g.universeId] = {
+        name: g.name, playing: g.playerCount, up: g.totalUpVotes, down: g.totalDownVotes, genre: g.genreL1 || '',
+      };
+    }
+    const trim = (n) => {
+      for (const k of Object.keys(charts)) charts[k] = charts[k].slice(0, CORE.includes(k) ? CORE_TOP : n);
+    };
+    trim(extraTop);
+    const keep = () => new Set(Object.values(charts).flat());
+    let ids = [...keep()];
+
+    for (let i = 0; i < ids.length; i += 50) {
+      let j = {};
+      try { j = await getJson(`https://games.roblox.com/v1/games?universeIds=${ids.slice(i, i + 50).join(',')}`); }
+      catch (e) { (snapErrors ||= []).push(String(e).slice(0, 80)); }
+      JCM.note = `details ${Math.min(i + 50, ids.length)}/${ids.length}`;
+      for (const d of j.data || []) {
+        const g = games[d.id]; if (!g) continue;
+        g.name = d.name; g.playing = d.playing ?? g.playing; g.visits = d.visits; g.fav = d.favoritedCount;
+        g.genre = [d.genre_l1, d.genre_l2].filter(Boolean).join('/') || g.genre;
+        g.created = day(d.created); g.updated = day(d.updated);
+      }
+      await sleep(4000);
+    }
+    for (let i = 0; i < ids.length; i += 100) {
+      const j = await getJson(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${ids.slice(i, i + 100).join(',')}&returnPolicy=PlaceHolder&size=150x150&format=Webp&isCircular=false`);
+      for (const t of j.data || []) if (games[t.targetId]) games[t.targetId].icon = t.imageUrl || null;
+    }
+
+    const build = () => {
+      const k = keep(); const gs = {};
+      for (const id of k) {
+        const g = games[id];
+        gs[id] = { name: g.name, playing: g.playing, visits: g.visits ?? null, fav: g.fav ?? null, up: g.up, down: g.down,
+          genre: g.genre, created: g.created ?? null, updated: g.updated ?? null, icon: g.icon ?? null };
+      }
+      return { at, chartNames: names, charts: { ...charts }, games: gs };
+    };
+    const snap = build();
+    snap.meta = { pages, sorts: Object.keys(charts).length, games: Object.keys(snap.games).length,
+      chartFormat: 'charts[sortId] = universeIds in rank order (rank = index + 1)', coreTop: CORE_TOP, extraTop,
+      missingDetails: Object.values(snap.games).filter((g) => g.visits == null).length, errors: snapErrors };
+    return snap;
+  }
+
+  // closest history entry to (now - targetH), within tolH
+  // ---- DB forms (kept small: everything written goes through an agent's tool call)
+  // rbx/market/snap-<yyyymmddHH>: time-varying numbers only (names/genre/icon: summary cards + lazy catalog)
+  // Only games on the 6 core charts get rows in the DB docs (the other charts keep their id lists); the in-browser
+  // summary still uses every game. Keeps snap ~30 KB.
+  const SNAP_FIELDS = ['playing', 'visits', 'fav', 'up', 'down'];
+  const CAT_FIELDS = ['name', 'genre', 'created', 'updated', 'icon'];
+  const coreGames = (snap) => { const c = new Set(CORE.flatMap((k) => snap.charts[k] || []).map(String));
+    return Object.entries(snap.games).filter(([id]) => c.has(id)); };
+  function dbSnap(snap) {
+    const games = {};
+    for (const [id, g] of coreGames(snap)) games[id] = SNAP_FIELDS.map((f) => g[f] ?? null);
+    return { at: snap.at, v: 2, chartNames: snap.chartNames, charts: snap.charts, fields: SNAP_FIELDS, games,
+      catalog: 'rbx/market/games', meta: snap.meta };
+  }
+  const catRow = (g) => [g.name, g.genre, g.created, g.updated, iconHash(g.icon)];
+  // rbx/market/games: {iconPre, iconSuf, fields, games:{id:[name, genre, created, updated, iconHash]}}; op "merge".
+  // Lazy on purpose (a full catalog is ~60 KB to relay): it holds every game the summary has ever shown
+  // (risingFastest, newOnCharts, topEarningRisers, tableGames), new or changed ones only.
+  // full=true: every core-chart game (~60 KB, op "set") - only if a page really needs names for all of them.
+  const summaryIds = (sum) => new Set([...sum.risingFastest, ...sum.newOnCharts, ...sum.topEarningRisers,
+    ...sum.genres.tableGames.list].map((c) => String(c.universeId)));
+  function catalogDelta(snap, full, sum) {
+    let known = {}; try { known = JSON.parse(localStorage.getItem(CAT_KEY) || '{}'); } catch {}
+    const games = {};
+    const want = full ? null : summaryIds(sum);
+    for (const [id, g] of Object.entries(snap.games)) {
+      if (want ? !want.has(id) : !coreGames(snap).some(([c]) => c === id)) continue;
+      const row = catRow(g);
+      if (full || known[id] !== JSON.stringify(row)) games[id] = row;
+    }
+    return { iconPre: ICON_PRE, iconSuf: ICON_SUF, fields: CAT_FIELDS, games };
+  }
+  function catalogDone(snap, written) {
+    let known = {}; try { known = JSON.parse(localStorage.getItem(CAT_KEY) || '{}'); } catch {}
+    for (const id of Object.keys(written.games)) known[id] = JSON.stringify(catRow(snap.games[id]));
+    localStorage.setItem(CAT_KEY, JSON.stringify(known));
+    return Object.keys(known).length;
+  }
+
+  // Summary as written to the DB: icons as hashes (summary.iconPre + icon + summary.iconSuf), and keys whose value is
+  // null, false, {} or [] are dropped (the page treats a missing key as null / false / empty).
+  function slim(summary) {
+    const strip = (v, k) => {
+      if (k === 'icon' && typeof v === 'string') return iconHash(v);
+      if (Array.isArray(v)) return v.map((x) => strip(x));
+      if (v && typeof v === 'object') {
+        const o = {};
+        for (const [kk, vv] of Object.entries(v)) {
+          const x = strip(vv, kk);
+          if (x === null || x === undefined || x === false) continue;
+          if (typeof x === 'object' && !Array.isArray(x) && !Object.keys(x).length) continue;
+          if (Array.isArray(x) && !x.length && kk !== 'risingFastest') continue;
+          o[kk] = x;
+        }
+        return o;
+      }
+      return v;
+    };
+    const g = summary.genres;
+    const out = strip({ ...summary, iconPre: ICON_PRE, iconSuf: ICON_SUF,
+      genres: { ...g, l1: g.l1.map(({ youngTop, ...e }) => e), l2: g.l2.slice(0, 12) } });
+    for (const e of [...out.genres.l1, ...out.genres.l2]) if (e.top) e.top = e.top.map(({ name, playing }) => ({ name, playing }));
+    return out;
+  }
+
+  function closest(hist, now, targetH, tolH) {
+    let best = null, bd = Infinity;
+    for (const s of hist) {
+      const d = Math.abs(now - Date.parse(s.at) - targetH * H);
+      if (d <= tolH * H && d < bd) { best = s; bd = d; }
+    }
+    return best;
+  }
+  const rankIn = (charts, sort, id) => { const i = (charts[sort] || []).indexOf(Number(id)); return i < 0 ? null : i + 1; };
+  const onCore = (r, id) => CORE.some((s) => (r[s] || []).includes(Number(id)));
+  const fmt = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(n));
+
+  function summarize(snap, hist) {
+    const now = Date.parse(snap.at);
+    const older = hist.filter((s) => s.at !== snap.at);
+    const d1 = closest(older, now, 24, 6);
+    const d7 = closest(older, now, 168, 30);
+    const week = older.filter((s) => now - Date.parse(s.at) <= 8.5 * 24 * H);
+    const oldest7 = d7 || week[0] || null; // fallback base for "new on charts"
+    const G = snap.games;
+    const likes = (g) => (g.up + g.down ? Math.round((g.up / (g.up + g.down)) * 100) : null);
+    const ageDays = (g) => (g.created ? Math.floor((now - Date.parse(g.created)) / (24 * H)) : null);
+    const coreIds = new Set(CORE.flatMap((s) => snap.charts[s] || []));
+    const allIds = Object.keys(G);
+    const baseline = !d1;
+
+    const card = (id) => {
+      const g = G[id];
+      const c = {
+        universeId: Number(id), name: g.name, icon: g.icon, genre: g.genre, playing: g.playing,
+        prevPlaying: d1 ? d1.p[id] ?? null : null, pct: null, pct7d: null,
+        likesPct: likes(g), ageDays: ageDays(g),
+        earningRank: rankIn(snap.charts, 'top-earning', id),
+        ranks: Object.fromEntries(CORE.map((s) => [s, rankIn(snap.charts, s, id)]).filter((x) => x[1])),
+        rankMoves: {}, newOnCharts: false, isTable: isTable(g),
+        spark: [...week.filter((s) => s.p[id] != null).map((s) => s.p[id]), g.playing].slice(-14),
+        why: [],
+      };
+      if (d1 && c.prevPlaying) c.pct = pct(g.playing, c.prevPlaying);
+      if (d7 && d7.p[id]) c.pct7d = pct(g.playing, d7.p[id]);
+      if (d1) for (const s of CORE) {
+        const a = rankIn(snap.charts, s, id), b = rankIn(d1.r, s, id);
+        if (a && b && b - a > 0) c.rankMoves[s] = b - a;
+        else if (a && !b) c.rankMoves[s] = 'new';
+      }
+      if (oldest7 && coreIds.has(Number(id)) && !onCore(oldest7.r, id)) c.newOnCharts = true;
+      // why chips, strongest first
+      const moves = Object.entries(c.rankMoves).filter(([, v]) => v !== 'new').sort((a, b) => b[1] - a[1]);
+      for (const [s, v] of moves.slice(0, 2)) c.why.push({ kind: 'rank', text: `Up ${v} on ${CORE_NAMES[s]}` });
+      if (c.pct7d != null && c.pct7d > 10) c.why.push({ kind: 'week', text: `+${Math.round(c.pct7d)}% on last week` });
+      if (c.newOnCharts) c.why.push({ kind: 'new', text: 'New on the charts' });
+      if (baseline) {
+        for (const s of ['top-trending', 'up-and-coming']) if (c.ranks[s]) c.why.push({ kind: 'rank', text: `#${c.ranks[s]} on ${CORE_NAMES[s]}` });
+        if (c.ageDays != null && c.ageDays <= 30) c.why.push({ kind: 'new', text: `New game (${c.ageDays}d old)` });
+      }
+      if (c.likesPct != null && c.likesPct >= 85) c.why.push({ kind: 'likes', text: `${c.likesPct}% likes` });
+      if (c.earningRank) c.why.push({ kind: 'earning', text: `#${c.earningRank} top earning` });
+      if (c.isTable) c.why.push({ kind: 'table', text: 'Table game' });
+      return c;
+    };
+
+    // ---- rising fastest
+    let rising;
+    if (!baseline) {
+      rising = allIds.filter((id) => d1.p[id] && G[id].playing >= MIN_PLAYING && G[id].playing > d1.p[id])
+        .map(card).sort((a, b) => b.pct - a.pct).slice(0, 12);
+    } else {
+      // first run: Top Trending order, young games first among equals; % fields stay null
+      rising = (snap.charts['top-trending'] || []).slice(0, 12).map(String).map(card);
+    }
+
+    // ---- KPIs
+    const risingCount = d1 ? allIds.filter((id) => d1.p[id] && G[id].playing > d1.p[id]).length : null;
+    const jumps = d1 ? allIds.filter((id) => d1.p[id] >= MIN_PLAYING / 2 && G[id].playing >= MIN_PLAYING)
+      .map((id) => ({ id, p: pct(G[id].playing, d1.p[id]) })).sort((a, b) => b.p - a.p) : [];
+    const newIds = oldest7 ? [...coreIds].filter((id) => !onCore(oldest7.r, id)) : null;
+    const kpis = {
+      risingSinceYesterday: risingCount,
+      biggestJump: jumps[0] ? { pct: jumps[0].p, universeId: Number(jumps[0].id), name: G[jumps[0].id].name } : null,
+      newOnCharts7d: newIds ? newIds.length : null,
+      gamesOnCharts: coreIds.size, chartsCount: CORE.length,
+      gamesTracked: allIds.length, chartsTracked: Object.keys(snap.charts).length,
+      totalPlayingTracked: allIds.reduce((a, id) => a + (G[id].playing || 0), 0),
+    };
+
+    // ---- new on charts (7 d), or on day 1: games under 14 days old already on a core chart
+    const newOnCharts = (newIds
+      ? newIds.map(String)
+      : [...coreIds].map(String).filter((id) => (ageDays(G[id]) ?? 999) <= 14))
+      .map(card).sort((a, b) => b.playing - a.playing).slice(0, 8)
+      .map(({ spark, ...c }) => c);
+
+    // ---- top earning risers: best rank gain on Top earning, day 1: youngest top earners
+    const te = (snap.charts['top-earning'] || []).map(String);
+    let topEarningRisers;
+    if (d1) {
+      topEarningRisers = te.map((id) => ({ id, a: rankIn(snap.charts, 'top-earning', id), b: rankIn(d1.r, 'top-earning', id) }))
+        .map((x) => ({ ...x, gain: x.b ? x.b - x.a : 100 - x.a + 1 }))
+        .filter((x) => x.gain > 0).sort((a, b) => b.gain - a.gain).slice(0, 8)
+        .map((x) => ({ ...card(x.id), rankGain: x.gain, wasRank: x.b }));
+    } else {
+      topEarningRisers = te.filter((id) => (ageDays(G[id]) ?? 999) <= 60).slice(0, 8).map(card);
+    }
+    topEarningRisers = topEarningRisers.map(({ spark, ...c }) => c);
+
+    // ---- genres
+    const total = kpis.totalPlayingTracked || 1;
+    const agg = (keyFn) => {
+      const m = {};
+      for (const id of allIds) {
+        const g = G[id]; const k = keyFn(g); if (!k) continue;
+        const e = (m[k] ||= { genre: k, games: 0, playing: 0, prev: 0, prevPlaying: 0, onCore: 0, strong: 0, top: [],
+          young: 0, youngPlaying: 0, vets: 0, youngTop: null });
+        e.games++; e.playing += g.playing || 0;
+        const age = ageDays(g) ?? 9999;
+        if (age <= 60 && g.playing >= 3000) { e.young++; e.youngPlaying += g.playing; if (!e.youngTop || g.playing > e.youngTop.playing) e.youngTop = { name: g.name, playing: g.playing, ageDays: age }; }
+        if (age > 180 && g.playing >= 10000) e.vets++;
+        if (coreIds.has(Number(id))) e.onCore++;
+        if ((g.playing || 0) >= 10000) e.strong++;
+        if (d1 && d1.p[id]) { e.prev++; e.prevPlaying += d1.p[id]; e._now = (e._now || 0) + g.playing; }
+        e.top.push([g.playing, g.name, Number(id)]);
+      }
+      return Object.values(m).map((e) => ({
+        genre: e.genre, games: e.games, onCoreCharts: e.onCore, strongGames: e.strong, playing: e.playing,
+        sharePct: Math.round((e.playing / total) * 1000) / 10,
+        pctVsYesterday: e.prev ? pct(e._now, e.prevPlaying) : null,
+        avgPlaying: Math.round(e.playing / e.games),
+        young: e.young, youngPlaying: e.youngPlaying, vets: e.vets, youngTop: e.youngTop,
+        top: e.top.sort((a, b) => b[0] - a[0]).slice(0, 1).map(([p, n, id]) => ({ name: n, playing: p, universeId: id })),
+      })).sort((a, b) => b.playing - a.playing);
+    };
+    const l1 = agg((g) => (g.genre || '').split('/')[0] || 'Unlabeled');
+    const l2 = agg((g) => g.genre || 'Unlabeled');
+    const tableIds = allIds.filter((id) => isTable(G[id]));
+    const tablePlaying = tableIds.reduce((a, id) => a + G[id].playing, 0);
+    const tablePrev = d1 ? tableIds.filter((id) => d1.p[id]).reduce((a, id) => a + d1.p[id], 0) : 0;
+    const tableNow = d1 ? tableIds.filter((id) => d1.p[id]).reduce((a, id) => a + G[id].playing, 0) : 0;
+    const tableGames = {
+      games: tableIds.length, playing: tablePlaying, sharePct: Math.round((tablePlaying / total) * 1000) / 10,
+      pctVsYesterday: d1 && tablePrev ? pct(tableNow, tablePrev) : null,
+      list: tableIds.map((id) => card(id)).sort((a, b) => b.playing - a.playing).slice(0, 8)
+        .map(({ spark, why, ...c }) => c),
+      rule: "genre 'Strategy/Board & Card Games' or a table/board/card word in the name",
+    };
+
+    // ---- opportunity notes: rising demand, few strong games
+    // opportunity = sub-genres where NEW games (<= 60 d) are winning players and few established hits (> 180 d, 10K+) block the way
+    const notes = [];
+    const l2c = l2.filter((e) => e.genre.includes('/') && e.genre.split('/')[1]);
+    const opp = l2c.filter((e) => e.young >= 1 && e.vets <= 2).sort((a, b) => b.youngPlaying - a.youngPlaying).slice(0, 3);
+    for (const e of opp) notes.push(`${e.genre}: ${e.young} new game${e.young > 1 ? 's' : ''} (<60d) pulling ${fmt(e.youngPlaying)} playing, ${e.vets ? `only ${e.vets} established hit${e.vets === 1 ? '' : 's'}` : 'no established hits'}` +
+      (e.pctVsYesterday != null ? `, ${e.pctVsYesterday >= 0 ? '+' : ''}${e.pctVsYesterday}% vs yesterday` : '') + ` (best new: ${e.youngTop.name} ${fmt(e.youngTop.playing)}, ${e.youngTop.ageDays}d old).`);
+    const hot = l2c.filter((e) => e.pctVsYesterday != null && e.games >= 3).sort((a, b) => b.pctVsYesterday - a.pctVsYesterday)[0];
+    if (hot) notes.push(`Fastest-growing sub-genre: ${hot.genre} ${hot.pctVsYesterday >= 0 ? '+' : ''}${hot.pctVsYesterday}% vs yesterday across ${hot.games} games.`);
+    const tl = tableGames.list;
+    notes.push(`Table games: ${tableGames.games} on the charts, ${fmt(tablePlaying)} playing (${tableGames.sharePct}% share)` +
+      (tl[0] ? `; biggest: ${tl.slice(0, 3).map((c) => `${c.name} ${fmt(c.playing)}`).join(', ')}` : '') +
+      (tableGames.pctVsYesterday != null ? `; ${tableGames.pctVsYesterday >= 0 ? '+' : ''}${tableGames.pctVsYesterday}% vs yesterday.` : '.'));
+
+    return {
+      at: snap.at, snapKey: keyOf(snap.at),
+      compare: { yesterday: d1 ? d1.at : null, lastWeek: d7 ? d7.at : null, snapshotsInHistory: hist.length },
+      mode: baseline ? 'baseline' : 'trend',
+      status: baseline ? 'First snapshot: trend starts tomorrow. Vs-yesterday fields are null; Rising fastest shows Top Trending order for now.' : null,
+      kpis, risingFastest: rising, newOnCharts, topEarningRisers,
+      genres: { l1, l2: l2.slice(0, 20), tableGames }, opportunityNotes: notes.slice(0, 5),
+      chartNames: CORE_NAMES,
+    };
+  }
+
+  window.JCM = {
+    last: null,
+    async run(opts = {}) {
+      const at = opts.at || new Date().toISOString().slice(0, 19) + 'Z';
+      return this.finish(await snapshot(at));
+    },
+    // post-fetch part of run(): history, summary and the DB bodies (also re-usable on JCM.last.snap)
+    finish(snap) {
+      const at = snap.at;
+      let hist = loadHist().filter((s) => s.at !== at);
+      hist.push(compact(snap));
+      hist = saveHist(hist);
+      const summary = summarize(snap, hist);
+      this.last = { snap, summary };
+      this.db = { snap: dbSnap(snap), catalog: catalogDelta(snap, false, summary), catalogFull: catalogDelta(snap, true), summary: slim(summary) };
+      const len = (k) => JSON.stringify(this.db[k]).length;
+      return { key: keyOf(at), at, snapBytes: len('snap'), catalogDeltaGames: Object.keys(this.db.catalog.games).length,
+        catalogBytes: len('catalog'), summaryBytes: len('summary'), games: snap.meta.games, sorts: snap.meta.sorts,
+        mode: summary.mode, kpis: summary.kpis, hist: hist.map((h) => h.at) };
+    },
+    note: '', status: 'idle', result: null, error: null,
+    // background run (takes ~2 min because of the games.roblox.com rate limit): JCM.start({at}); then poll JCM.status / JCM.note / JCM.result
+    start(opts) { this.status = 'running'; this.error = null; this.result = null;
+      this.run(opts).then((r) => { this.result = r; this.status = 'done'; }, (e) => { this.error = String(e); this.status = 'error'; });
+      return 'started'; },
+    // which: 'snap' | 'catalog' (delta, op merge) | 'catalogFull' (op set) | 'summary'
+    json(which) { return JSON.stringify(this.db[which]); },
+    // call after the catalog write succeeded, so the next delta only holds new/changed games
+    catalogDone() { return catalogDone(this.last.snap, this.db.catalog); },
+    seed(snap) { const h = loadHist().filter((s) => s.at !== snap.at); h.push(compact(snap)); return saveHist(h).map((s) => s.at); },
+    summarize, snapshot,
+  };
+  return 'JCM ready: await JCM.run({at})';
+})();

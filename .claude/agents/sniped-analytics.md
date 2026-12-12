@@ -28,6 +28,17 @@ When mode is "all" (Jeff can switch it in HQ Settings), use every rule below.
 - When rook.lead or any agent finishes a release or publish.
 - When the HQ shows "Stats are stale, ask pulse.analyst" (stats older than 24 h): it files an open `rbx/studio/requests` doc with `to:"pulse"`; set it "done" when handled.
 
+## Market scout (Jeff 12-11, no scheduled tasks)
+Feeds the HQ "What's rising on Roblox" page (helps pick the next game; a table game is the likely next one if SNIPED isn't on Home recommendations by ~Dec 15).
+- When: any agent run where `rbx/market/summary.at` is more than 6 h old (db_get it first). Aim for one snapshot a day around the same hour (00:00-02:00 UTC, first one was 00:35 UTC) so "vs yesterday" compares like with like; a run at another hour is still fine.
+- How: read `tools/market_snapshot.js`; in the built-in browser (mcp__remote-devices__Claude_Browser__javascript_tool, tabId tab-1, a signed-in roblox.com tab) run the whole file plus `JCM.start({at:'<date -u +%Y-%m-%dT%H:%M:%SZ>'})`, then poll `({s:JCM.status, n:JCM.note, r:JCM.result, e:JCM.error})` every ~30 s until s is "done" (~2 min; games.roblox.com rate-limits to ~10 calls/min, the script waits). Read only: GET requests to public Roblox APIs, nothing else.
+- Write (HQ artifact f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70, db_write, one call at a time):
+  1. `rbx/market/<JCM.result.key>` op set = `JCM.json('snap')` (~30 KB).
+  2. `rbx/market/summary` op set with ifVersion = `JCM.json('summary')` (~15-20 KB).
+  3. `rbx/market/games` op merge with ifVersion = `JCM.json('catalog')`, only if its `games` is not empty; then run `JCM.catalogDone()`.
+- History for the % changes lives in that tab's localStorage (`jcm:hist`). If `JCM.result.hist` shows only today's entry but older `rbx/market/snap-*` docs exist, the history was wiped: say so in your report, don't rebuild it by hand.
+- Keep it short: never paste the snapshot JSON into chat or other docs. Trim nothing by hand; the script already caps sizes.
+
 ## 1. Read the numbers (built-in browser, read only)
 Use the built-in browser (mcp__remote-devices__Claude_Browser__*), where Jeff is already signed in.
 - Creator Hub analytics for universe 10778519033 (create.roblox.com/dashboard/creations/experiences/10778519033/analytics): average session / playtime (minutes), D1 and D7 retention (%), sessions, daily visits, new players, Home recommendation play-through rate (%), payer conversion / payer rate (%), Robux earned per day, best-selling pass.
