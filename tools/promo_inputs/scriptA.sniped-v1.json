@@ -1,0 +1,190 @@
+{
+ "title": "Script A - Finding Roblox games that are ACTUALLY fun",
+ "template": "sniped_fastcut_16s",
+ "clips": {
+  "hook": {
+   "file": "/tmp/clips/chess_1.mp4",
+   "ss": 0
+  },
+  "scope": {
+   "file": "/tmp/clips/range3_1.mp4",
+   "ss": 0.9
+  },
+  "hit": {
+   "file": "/tmp/clips/range3_1.mp4",
+   "ss": 2.35
+  },
+  "noscope": {
+   "file": "/tmp/clips/range3_2.mp4",
+   "ss": 0.5
+  },
+  "knife": {
+   "file": "/tmp/clips/range4_2.mp4",
+   "ss": 1.0
+  },
+  "slide": {
+   "file": "/tmp/clips/range4_1.mp4",
+   "ss": 0.6
+  },
+  "fast1": {
+   "file": "/tmp/clips/ski_1.mp4",
+   "ss": 0.2
+  },
+  "fast2": {
+   "file": "/tmp/clips/toy_2.mp4",
+   "ss": 0.2
+  },
+  "fast3": {
+   "file": "/tmp/clips/skyroof_1.mp4",
+   "ss": 0.2
+  },
+  "fast4": {
+   "file": "/tmp/clips/rooftops_1.mp4",
+   "ss": 1.5
+  },
+  "fast5": {
+   "file": "/tmp/clips/range4_1.mp4",
+   "ss": 2.0
+  },
+  "montage": [
+   {
+    "file": "/tmp/clips/chess_2.mp4",
+    "ss": 1
+   },
+   {
+    "file": "/tmp/clips/rooftops_1.mp4",
+    "ss": 0.5
+   },
+   {
+    "file": "/tmp/clips/ski_2.mp4",
+    "ss": 1
+   },
+   {
+    "file": "/tmp/clips/toy_1.mp4",
+    "ss": 0.5
+   },
+   {
+    "file": "/tmp/clips/skyroof_2.mp4",
+    "ss": 1
+   },
+   {
+    "file": "/tmp/clips/rooftops_2.mp4",
+    "ss": 1
+   },
+   {
+    "file": "/tmp/clips/chess_1.mp4",
+    "ss": 1.5
+   },
+   {
+    "file": "/tmp/clips/ski_1.mp4",
+    "ss": 1.5
+   },
+   {
+    "file": "/tmp/clips/toy_2.mp4",
+    "ss": 1.2
+   },
+   {
+    "file": "/tmp/clips/skyroof_1.mp4",
+    "ss": 1.5
+   }
+  ],
+  "endcard": {
+   "file": "/tmp/clips/skyroof_2.mp4",
+   "ss": 0.5
+  }
+ },
+ "captions": [
+  {
+   "t": 0.0,
+   "text": "Finding"
+  },
+  {
+   "t": 0.4,
+   "text": "ROBLOX",
+   "color": "red"
+  },
+  {
+   "t": 0.8,
+   "text": "games"
+  },
+  {
+   "t": 1.2,
+   "text": "that are"
+  },
+  {
+   "t": 1.6,
+   "text": "ACTUALLY",
+   "color": "green"
+  },
+  {
+   "t": 2.2,
+   "text": "fun."
+  },
+  {
+   "t": 2.7,
+   "text": "Scope",
+   "color": "yellow"
+  },
+  {
+   "t": 3.3,
+   "text": "from"
+  },
+  {
+   "t": 3.7,
+   "text": "across"
+  },
+  {
+   "t": 4.1,
+   "text": "the map",
+   "dur": 1.0
+  },
+  {
+   "t": 5.5,
+   "text": "NO SCOPE",
+   "color": "yellow"
+  },
+  {
+   "t": 6.6,
+   "text": "KNIFE",
+   "color": "yellow"
+  },
+  {
+   "t": 7.7,
+   "text": "SLIDE",
+   "color": "yellow"
+  },
+  {
+   "t": 8.3,
+   "text": "double"
+  },
+  {
+   "t": 8.7,
+   "text": "jump"
+  },
+  {
+   "t": 9.3,
+   "text": "nobody"
+  },
+  {
+   "t": 9.9,
+   "text": "is"
+  },
+  {
+   "t": 10.2,
+   "text": "safe.",
+   "dur": 0.9
+  },
+  {
+   "t": 11.55,
+   "text": "Totally"
+  },
+  {
+   "t": 12.55,
+   "text": "FREE",
+   "color": "green",
+   "dur": 1.4
+  }
+ ],
+ "icon": "/home/claude/jchq-autopilot/tools/promo_inputs/assets/sniped_icon.png",
+ "music": null
+}

@@ -142,6 +142,7 @@ def main():
     caps = I.get("captions", []); filt = []
     for i, c in enumerate(caps):
         t0 = c["t"]; t1 = caps[i + 1]["t"] if i + 1 < len(caps) else t0 + 0.6
+        if "dur" in c: t1 = min(t1, t0 + c["dur"])
         col = cap["colors"].get(c.get("color", ""), cap["default_color"])
         filt.append(f"drawtext=fontfile={font}:text='{esc(c['text'])}':fontsize={cap['size']}:fontcolor={col}:"
                     f"borderw={cap['border']}:bordercolor=black:x=(w-tw)/2:y=h*{cap['y_frac']}-th/2:"
