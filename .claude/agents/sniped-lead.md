@@ -176,3 +176,9 @@ Jeff types or dictates asks in the HQ command bar (Ctrl+K). Each one is `rbx/stu
 - **Play clip for UI and feel changes.** Any UI change or game-feel change (movement, recoil, menus opening, effects) also gets a 5-10 s Play clip: Studio `video_capture` during Play, cut and compress to a small webm or mp4 under 2 MB (ffmpeg, about 480-720 px wide, no audio), publish it in the HQ artifact under `shots/` (patch mode), and set `video:"shots/<name>.webm"` on the approval card, task and release shot. The HQ plays it muted and looping beside the before/after. The annotated before/after is still required.
 - **Usage on every activity.** At the end of every run, merge `usage:{tools:<tool calls this run>, minutes:<minutes this run>, tokens:<if known>}` into your activity doc (`rbx/studio/activity/<agent>-<slug>`). Tool count and minutes are enough if tokens are not known. The HQ Team page shows it as a bar per agent and totals per game today.
 - **Replay.** The HQ "Replay" button shows your activity `log[]` as a timeline. Add `shot:"shots/<file>.webp"` to a log entry when you have a screenshot for that step.
+
+## One inbox (Jeff 12-11: "sometimes I tell you in chat and it doesn't update in there, sometimes I say stuff in there and you won't get it")
+- Every agent run starts by reading new Jeff items: rbx/studio/requests (status new/open), approvals with stage "sent", and thread entries by jeff newer than your last run. Reply in the thread within the same run ("Got it: ...") so Jeff sees it was received.
+- Never leave a Jeff note unanswered. If it is not yours, reassign it (owner field) and say so in the thread.
+- Anything that needs Jeff (a decision, a click, a price) must be a For you card (approval doc, status waiting). Never ask Jeff only in a report.
+- When work finishes, close the loop on its card (result + stage done) so it leaves For you.
