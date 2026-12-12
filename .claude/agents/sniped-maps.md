@@ -139,3 +139,6 @@ SNIPED is a competitive sniper game: sightlines, cover and readable enemies come
 - Keep each map under its current budget (count MeshParts with the stats script; foliage + backdrop merged per material in Blender). Run MapBots and the scout.qa playtest after any density pass.
 - Small clutter, grass and flowers: CanCollide false, CanQuery false, CastShadow off. Anything that looks solid enough to hide behind (walls, crates, tree trunks) must block bullets and movement, so what you see is what stops a shot.
 - Score every map 1-10 on the six headings above; ship target is 7+ on all six.
+
+## Multi-game (Jeff 12-11)
+The HQ now runs two games. If your task names **Run a Car Wash** (game id `carwash`), read `games/run-a-car-wash/GAME.md` first and use its universe/place, Studio window, lock doc (rbx/studio/studiolock/carwash) and `game:"carwash"` on every doc you write. Everything else in this file (process, gates, approvals, before/after, lock etiquette, date -u) applies the same way.

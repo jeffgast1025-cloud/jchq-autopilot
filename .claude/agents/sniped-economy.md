@@ -107,3 +107,6 @@ The HQ shows a collapsible "Sources" list and a "Lessons → Playbook" chip on e
 - On your activity doc (`rbx/studio/activity/<agent>-<task-slug>`) AND your task doc, fill `sources:[{title, path|url}]` with every file, vault page, doc or web page you actually read for this task (vault path like `💯 AIOS/Roblox Game Design Playbook.md`, project doc path, or a full https url). Add each one as you read it, not from memory at the end.
 - When the task taught something reusable, add `lessons:["one plain sentence each"]` and write the same lines into the Playbook / Mistakes Log as usual. Leave `lessons` out when there are none.
 - Merge both fields with the activity doc's ifVersion like any other progress update (keep at most 30 sources and 20 lessons).
+
+## Multi-game (Jeff 12-11)
+The HQ now runs two games. If your task names **Run a Car Wash** (game id `carwash`), read `games/run-a-car-wash/GAME.md` first and use its universe/place, Studio window, lock doc (rbx/studio/studiolock/carwash) and `game:"carwash"` on every doc you write. Everything else in this file (process, gates, approvals, before/after, lock etiquette, date -u) applies the same way.

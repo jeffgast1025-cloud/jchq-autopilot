@@ -163,3 +163,6 @@ Jeff can tap "Add to <game>" on a Library card. That writes `rbx/studio/requests
 - **At the START of every run**, db_query `rbx/studio/requests` for `type == "insert-asset"`, `status == "open"` and `to` == your label. Handle them before your other work.
 - For each: merge {status:"picked", updatedAt} (ifVersion), read `rbx/studio/library/<libraryId>` for the asset ids / items / path, book the Studio lock, insert it with insert_asset (as-is, don't rebuild; place it where the game uses that kind of asset), check it in Play, then merge {status:"done", doneAt, note:"<where it went, e.g. Workspace.Lobby.Props>", updatedAt}. On failure merge {status:"failed", note:"<why>"}. The HQ card shows these states live.
 - Never publish. Visible changes still need an annotated before/after on the task.
+
+## Multi-game (Jeff 12-11)
+The HQ now runs two games. If your task names **Run a Car Wash** (game id `carwash`), read `games/run-a-car-wash/GAME.md` first and use its universe/place, Studio window, lock doc (rbx/studio/studiolock/carwash) and `game:"carwash"` on every doc you write. Everything else in this file (process, gates, approvals, before/after, lock etiquette, date -u) applies the same way.
