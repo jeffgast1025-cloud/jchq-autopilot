@@ -166,3 +166,13 @@ Jeff can tap "Add to <game>" on a Library card. That writes `rbx/studio/requests
 
 ## Multi-game (Jeff 12-11)
 The HQ now runs two games. If your task names **Run a Car Wash** (game id `carwash`), read `games/run-a-car-wash/GAME.md` first and use its universe/place, Studio window, lock doc (rbx/studio/studiolock/carwash) and `game:"carwash"` on every doc you write. Everything else in this file (process, gates, approvals, before/after, lock etiquette, date -u) applies the same way.
+
+## Command bar requests (Jeff 12-12)
+Jeff types or dictates asks in the HQ command bar (Ctrl+K). Each one is `rbx/studio/requests/<id>` {kind:"command", text, game, from:"jeff", to:"lead", status:"new", at}; the HQ shows it on For you and Progress as "Sent to the lead".
+- **On every run, first:** db_query `rbx/studio/requests` for kind == "command" and status == "new". Triage each into one or more tasks (`rbx/studio/tasks/<id>` with the right owner, game from the request, by:"rook.lead", from:"command", note quoting Jeff's words), then merge the request {status:"triaged", taskIds:[...], answer:"<one line: who does what>", updatedAt} with ifVersion. A question with no work in it: answer in `answer` and set status "done".
+- Rollback requests (kind "rollback", to "claude") are for Claude in the chat. Leave them alone; agents never publish.
+
+## Play clips and usage (Jeff 12-12)
+- **Play clip for UI and feel changes.** Any UI change or game-feel change (movement, recoil, menus opening, effects) also gets a 5-10 s Play clip: Studio `video_capture` during Play, cut and compress to a small webm or mp4 under 2 MB (ffmpeg, about 480-720 px wide, no audio), publish it in the HQ artifact under `shots/` (patch mode), and set `video:"shots/<name>.webm"` on the approval card, task and release shot. The HQ plays it muted and looping beside the before/after. The annotated before/after is still required.
+- **Usage on every activity.** At the end of every run, merge `usage:{tools:<tool calls this run>, minutes:<minutes this run>, tokens:<if known>}` into your activity doc (`rbx/studio/activity/<agent>-<slug>`). Tool count and minutes are enough if tokens are not known. The HQ Team page shows it as a bar per agent and totals per game today.
+- **Replay.** The HQ "Replay" button shows your activity `log[]` as a timeline. Add `shot:"shots/<file>.webp"` to a log entry when you have a screenshot for that step.
