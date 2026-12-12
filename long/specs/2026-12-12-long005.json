@@ -1,0 +1,797 @@
+{
+ "long": 5,
+ "title": "What If You Ran as Fast as Santa? (9 Speeds, Ranked)",
+ "music": {
+  "style": "drive",
+  "roots": [
+   164.81,
+   130.81,
+   196.0,
+   146.83
+  ],
+  "minor": [
+   164.81
+  ],
+  "chord": 4,
+  "bpm": 116
+ },
+ "stills": [
+  [
+   "santa",
+   8,
+   26.0
+  ],
+  [
+   "bolt",
+   0,
+   6.0
+  ],
+  [
+   "jet",
+   4,
+   20.0
+  ],
+  [
+   "boom",
+   3,
+   20.0
+  ]
+ ],
+ "hook": [
+  {
+   "text": "You're running at four point seven million kilometres an hour. And you still only get a blink at each house.",
+   "clip": [
+    8,
+    1
+   ]
+  },
+  {
+   "text": "How long is that blink? We'll find out in a second.",
+   "clip": [
+    3,
+    2
+   ]
+  },
+  {
+   "text": "Nine speeds. Ranked.",
+   "clip": [
+    4,
+    1
+   ],
+   "emph": true
+  }
+ ],
+ "chapters": [
+  {
+   "label": "LEVEL 1",
+   "title": "The fastest human",
+   "sim": {
+    "template": "speed",
+    "setting": "track",
+    "counter": {
+     "label": "SPEED",
+     "unit": "KM/H",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "MPH",
+      "factor": 0.6214,
+      "decimals": 0
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Level one. You, on a running track, at the fastest speed any human has ever run.",
+     "stage": {
+      "label": "LEVEL 1",
+      "value": 43.5,
+      "fx": {}
+     }
+    },
+    {
+     "text": "Usain Bolt's top speed in his world record hundred metres was about forty three and a half kilometres an hour. Twenty seven miles an hour.",
+     "stage": {
+      "label": "43.5 KM/H",
+      "value": 43.5,
+      "fx": {}
+     }
+    },
+    {
+     "text": "Now, that blink per house. BBC Science Focus puts Santa at two hundred million homes in thirty four hours, once you count the time zones. That's zero point six milliseconds per house.",
+     "stage": {
+      "label": "0.6 MS PER HOUSE",
+      "value": 43.5,
+      "fx": {}
+     },
+     "emph": true
+    },
+    {
+     "text": "One thousand six hundred and thirty four homes, every single second.",
+     "stage": {
+      "label": "1,634 HOMES / SEC",
+      "value": 43.5,
+      "fx": {}
+     }
+    },
+    {
+     "text": "Bolt set that record in Berlin, in two thousand nine: nine point five eight seconds for a hundred metres. Nobody has run faster since."
+    },
+    {
+     "text": "At Bolt's speed, Santa wouldn't finish one street before sunrise. So let's speed up."
+    }
+   ]
+  },
+  {
+   "label": "LEVEL 2",
+   "title": "The cheetah",
+   "sim": {
+    "template": "speed",
+    "view": "side",
+    "counter": {
+     "label": "SPEED",
+     "unit": "KM/H",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "MPH",
+      "factor": 0.6214,
+      "decimals": 0
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Level two. A cheetah pulls up right beside you.",
+     "stage": {
+      "label": "LEVEL 2",
+      "value": 43.5,
+      "fx": {
+       "rival": "cheetah",
+       "lead": -2
+      }
+     }
+    },
+    {
+     "text": "According to the Smithsonian's National Zoo, cheetahs sprint at ninety six to one hundred and twelve kilometres an hour. Up to seventy miles an hour.",
+     "stage": {
+      "label": "112 KM/H",
+      "value": 112,
+      "fx": {
+       "rival": "cheetah",
+       "lead": 5
+      }
+     }
+    },
+    {
+     "text": "And they get there fast. Zero to seventy two kilometres an hour in about two and a half seconds.",
+     "stage": {
+      "label": "0-72 IN 2.5 S",
+      "value": 112,
+      "fx": {
+       "rival": "cheetah",
+       "lead": 5
+      }
+     }
+    },
+    {
+     "text": "You're now running about two and a half times faster than Usain Bolt. Your legs are a blur."
+    },
+    {
+     "text": "A cheetah can't hold that for long, though. It's built for a short, explosive chase, not a long run."
+    },
+    {
+     "text": "And you are still forty two thousand times too slow for Santa.",
+     "stage": {
+      "label": "42,000X TOO SLOW",
+      "value": 112,
+      "fx": {
+       "rival": "cheetah",
+       "lead": 8
+      }
+     }
+    }
+   ]
+  },
+  {
+   "label": "LEVEL 3",
+   "title": "The falcon dive",
+   "sim": {
+    "template": "speed",
+    "counter": {
+     "label": "SPEED",
+     "unit": "KM/H",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "MPH",
+      "factor": 0.6214,
+      "decimals": 0
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Level three. Something drops out of the sky next to you.",
+     "stage": {
+      "label": "LEVEL 3",
+      "value": 112,
+      "fx": {
+       "rival": "falcon",
+       "lead": -4
+      }
+     }
+    },
+    {
+     "text": "A peregrine falcon in a dive. Guinness World Records puts it at about three hundred and twenty kilometres an hour.",
+     "stage": {
+      "label": "320 KM/H",
+      "value": 320,
+      "fx": {
+       "rival": "falcon",
+       "lead": 1.5
+      }
+     }
+    },
+    {
+     "text": "One trained falcon called Frightful was clocked at three hundred and eighty nine in experimental dives. The fastest animal on the planet.",
+     "stage": {
+      "label": "389 KM/H",
+      "value": 389,
+      "fx": {
+       "rival": "falcon",
+       "lead": 1.5
+      }
+     }
+    },
+    {
+     "text": "Falcons tuck their wings in tight and turn their whole body into a dart."
+    },
+    {
+     "text": "Peregrines use that speed to hunt, hitting other birds in mid air."
+    },
+    {
+     "text": "At this speed the air hits you like a wall. Which raises a question nobody asks about Christmas."
+    },
+    {
+     "text": "What happens to the reindeer? Stick around. At level nine we'll find out, and it is not pretty.",
+     "stage": {
+      "label": "WHAT ABOUT THE REINDEER?",
+      "value": 389,
+      "fx": {
+       "rival": "falcon",
+       "lead": 1.5
+      }
+     },
+     "emph": true
+    }
+   ]
+  },
+  {
+   "label": "LEVEL 4",
+   "title": "The sound barrier",
+   "sim": {
+    "template": "speed",
+    "view": "drone",
+    "counter": {
+     "label": "SPEED",
+     "unit": "KM/H",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "MPH",
+      "factor": 0.6214,
+      "decimals": 0
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Level four. You're about to outrun your own voice.",
+     "stage": {
+      "label": "LEVEL 4",
+      "value": 389,
+      "fx": {
+       "rival": ""
+      }
+     }
+    },
+    {
+     "text": "Sound travels through air at about three hundred and forty four metres a second at twenty degrees. That's around twelve hundred and thirty eight kilometres an hour.",
+     "stage": {
+      "label": "1,238 KM/H",
+      "value": 1238,
+      "fx": {}
+     }
+    },
+    {
+     "text": "This is where early jet pilots felt their planes shake. They called it the sound barrier."
+    },
+    {
+     "text": "Cross it, and you drag a shock wave behind you. Everyone you pass hears a sonic boom.",
+     "stage": {
+      "label": "BOOM",
+      "value": 1238,
+      "fx": {
+       "danger": 0.25
+      }
+     }
+    },
+    {
+     "text": "Shout at someone behind you, and they'll never hear it. You're already gone.",
+     "stage": {
+      "label": "SILENT",
+      "value": 1238,
+      "fx": {
+       "danger": 0
+      }
+     }
+    },
+    {
+     "text": "At this point you've beaten every animal on Earth, easily."
+    },
+    {
+     "text": "Santa is still about thirty eight hundred times faster than this.",
+     "stage": {
+      "label": "3,800X TOO SLOW",
+      "value": 1238,
+      "fx": {}
+     }
+    }
+   ]
+  },
+  {
+   "label": "LEVEL 5",
+   "title": "The Blackbird",
+   "sim": {
+    "template": "speed",
+    "view": "side",
+    "counter": {
+     "label": "SPEED",
+     "unit": "KM/H",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "MPH",
+      "factor": 0.6214,
+      "decimals": 0
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Level five. A black jet slides in beside you.",
+     "stage": {
+      "label": "LEVEL 5",
+      "value": 1238,
+      "fx": {
+       "rival": "jet",
+       "lead": -6
+      }
+     }
+    },
+    {
+     "text": "On July twenty eighth, nineteen seventy six, an SR seventy one Blackbird flew at about three thousand five hundred and thirty kilometres an hour. That's the official speed record listed by the FAI.",
+     "stage": {
+      "label": "3,530 KM/H",
+      "value": 3529.56,
+      "fx": {
+       "rival": "jet",
+       "lead": 6
+      }
+     }
+    },
+    {
+     "text": "Nearly three times the speed of sound, set fifty years ago.",
+     "stage": {
+      "label": "1976",
+      "value": 3529.56,
+      "fx": {
+       "rival": "jet",
+       "lead": 6
+      }
+     }
+    },
+    {
+     "text": "You now cover almost a full kilometre every single second.",
+     "stage": {
+      "label": "1 KM EVERY SECOND",
+      "value": 3529.56,
+      "fx": {
+       "rival": "jet",
+       "lead": 8
+      }
+     }
+    },
+    {
+     "text": "And remember, Santa needs speeds like this with a sleigh full of presents, stopping more than sixteen hundred times a second."
+    },
+    {
+     "text": "Santa? Still more than thirteen hundred times faster.",
+     "stage": {
+      "label": "1,300X TOO SLOW",
+      "value": 3529.56,
+      "fx": {
+       "rival": "jet",
+       "lead": 10
+      }
+     }
+    }
+   ]
+  },
+  {
+   "label": "LEVEL 6",
+   "title": "Into orbit",
+   "sim": {
+    "template": "timeline",
+    "counter": {
+     "label": "SPEED",
+     "unit": "KM/H",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "MPH",
+      "factor": 0.6214,
+      "decimals": 0
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Level six. You leave the track. You leave the sky.",
+     "stage": {
+      "label": "LEVEL 6",
+      "value": 3529.56,
+      "fx": {}
+     }
+    },
+    {
+     "text": "Down below, the whole planet turns into your running track."
+    },
+    {
+     "text": "The International Space Station moves at about twenty eight thousand eight hundred kilometres an hour, according to the European Space Agency.",
+     "stage": {
+      "label": "28,800 KM/H",
+      "value": 28800,
+      "fx": {}
+     }
+    },
+    {
+     "text": "Fast enough to go all the way around the planet sixteen times a day, about four hundred kilometres up.",
+     "stage": {
+      "label": "16 ORBITS A DAY",
+      "value": 28800,
+      "fx": {}
+     }
+    },
+    {
+     "text": "So the astronauts on board see a sunrise or a sunset roughly every forty five minutes.",
+     "stage": {
+      "label": "SUNRISE EVERY 90 MIN",
+      "value": 28800,
+      "fx": {}
+     }
+    },
+    {
+     "text": "And Santa is still over one hundred and sixty times faster than the space station.",
+     "stage": {
+      "label": "160X TOO SLOW",
+      "value": 28800,
+      "fx": {}
+     }
+    },
+    {
+     "text": "Even so, the space station would need more than seven months to cover Santa's hundred and sixty million kilometres.",
+     "stage": {
+      "label": "7 MONTHS",
+      "value": 28800,
+      "fx": {}
+     }
+    }
+   ]
+  },
+  {
+   "label": "LEVEL 7",
+   "title": "The fastest humans",
+   "sim": {
+    "template": "speed",
+    "counter": {
+     "label": "SPEED",
+     "unit": "KM/H",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "MPH",
+      "factor": 0.6214,
+      "decimals": 0
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Level seven. The fastest any human being has ever travelled.",
+     "stage": {
+      "label": "LEVEL 7",
+      "value": 28800,
+      "fx": {
+       "rival": "rocket",
+       "lead": -8
+      }
+     }
+    },
+    {
+     "text": "On May twenty sixth, nineteen sixty nine, the Apollo ten crew hit thirty nine thousand, nine hundred and thirty seven kilometres an hour, on their way home from the Moon.",
+     "stage": {
+      "label": "39,938 KM/H",
+      "value": 39937.7,
+      "fx": {
+       "rival": "rocket",
+       "lead": 1.5
+      }
+     }
+    },
+    {
+     "text": "Tom Stafford, Gene Cernan and John Young. Guinness World Records still lists it as the fastest speed ever reached by humans.",
+     "stage": {
+      "label": "APOLLO 10",
+      "value": 39937.7,
+      "fx": {
+       "rival": "rocket",
+       "lead": 1.5
+      }
+     }
+    },
+    {
+     "text": "That's about eleven kilometres every second.",
+     "stage": {
+      "label": "11 KM EVERY SECOND",
+      "value": 39937.7,
+      "fx": {
+       "rival": "rocket",
+       "lead": 1.5
+      }
+     }
+    },
+    {
+     "text": "At this speed, Santa's route would still take the Apollo crew about five and a half months.",
+     "stage": {
+      "label": "5.5 MONTHS",
+      "value": 39937.7,
+      "fx": {
+       "rival": "rocket",
+       "lead": 1.5
+      }
+     }
+    },
+    {
+     "text": "Santa is still almost one hundred and eighteen times faster.",
+     "stage": {
+      "label": "118X TOO SLOW",
+      "value": 39937.7,
+      "fx": {
+       "rival": "rocket",
+       "lead": 1.5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "label": "LEVEL 8",
+   "title": "Touching the Sun",
+   "sim": {
+    "template": "speed",
+    "counter": {
+     "label": "SPEED",
+     "unit": "KM/H",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "MPH",
+      "factor": 0.6214,
+      "decimals": 0
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Level eight. The fastest object humans have ever built.",
+     "stage": {
+      "label": "LEVEL 8",
+      "value": 39937.7,
+      "fx": {
+       "rival": "probe",
+       "lead": -10
+      }
+     }
+    },
+    {
+     "text": "On Christmas Eve, twenty twenty four, NASA's Parker Solar Probe swept past the Sun at about six hundred and ninety two thousand kilometres an hour.",
+     "stage": {
+      "label": "692,000 KM/H",
+      "value": 692000,
+      "fx": {
+       "rival": "probe",
+       "lead": 1.5
+      }
+     }
+    },
+    {
+     "text": "Just six point one million kilometres above the Sun's surface.",
+     "stage": {
+      "label": "6.1M KM FROM THE SUN",
+      "value": 692000,
+      "fx": {
+       "rival": "probe",
+       "lead": 1.5
+      }
+     }
+    },
+    {
+     "text": "That's almost two hundred kilometres every second.",
+     "stage": {
+      "label": "192 KM EVERY SECOND",
+      "value": 692000,
+      "fx": {
+       "rival": "probe",
+       "lead": 1.5
+      }
+     }
+    },
+    {
+     "text": "Parker would still need almost ten days to fly Santa's whole route. Santa does it in one night.",
+     "stage": {
+      "label": "10 DAYS",
+      "value": 692000,
+      "fx": {
+       "rival": "probe",
+       "lead": 1.5
+      }
+     }
+    },
+    {
+     "text": "And even this machine is nearly seven times too slow for Santa.",
+     "stage": {
+      "label": "6.8X TOO SLOW",
+      "value": 692000,
+      "fx": {
+       "rival": "probe",
+       "lead": 1.5
+      }
+     },
+     "emph": true
+    }
+   ]
+  },
+  {
+   "label": "LEVEL 9",
+   "title": "Santa speed",
+   "sim": {
+    "template": "speed",
+    "view": "front",
+    "hero": "santa",
+    "counter": {
+     "label": "SPEED",
+     "unit": "KM/H",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "MPH",
+      "factor": 0.6214,
+      "decimals": 0
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Level nine. Santa speed.",
+     "stage": {
+      "label": "LEVEL 9",
+      "value": 692000,
+      "fx": {
+       "rival": "sleigh",
+       "lead": 0,
+       "zoom": 0
+      }
+     }
+    },
+    {
+     "text": "Two hundred million homes. A hundred and sixty million kilometres. Thirty four hours. That works out to four million, seven hundred and five thousand, eight hundred and eighty two kilometres an hour.",
+     "stage": {
+      "label": "4,705,882 KM/H",
+      "value": 4705882,
+      "fx": {
+       "rival": "sleigh",
+       "lead": 0,
+       "zoom": 0.3
+      }
+     }
+    },
+    {
+     "text": "Light itself is only about two hundred and thirty times faster.",
+     "stage": {
+      "label": "0.44% OF LIGHT SPEED",
+      "value": 4705882,
+      "fx": {
+       "rival": "sleigh",
+       "lead": 0,
+       "zoom": 0.3
+      }
+     }
+    },
+    {
+     "text": "At this speed, the cookies and milk would have to be eaten in less than a thousandth of a second per house."
+    },
+    {
+     "text": "Now, the reindeer. A famous joke calculation from nineteen ninety, believed to come from Spy magazine, worked out what the air does to a reindeer at a similar speed.",
+     "stage": {
+      "label": "THE REINDEER",
+      "value": 4705882,
+      "fx": {
+       "rival": "sleigh",
+       "lead": 0,
+       "zoom": 0.2
+      }
+     }
+    },
+    {
+     "text": "The lead pair soaks up fourteen point three quintillion joules every second. The whole team is vaporized in four thousandths of a second.",
+     "stage": {
+      "label": "VAPORIZED IN 0.004 S",
+      "value": 4705882,
+      "fx": {
+       "rival": "sleigh",
+       "lead": 0,
+       "danger": 0.7
+      }
+     }
+    },
+    {
+     "text": "And Santa himself? Pinned to the back of his sleigh by seventeen thousand five hundred times the force of gravity.",
+     "stage": {
+      "label": "17,500 G",
+      "value": 4705882,
+      "fx": {
+       "rival": "sleigh",
+       "lead": 0,
+       "danger": 0.5,
+       "zoom": 0.3
+      }
+     }
+    },
+    {
+     "text": "So either Santa is very, very magic, or he has a better plan than speed. Which level could you survive? Tell me in the comments.",
+     "emph": true
+    }
+   ]
+  }
+ ],
+ "sources": [
+  "BBC Science Focus: How fast would Santa Claus have to fly to visit every child in the world? (200M homes, 160M km, 34 h, 4,705,882 km/h)",
+  "Physics Today (AIP): The physics of Usain Bolt's world-record sprint (top speed ~43.5 km/h)",
+  "Live Science / Smithsonian's National Zoo: cheetahs 96-112 km/h, 0-72 km/h in ~2.5 s",
+  "Guinness World Records: Fastest bird (diving), peregrine falcon ~320 km/h, 389 km/h experimental",
+  "SFU Sonic Studio Handbook: speed of sound 344 m/s at 20 \u00b0C",
+  "FAI record 8865: SR-71, 3,529.56 km/h, 28 July 1976",
+  "ESA Kids: ISS ~28,800 km/h, 16 orbits a day, ~400 km up",
+  "Guinness World Records: Fastest speed achieved by humans, Apollo 10, 39,937.7 km/h, 26 May 1969",
+  "Johns Hopkins Hub: Parker Solar Probe closest pass, 24 Dec 2024, 692,000 km/h, 6.1M km above the surface",
+  "Snopes: the 1990 Spy magazine Santa physics joke (reindeer vaporized in 4.26 thousandths of a second, 17,500 g)",
+  "Universe Today: speed of light 1,079,252,848.8 km/h"
+ ],
+ "youtube": {
+  "title": "What If You Ran as Fast as Santa? (9 Speeds, Ranked)",
+  "tags": [
+   "what if",
+   "santa",
+   "speed",
+   "christmas",
+   "science",
+   "simulation",
+   "fastest things",
+   "speed comparison",
+   "sound barrier",
+   "parker solar probe"
+  ]
+ }
+}
