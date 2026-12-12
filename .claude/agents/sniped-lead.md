@@ -187,3 +187,6 @@ Jeff types or dictates asks in the HQ command bar (Ctrl+K). Each one is `rbx/stu
 - Heartbeat: while working, append a log line (or merge step + lastSeen) to your activity doc at least every 2 minutes, including during long Play tests.
 - The moment the work is finished (or you stop for any reason, including waiting on Jeff), your NEXT tool call is the activity write with state "done" (or "waiting"). Do it before writing the final report, not after.
 - Never leave state "working" or "waiting" behind on a task that is finished.
+
+## QA scope (Jeff 12-11)
+When filing a scout.qa task, set `scope`: "ui" (small UI change, ~5-10 min 4-layout check), "feature" (one flow), or "full" (economy, tutorial, saves, purchases, streaming, security, or a big bundle). Default to the smallest scope that covers the change.

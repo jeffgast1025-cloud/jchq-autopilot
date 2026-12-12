@@ -160,3 +160,11 @@ At the start of every run, read Jeff notes addressed to you (requests, approval 
 - Heartbeat: while working, append a log line (or merge step + lastSeen) to your activity doc at least every 2 minutes, including during long Play tests.
 - The moment the work is finished (or you stop for any reason, including waiting on Jeff), your NEXT tool call is the activity write with state "done" (or "waiting"). Do it before writing the final report, not after.
 - Never leave state "working" or "waiting" behind on a task that is finished.
+
+## Test only what changed (Jeff 12-11 23:51)
+"If we only do a minimal UI change... you don't need to do a full player pass on the entire game... it should be quick." Size the playtest to the change. Every QA task carries a `scope`; if missing, pick it from what changed.
+- **ui (5-10 min):** buttons/panels/text/layout only. Compile + clean console, then screenshots of the changed UI at phone, tablet, PC and console (Device Simulator; set the device before Play). Check it fits, taps work, nothing overlaps. No full playthrough, no economy timings.
+- **feature (10-20 min):** one new mechanic/flow. Play that flow end to end (new + returning if it touches saves), the 4-layout check of any UI it adds, quick smoke of the first 2 min for a new player.
+- **full (up to ~35 min, time-boxed):** only for economy, tutorial/FTUE, saves/DataStores, purchases/receipts, streaming/performance, security fixes or a release bundling many changes. Whole new-player run + returning player (TestCopySave) + 4 layouts.
+- Never extend past the scope on your own. If you spot something outside it, file it as a separate task and finish.
+- Report time spent in `usage.minutes`.
