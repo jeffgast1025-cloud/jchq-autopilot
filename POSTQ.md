@@ -25,3 +25,12 @@ Never post anything that is not in `postq`. Never change a doc's caption or chan
       - TikTok channels: `metadata.tiktok` = `{title: <first line of the caption>}`.
    e. `db_write` merge `{status: at in future ? "scheduled" : "posted", postedAt: ISO now, buffer: {<accountId>: <Buffer post id>}}` (or `failed` + short `error` from Buffer). Bump `accounts/<id>.videos` by 1 for each channel actually published now.
 4. Finish with one short line per doc. Only message Jeff if a post failed.
+
+## Storage cleanup (Jeff 12-12: "auto delete files it doesn't need... videos already uploaded, oldest first")
+The HQ asset store caps at 1 GiB. Every run, after posting:
+1. `list_assets` on the HQ (slug f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70) and read `usage.bytes`.
+2. If over 70% (750 MB), delete media of posts that are `posted` in EVERY channel, oldest `postedAt` first, until under 60%:
+   - videos first (`assetId`, editq `video`), then slide images (`images[].assetId`) of posted slideshows.
+   - never delete an id still referenced by any doc that is NOT posted (queued, draft, ready, placeholder, failed, slotted) or a `thumbAsset`/`coverUrl`/`playUrl` (sound previews).
+   - `delete_asset`, then `db_write update` that doc: `assetId`/`assetUrl`/`video` → `{"__delete__":true}`, images → `[]`, `mediaCleaned: <date>`.
+3. Never delete unposted edits, sound previews, game/HQ art, or anything uploaded in the last 24 h.
