@@ -64,13 +64,14 @@ The HQ page can't fetch Roblox itself, so every agent refreshes the numbers on i
 
 ## Market scout (Jeff 12-11, no scheduled tasks)
 Feeds the HQ "What's rising on Roblox" page (helps pick the next game; a table game is the likely next one if SNIPED isn't on Home recommendations by ~Dec 15).
-- When: any agent run where `rbx/studio/market/summary.at` (the HQ page reads this path; the old rbx/market/summary is not readable by the page) is more than 6 h old (db_get it first). Aim for one snapshot a day around the same hour (00:00-02:00 UTC, first one was 00:35 UTC) so "vs yesterday" compares like with like; a run at another hour is still fine.
+- When: any agent run where `rbx/studio/market/summary.at` is more than 6 h old (db_get it first). All market docs live under `rbx/studio/market/` (the HQ page only reads collection/id pairs; the old `rbx/market/*` docs were moved 12-12 and deleted, never write there). Aim for one snapshot a day around the same hour (00:00-02:00 UTC, first one was 00:35 UTC) so "vs yesterday" compares like with like; a run at another hour is still fine.
 - How: read `tools/market_snapshot.js`; in the built-in browser (mcp__remote-devices__Claude_Browser__javascript_tool, tabId tab-1, a signed-in roblox.com tab) run the whole file plus `JCM.start({at:'<date -u +%Y-%m-%dT%H:%M:%SZ>'})`, then poll `({s:JCM.status, n:JCM.note, r:JCM.result, e:JCM.error})` every ~30 s until s is "done" (~2 min; games.roblox.com rate-limits to ~10 calls/min, the script waits). Read only: GET requests to public Roblox APIs, nothing else.
 - Write (HQ artifact f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70, db_write, one call at a time):
-  1. `rbx/market/<JCM.result.key>` op set = `JCM.json('snap')` (~30 KB).
+  1. `rbx/studio/market/<JCM.result.key>` op set = `JCM.json('snap')` (~30 KB).
   2. `rbx/studio/market/summary` op set (ifVersion if it exists) = `JCM.json('summary')` (~15-20 KB).
-  3. `rbx/market/games` op merge with ifVersion = `JCM.json('catalog')`, only if its `games` is not empty; then run `JCM.catalogDone()`.
-- History for the % changes lives in that tab's localStorage (`jcm:hist`). If `JCM.result.hist` shows only today's entry but older `rbx/market/snap-*` docs exist, the history was wiped: say so in your report, don't rebuild it by hand.
+  3. `rbx/studio/market/games` op merge with ifVersion = `JCM.json('catalog')`, only if its `games` is not empty; then run `JCM.catalogDone()`.
+  4. Icons (the page blocks external images): get `JCM.json('icons')` (hash list), run `mcp__claude-artifacts__list_files` on the HQ artifact and save its output to a file, then in the cloud shell `python3 -I tools/market_icons.py --have <that file> --out /home/claude/jcm_icons <hashes>`. It fetches only icons the artifact lacks (96 px webp, ~3 KB) and prints a file list: publish it with `mcp__claude-artifacts__publish_files` mode "patch" (base_version from get_artifact), then `rm -rf /home/claude/jcm_icons`. Skip when it prints `[]`.
+- History for the % changes lives in that tab's localStorage (`jcm:hist`). If `JCM.result.hist` shows only today's entry but older `rbx/studio/market/snap-*` docs exist, the history was wiped: say so in your report, don't rebuild it by hand.
 - Keep it short: never paste the snapshot JSON into chat or other docs. Trim nothing by hand; the script already caps sizes.
 
 ## Library: UI section (Jeff 12-11)

@@ -6,17 +6,25 @@
 // 2. Poll every ~30 s:  ({s:JCM.status, n:JCM.note, r:JCM.result, e:JCM.error})   until s is 'done' (~2 min:
 //    games.roblox.com allows only ~10 calls/min, the script waits it out). JCM.result is a short report.
 // 3. Write to the HQ database (artifact f4bdfed3-23b2-4d67-b9d6-1e2764ad3c70, mcp__claude-artifacts__db_write):
-//    JCM.json('snap')     -> rbx/market/snap-<yyyymmddHH>   op "set" (new doc, no ifVersion)        ~30 KB
-//    JCM.json('catalog')  -> rbx/market/games               op "merge" + ifVersion (no ifVersion if it does not exist)
+//    JCM.json('snap')     -> rbx/studio/market/snap-<yyyymmddHH>   op "set" (new doc, no ifVersion)        ~30 KB
+//    JCM.json('catalog')  -> rbx/studio/market/games        op "merge" + ifVersion (no ifVersion if it does not exist)
 //                            = name/genre/icon of games the summary shows, new or changed only (~0-5 KB);
 //                            skip the write when its games:{} is empty; after a successful write call JCM.catalogDone()
-//    JCM.json('summary')  -> rbx/studio/market/summary      op "set" + ifVersion  ~15 KB  (NOT rbx/market/summary:
-//                            a 3-segment path can't be read by the HQ page SDK, which needs collection/id pairs)
+//    JCM.json('summary')  -> rbx/studio/market/summary      op "set" + ifVersion  ~15 KB
+//    All market docs live under rbx/studio/market/ (the HQ page SDK only reads collection/id pairs; the old
+//    rbx/market/* docs were moved 12-12 and deleted).
+// 4. Icons (the HQ page blocks external images, so card icons are served from the artifact itself):
+//    JCM.json('icons') = every icon hash the summary shows (~30). In the cloud shell:
+//      mcp__claude-artifacts__list_files (save its output to a file), then
+//      python3 -I tools/market_icons.py --have <list_files output file> --out <dir under /home/claude> <hashes...>
+//    It fetches only icons not yet in the artifact (150x150 from tr.rbxcdn.com -> 96 px webp, ~3 KB each) and prints
+//    a publish_files list; publish them with mcp__claude-artifacts__publish_files mode "patch" as
+//    market/icons/<hash>.webp, then delete the dir. The page uses summary.iconLocal + icon + '.webp'.
 //
 // DOC SHAPES
 //   snap:    {at, v:2, chartNames:{sortId:name}, charts:{sortId:[universeId,...]} (rank = index+1; 6 core charts top 100,
 //             other charts top 15), fields:['playing','visits','fav','up','down'],
-//             games:{universeId:[...values in fields order]} (games on the 6 core charts), catalog:'rbx/market/games', meta}
+//             games:{universeId:[...values in fields order]} (games on the 6 core charts), catalog:'rbx/studio/market/games', meta}
 //            Names/genre/icon are NOT in the snap (relay size); they are in the summary cards and in the lazy catalog.
 //   games:   {iconPre, iconSuf, fields:['name','genre','created','updated','icon'],
 //             games:{universeId:[name, 'L1/L2', 'yyyy-mm-dd', 'yyyy-mm-dd', iconHash]}}
@@ -53,6 +61,7 @@
   const ICON_PRE = 'https://tr.rbxcdn.com/', ICON_SUF = '/150/150/Image/Webp/noFilter';
   const iconHash = (u) => (u && u.startsWith(ICON_PRE) && u.endsWith(ICON_SUF) ? u.slice(ICON_PRE.length, -ICON_SUF.length) : u || null);
   const CAT_KEY = 'jcm:cat';
+  const ICON_LOCAL = 'market/icons/'; // artifact folder with <hash>.webp copies (see HOW TO RUN step 4)
 
   const H = 3600e3;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -151,7 +160,7 @@
 
   // closest history entry to (now - targetH), within tolH
   // ---- DB forms (kept small: everything written goes through an agent's tool call)
-  // rbx/market/snap-<yyyymmddHH>: time-varying numbers only (names/genre/icon: summary cards + lazy catalog)
+  // rbx/studio/market/snap-<yyyymmddHH>: time-varying numbers only (names/genre/icon: summary cards + lazy catalog)
   // Only games on the 6 core charts get rows in the DB docs (the other charts keep their id lists); the in-browser
   // summary still uses every game. Keeps snap ~30 KB.
   const SNAP_FIELDS = ['playing', 'visits', 'fav', 'up', 'down'];
@@ -162,10 +171,10 @@
     const games = {};
     for (const [id, g] of coreGames(snap)) games[id] = SNAP_FIELDS.map((f) => g[f] ?? null);
     return { at: snap.at, v: 2, chartNames: snap.chartNames, charts: snap.charts, fields: SNAP_FIELDS, games,
-      catalog: 'rbx/market/games', meta: snap.meta };
+      catalog: 'rbx/studio/market/games', meta: snap.meta };
   }
   const catRow = (g) => [g.name, g.genre, g.created, g.updated, iconHash(g.icon)];
-  // rbx/market/games: {iconPre, iconSuf, fields, games:{id:[name, genre, created, updated, iconHash]}}; op "merge".
+  // rbx/studio/market/games: {iconPre, iconSuf, iconLocal, fields, games:{id:[name, genre, created, updated, iconHash]}}; op "merge".
   // Lazy on purpose (a full catalog is ~60 KB to relay): it holds every game the summary has ever shown
   // (risingFastest, newOnCharts, topEarningRisers, tableGames), new or changed ones only.
   // full=true: every core-chart game (~60 KB, op "set") - only if a page really needs names for all of them.
@@ -180,7 +189,7 @@
       const row = catRow(g);
       if (full || known[id] !== JSON.stringify(row)) games[id] = row;
     }
-    return { iconPre: ICON_PRE, iconSuf: ICON_SUF, fields: CAT_FIELDS, games };
+    return { iconPre: ICON_PRE, iconSuf: ICON_SUF, iconLocal: ICON_LOCAL, fields: CAT_FIELDS, games };
   }
   function catalogDone(snap, written) {
     let known = {}; try { known = JSON.parse(localStorage.getItem(CAT_KEY) || '{}'); } catch {}
@@ -209,7 +218,7 @@
       return v;
     };
     const g = summary.genres;
-    const out = strip({ ...summary, iconPre: ICON_PRE, iconSuf: ICON_SUF,
+    const out = strip({ ...summary, iconPre: ICON_PRE, iconSuf: ICON_SUF, iconLocal: ICON_LOCAL,
       genres: { ...g, l1: g.l1.map(({ youngTop, ...e }) => e), l2: g.l2.slice(0, 12) } });
     for (const e of [...out.genres.l1, ...out.genres.l2]) if (e.top) e.top = e.top.map(({ name, playing }) => ({ name, playing }));
     return out;
@@ -400,18 +409,21 @@
       const summary = summarize(snap, hist);
       this.last = { snap, summary };
       this.db = { snap: dbSnap(snap), catalog: catalogDelta(snap, false, summary), catalogFull: catalogDelta(snap, true), summary: slim(summary) };
+      // icon hashes the summary shows; the agent uploads the missing ones into the artifact (step 4)
+      this.db.icons = [...summaryIds(summary)].map((id) => iconHash(snap.games[id] && snap.games[id].icon)).filter(Boolean)
+        .filter((h, i, a) => a.indexOf(h) === i).sort();
       const len = (k) => JSON.stringify(this.db[k]).length;
       return { key: keyOf(at), at, snapBytes: len('snap'), catalogDeltaGames: Object.keys(this.db.catalog.games).length,
         catalogBytes: len('catalog'), summaryBytes: len('summary'), games: snap.meta.games, sorts: snap.meta.sorts,
-        mode: summary.mode, kpis: summary.kpis, hist: hist.map((h) => h.at) };
+        icons: this.db.icons.length, mode: summary.mode, kpis: summary.kpis, hist: hist.map((h) => h.at) };
     },
     note: '', status: 'idle', result: null, error: null,
     // background run (takes ~2 min because of the games.roblox.com rate limit): JCM.start({at}); then poll JCM.status / JCM.note / JCM.result
     start(opts) { this.status = 'running'; this.error = null; this.result = null;
       this.run(opts).then((r) => { this.result = r; this.status = 'done'; }, (e) => { this.error = String(e); this.status = 'error'; });
       return 'started'; },
-    // which: 'snap' | 'catalog' (delta, op merge) | 'catalogFull' (op set) | 'summary'
-    json(which) { return JSON.stringify(this.db[which]); },
+    // which: 'snap' | 'catalog' (delta, op merge) | 'catalogFull' (op set) | 'summary' | 'icons' (hash list)
+    json(which) { return which === 'icons' ? this.db.icons.join(' ') : JSON.stringify(this.db[which]); },
     // call after the catalog write succeeded, so the next delta only holds new/changed games
     catalogDone() { return catalogDone(this.last.snap, this.db.catalog); },
     seed(snap) { const h = loadHist().filter((s) => s.at !== snap.at); h.push(compact(snap)); return saveHist(h).map((s) => s.at); },

@@ -12,21 +12,21 @@ Why it matters: Jeff uses this to pick the next game. If SNIPED isn't on Home re
 
 | Path | What | Size |
 |---|---|---|
-| `rbx/studio/market/summary` | **Everything the page shows.** (Moved 12-12 from `rbx/market/summary`: the page SDK only reads even-segment doc paths, so a 3-segment path is unreadable.) One doc, rewritten each run. | ~20 KB |
-| `rbx/market/games` | Lazy catalog: `{iconPre, iconSuf, fields:['name','genre','created','updated','icon'], games:{id:[...]}}`. Only games the summary has shown. Optional for the page. | small |
-| `rbx/market/snap-<yyyymmddHH>` | Raw snapshot, one per run (UTC hour). `{at, v:2, chartNames, charts:{sortId:[universeId...]}, fields:['playing','visits','fav','up','down'], games:{id:[...]}, meta}`. Rank is index + 1. Use only for the optional history drawer (§4.6). | ~30 KB each |
+| `rbx/studio/market/summary` | **Everything the page shows.** One doc, rewritten each run. (All market docs moved 12-12 from `rbx/market/*`: the page SDK only reads collection/id pairs.) | ~20 KB |
+| `rbx/studio/market/games` | Lazy catalog: `{iconPre, iconSuf, iconLocal, fields:['name','genre','created','updated','icon'], games:{id:[...]}}`. Only games the summary has shown. Optional for the page. | small |
+| `rbx/studio/market/snap-<yyyymmddHH>` | Raw snapshot, one per run (UTC hour). `{at, v:2, chartNames, charts:{sortId:[universeId...]}, fields:['playing','visits','fav','up','down'], games:{id:[...]}, meta}`. Rank is index + 1. Use only for the optional history drawer (§4.6). | ~30 KB each |
 
-Subscribe to or read `rbx/studio/market/summary` only. Do not list `rbx/market` on page load, because the snap docs are big.
+Subscribe to or read `rbx/studio/market/summary` only. Do not list `rbx/studio/market` on page load, because the snap docs are big.
 
 ### Icons
-Card icons are **hashes**. URL = `summary.iconPre + card.icon + summary.iconSuf`, which gives a 150x150 webp from `tr.rbxcdn.com`. If an icon fails to load, show a rounded tile with the first letter of the name.
+The page blocks external images, so `tr.rbxcdn.com` can't be loaded. Card icons are **hashes**, and each one has a 96 px webp copy published in the HQ artifact itself: URL = `summary.iconLocal + card.icon + '.webp'` (e.g. `market/icons/180DAY-....webp`, relative to the page). Agents upload new icons on every snapshot run (`tools/market_icons.py`). `iconPre`/`iconSuf` (the 150x150 Roblox CDN URL) stay in the doc for reference only. If an icon fails to load, show a rounded tile with the first letter of the name.
 
 ### Missing keys
 The summary drops keys whose value is `null`, `false`, `{}` or `[]`. A missing key means null, false or empty. Example: no `pct` means "no yesterday data", so show "new today", not 0%.
 
 ---
 
-## 2. `rbx/market/summary` fields
+## 2. `rbx/studio/market/summary` fields
 
 ```
 at            ISO UTC time of the snapshot ("2026-12-12T00:35:41Z")
@@ -34,7 +34,8 @@ snapKey       "snap-2026121200"
 mode          "baseline" (only 1 snapshot, so no trend yet) | "trend"
 status        string or missing. Baseline: "First snapshot: trend starts tomorrow. ..." Show it as a banner.
 compare       {yesterday?: ISO, lastWeek?: ISO, snapshotsInHistory: n}  -> subtitle text
-iconPre, iconSuf
+iconPre, iconSuf  (Roblox CDN, reference only)
+iconLocal     "market/icons/": icon URL = iconLocal + card.icon + ".webp" (artifact-hosted copy)
 chartNames    {sortId: short label}: top-trending "Trending", up-and-coming "Up and coming",
               top-playing-now "Most played", top-earning "Top earning", top-rated "Top rated", top-revisited "Top revisited"
 
@@ -124,7 +125,7 @@ This sits right under Rising fastest, full width, and has a pink accent edge on 
 - **Opportunity notes:** a bulleted card titled "Where there's room", with the `opportunityNotes` lines. Use a lightbulb icon. Plain text, no AI sparkle.
 
 ### 3.6 Card drawer (optional, phase 2)
-Clicking a card opens a side drawer with the full card data, every `ranks`/`rankMoves`, and a bigger playing-history chart. The chart comes from `rbx/market/snap-*` docs read on demand: the latest 14 of them, at most one read per click, using `games[id][0]`. Only build this if it's cheap.
+Clicking a card opens a side drawer with the full card data, every `ranks`/`rankMoves`, and a bigger playing-history chart. The chart comes from `rbx/studio/market/snap-*` docs read on demand: the latest 14 of them, at most one read per click, using `games[id][0]`. Only build this if it's cheap.
 
 ---
 
@@ -147,7 +148,7 @@ Use the HQ's existing CSS variables if it has them. Otherwise:
 - Baseline mode (`mode:"baseline"`): KPIs 1-2 show "—" with "trend starts tomorrow", cards show "new today" instead of %, and the status banner is visible.
 
 ## 6. Done when
-- All sections render from the current `rbx/market/summary` (baseline mode today, 12-12 00:35 UTC).
-- Icons load from `iconPre + icon + iconSuf`.
+- All sections render from the current `rbx/studio/market/summary` (baseline mode today, 12-12 00:35 UTC).
+- Icons load from `iconLocal + icon + '.webp'` (served by the artifact itself).
 - It works at 4 layouts (desktop, laptop, tablet, phone) per the HQ rule, with no horizontal scroll.
 - No other doc is read on load.
