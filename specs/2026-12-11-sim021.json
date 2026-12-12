@@ -1,0 +1,36 @@
+{
+  "sim": 21,
+  "title": "What if you were stuck in Death Valley with no shade?",
+  "template": "body",
+  "backdrop": "desert",
+  "seconds": 26,
+  "speedUp": 1,
+  "counter": {"label": "CORE TEMP", "unit": "°C", "start": 37, "perSecond": 0, "decimals": 1, "alt": {"unit": "°F", "factor": 1.8, "offset": 32, "decimals": 1}},
+  "music": {"bed": "pad", "roots": [110.0, 87.31, 130.81, 98.0], "minor": [110.0], "bpmFrom": 72, "bpmTo": 160},
+  "beats": [],
+  "stages": [
+    {"at": 0, "label": "POV: 54.4 °C AIR", "value": 37.0, "fx": {"heat": 0.35, "sweat": 0, "danger": 0, "zoom": 0}, "parts": ["skin"],
+     "text": "POV: stuck in Death Valley at 54.4 °C. No shade."},
+    {"at": 2.6, "label": "37 °C", "value": 37.0, "fx": {"heat": 0.4, "sweat": 0.7, "danger": 0}, "parts": ["skin"],
+     "text": "Your core is 37 °C. Sweat is your only AC"},
+    {"at": 6.6, "label": "HEAT EXHAUSTION", "value": 38.9, "fx": {"heat": 0.55, "sweat": 1, "danger": 0.25}, "parts": ["heart"],
+     "text": "Dizzy, sick, racing heart: heat exhaustion"},
+    {"at": 11, "label": "40 °C", "value": 40.0, "fx": {"heat": 0.75, "sweat": 0, "danger": 0.55}, "parts": ["brain"],
+     "text": "40 °C = heatstroke. Sweat stops, brain gets confused"},
+    {"at": 15.5, "label": "42 °C", "value": 42.0, "fx": {"heat": 1, "sweat": 0, "danger": 0.95}, "parts": ["heart", "kidneys", "brain"],
+     "text": "Around 42 °C your cells start to break down"},
+    {"at": 20, "label": "ICE BATH", "value": 38.2, "snap": true, "fx": {"heat": 0.5, "sweat": 0, "danger": 0.1}, "parts": [],
+     "text": "Ice bath within 30 min: almost everyone survives"},
+    {"at": 23.4, "label": "SAVED", "value": 37.0, "fx": {"heat": 0.35, "sweat": 0, "danger": 0}, "parts": ["skin"],
+     "text": "Back to 37 °C. Shade, water, call 911 fast"}
+  ],
+  "end": "Follow for SIM #022",
+  "hook": "POV ('POV: stuck in Death Valley at 54.4 °C. No shade.') with the air temp stamped and the body on screen at 0:00",
+  "hookType": "POV (new: last were guess, myth bust, you vs, fact reveal, stat shock, question, warning, countdown)",
+  "notes": "Body template on the new desert backdrop (fx.heat sky/shimmer, fx.sweat drops), new pad + heartbeat music bed, rescue ending that loops to frame 1. Facts: Death Valley 130 °F / 54.4 °C at Furnace Creek, 16 Aug 2020 (NPS); heatstroke = core 104 °F / 40 °C or higher, hot dry skin in classic heatstroke (Mayo Clinic); critical thermal maximum ~41.6-42 °C (Bouchama & Knochel, NEJM 2002); cold-water immersion within 30 min ~100% survival for exertional heatstroke (Korey Stringer Institute, UConn). Heat exhaustion values (38.9) are illustrative under 40 °C, no claim on screen.",
+  "youtube": {
+    "title": "What if you were stuck in Death Valley at 130°F? #shorts",
+    "description": "Death Valley hit 130 °F (54.4 °C) at Furnace Creek on 16 Aug 2020. Here's what happens to your body with no shade: sweat, heat exhaustion, heatstroke at a 40 °C core, cells breaking down near 42 °C, and why an ice bath within 30 minutes saves almost everyone. In real heat: shade, water, call 911. Sources: National Park Service, Mayo Clinic, NEJM (Bouchama & Knochel 2002), Korey Stringer Institute. #whatif #deathvalley #heatstroke #science #shorts",
+    "tags": ["what if", "death valley", "heat", "heatstroke", "human body", "science", "simulation", "shorts"]
+  }
+}

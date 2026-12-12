@@ -40,7 +40,7 @@ phase = 0.0
 # 12-11: spec.music = {"bed":"pulse","bpm":96,"roots":[Hz x4],"minor":[Hz]} swaps the old rising synth hum (every sim #001-#019 used it)
 # for a beat bed: kick on every beat, offbeat hats from 25 %, sub bass + plucked arpeggio over a 4-chord loop, all building with the counter.
 MUS = spec.get("music") or {}
-HUM = 0.0 if MUS.get("bed") == "pulse" else 1.0
+HUM = 0.0 if MUS.get("bed") in ("pulse", "pad") else 1.0
 for i in range(N):
     t = i / SR
     prog = min(1.0, t / max(1, seconds))
@@ -84,6 +84,32 @@ if MUS.get("bed") == "pulse":
             pp = np.arange(int(0.5 * SR)) / SR; f = tones[(k * 2 + j) % 4]
             put(tb + j * spb / 2, (np.sin(2 * np.pi * f * pp) + 0.3 * np.sin(4 * np.pi * f * pp)) * np.exp(-pp * 7) * (0.05 + 0.05 * prog))
         k += 1
+    buf = [v + float(bed[i]) for i, v in enumerate(buf)]
+# 12-12: spec.music = {"bed":"pad","roots":[Hz x4],"minor":[Hz],"bpmFrom":70,"bpmTo":150} = slow cinematic pad (detuned chord swells, 4 s per chord)
+# + a heartbeat (lub-dub) that speeds up from bpmFrom to bpmTo with the counter. Second bed so beds rotate (pulse / pad / old hum).
+if MUS.get("bed") == "pad":
+    import numpy as np
+    bed = np.zeros(N, np.float32); tt = np.arange(N) / SR
+    roots = MUS.get("roots") or [110.0, 87.31, 130.81, 98.0]; minor = set(MUS.get("minor") or [110.0]); CH = 4.0
+    prog = np.minimum(1.0, tt / max(1.0, seconds))
+    for c in range(int(dur // CH) + 1):
+        r = roots[c % len(roots)]; third = 1.189 if r in minor else 1.26
+        s0 = int(c * CH * SR); m = min(int((CH + 1.5) * SR), N - s0)
+        if m <= 0: break
+        x = np.arange(m) / SR; env = np.minimum(1, x / 1.4) * np.minimum(1, np.maximum(0, (CH + 1.5 - x) / 1.5))
+        sig = np.zeros(m)
+        for f in (r, r * third, r * 1.498, r * 2):
+            for dt in (-0.6, 0.6):
+                sig += np.sin(2 * np.pi * (f + dt) * x + dt)
+        sig += 0.6 * np.sin(2 * np.pi * r / 2 * x)
+        bed[s0:s0 + m] += (sig / 9.0 * env * (0.16 + 0.10 * prog[s0:s0 + m])).astype(np.float32)
+    b0, b1 = float(MUS.get("bpmFrom") or 70), float(MUS.get("bpmTo") or 150); t0 = 0.0
+    while t0 < seconds:
+        p0 = min(1.0, t0 / max(1.0, seconds)); bpm = b0 + (b1 - b0) * p0 ** 1.3
+        for off, amp in ((0.0, 0.42), (0.16, 0.28)):
+            s0 = int((t0 + off) * SR); x = np.arange(int(0.22 * SR)) / SR; m = min(len(x), N - s0)
+            if m > 0: bed[s0:s0 + m] += (np.sin(2 * np.pi * (42 + 30 * np.exp(-x * 25)) * x) * np.exp(-x * 14) * amp * (0.5 + 0.5 * p0))[:m].astype(np.float32)
+        t0 += 60.0 / bpm
     buf = [v + float(bed[i]) for i, v in enumerate(buf)]
 peak = max(1e-6, max(abs(v) for v in buf))
 wav = tmp / "a.wav"

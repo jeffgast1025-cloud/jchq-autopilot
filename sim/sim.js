@@ -7,7 +7,7 @@ function norm(s){s=s&&typeof s==='object'?s:{};const c=s.counter||{};
  const tpl=['speed','scale','timeline','body'].includes(s.template)?s.template:'speed';
  return {sim:clamp(Math.round(num(s.sim,1)),1,9999),title:String(s.title||'What if you ran 1 km/h faster every second?').slice(0,90),
   template:tpl,setting:['track','city','beach'].includes(s.setting)?s.setting:(tpl==='speed'?'track':'beach'),
-  subject:['moon','sun','ball','planet'].includes(s.subject)?s.subject:'moon',tint:/^#[0-9a-f]{6}$/i.test(s.tint||'')?s.tint:null,backdrop:s.backdrop==='space'?'space':'lab',view:['top','head','side','front','drone'].includes(s.view)?s.view:null,hero:s.hero==='santa'?'santa':null,ref:Number.isFinite(+s.ref)&&+s.ref>0?+s.ref:null,brkMin:clamp(num(s.brkMin,0),0,1),brkMax:clamp(num(s.brkMax,1),0,1),
+  subject:['moon','sun','ball','planet'].includes(s.subject)?s.subject:'moon',tint:/^#[0-9a-f]{6}$/i.test(s.tint||'')?s.tint:null,backdrop:['space','desert'].includes(s.backdrop)?s.backdrop:'lab',view:['top','head','side','front','drone'].includes(s.view)?s.view:null,hero:s.hero==='santa'?'santa':null,ref:Number.isFinite(+s.ref)&&+s.ref>0?+s.ref:null,brkMin:clamp(num(s.brkMin,0),0,1),brkMax:clamp(num(s.brkMax,1),0,1),
   seconds:clamp(num(s.seconds,24),8,60),speedUp:clamp(num(s.speedUp,4),.1,10000),
   counter:{label:String(c.label||(tpl==='speed'?'SPEED':'DISTANCE')).slice(0,26).toUpperCase(),unit:String(c.unit||(tpl==='speed'?'KM/H':'KM')).slice(0,10).toUpperCase(),
    start:num(c.start,0),perSecond:num(c.perSecond,1),decimals:clamp(Math.round(num(c.decimals,1)),0,3),
@@ -201,7 +201,24 @@ function create(spec,opt){
    q.fillStyle='rgba(255,255,255,.75)';for(let k=0;k<60;k++){q.beginPath();q.ellipse(rnd()*512,rnd()*256,6+rnd()*34,2+rnd()*8,rnd()*.6,0,6.3);q.fill()}
    const eG=new THREE.Group();eG.position.set(-66,-24,-120);cam.add(eG);const ball=new THREE.Mesh(new THREE.SphereGeometry(48,48,32),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));eG.add(ball);
    const halo=new THREE.Mesh(new THREE.SphereGeometry(50.5,48,32),new THREE.MeshBasicMaterial({color:0x5fb8ff,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,side:THREE.BackSide,depthWrite:false}));eG.add(halo);
-   root.userData.spin=t=>{ball.rotation.y=t*.05}}const ADD=THREE.AdditiveBlending;
+   root.userData.spin=t=>{ball.rotation.y=t*.05}}
+  /* 12-12 (SIM #021): backdrop:'desert' = dusk desert fixed to the camera: ember sky, low sun with a glow, layered dune silhouettes that shimmer.
+     fx.heat 0-1 brightens the sky, grows the sun glow and the shimmer; fx.sweat 0-1 drips blue drops off the body. Kept dark behind the figure so the additive hologram still reads. */
+  if(S0.backdrop==='desert'){scene.add(cam);const dc=document.createElement('canvas');dc.width=270;dc.height=480;const dq=dc.getContext('2d');const dTex=new THREE.CanvasTexture(dc);
+   const pl=new THREE.Mesh(new THREE.PlaneGeometry(130,231),new THREE.MeshBasicMaterial({map:dTex,depthWrite:false}));pl.position.set(0,0,-250);pl.renderOrder=-1;cam.add(pl);
+   const dn=[[.62,.040,9,0x5a2410],[.70,.035,6,0x3a170b],[.80,.030,4,0x220d06],[.90,.020,3,0x130704]];
+   const hx=n=>'#'+n.toString(16).padStart(6,'0');
+   root.userData.bg=t=>{const h=clamp(fxAt(t,'heat',0),0,1),w=dc.width,hh=dc.height;
+    const gr=dq.createLinearGradient(0,0,0,hh*.66);gr.addColorStop(0,`rgb(${12+22*h},${4+6*h},${8+3*h})`);gr.addColorStop(.6,`rgb(${62+50*h},${20+18*h},${12+6*h})`);gr.addColorStop(1,`rgb(${150+60*h},${62+45*h},${24+22*h})`);
+    dq.fillStyle=gr;dq.fillRect(0,0,w,hh);
+    const sx=w*.74,sy=hh*.5,sr=16+6*h,gl=dq.createRadialGradient(sx,sy,sr*.6,sx,sy,sr*(4+4*h));gl.addColorStop(0,`rgba(255,${200+40*h},${120+80*h},${.35+.3*h})`);gl.addColorStop(1,'rgba(255,140,40,0)');
+    dq.fillStyle=gl;dq.fillRect(0,0,w,hh);dq.fillStyle=`rgb(255,${225+25*h},${170+70*h})`;dq.beginPath();dq.arc(sx,sy,sr,0,6.3);dq.fill();
+    {const vg=dq.createRadialGradient(w*.5,hh*.42,8,w*.5,hh*.42,w*.62);vg.addColorStop(0,'rgba(8,3,4,.55)');vg.addColorStop(1,'rgba(8,3,4,0)');dq.fillStyle=vg;dq.fillRect(0,0,w,hh)}
+    dn.forEach(([y0,amp,f,c],k)=>{dq.fillStyle=hx(c);dq.beginPath();dq.moveTo(0,hh);for(let x=0;x<=w;x+=3){const sh=(1+3*h)*Math.sin(x*.21+t*(6+k*2))*(k<2?1:.3);dq.lineTo(x,hh*y0-hh*amp*Math.sin(x/w*f+k*1.7)+sh)}dq.lineTo(w,hh);dq.fill()});
+    if(h>.05){dq.globalAlpha=.10*h;dq.fillStyle='#fff3d0';for(let k=0;k<6;k++){const y=hh*(.56+k*.012)+2*Math.sin(t*9+k);dq.fillRect(0,y,w,1)}dq.globalAlpha=1}
+    dTex.needsUpdate=true}}
+  const useSweat=S0.stages.some(x=>x.fx.sweat!=null);let sweat=null;if(useSweat){const n=70,pts=[];for(let k=0;k<n;k++)pts.push(new THREE.Vector3());sweat=new THREE.Points(new THREE.BufferGeometry().setFromPoints(pts),new THREE.PointsMaterial({color:0x8fe0ff,size:.22,map:(()=>{const c=document.createElement('canvas');c.width=c.height=32;const q=c.getContext('2d');const g2=q.createRadialGradient(16,16,1,16,16,15);g2.addColorStop(0,'#fff');g2.addColorStop(.5,'rgba(255,255,255,.8)');g2.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=g2;q.fillRect(0,0,32,32);return new THREE.CanvasTexture(c)})(),transparent:true,opacity:.9,depthWrite:false}));sweat.userData.seed=Array.from({length:n},()=>[rnd()*6.28,rnd(),.6+rnd()*.8,rnd()]);}
+  const ADD=THREE.AdditiveBlending;
   const mat=(c,o)=>new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o,blending:ADD,depthWrite:false});
   const cy=mat(0x3ff0ff,.8),dim=mat(0x1fb8d0,.35);
   const parts={};const reg=(k,o)=>{(parts[k]=parts[k]||[]).push(o);return o};
@@ -257,7 +274,8 @@ function create(spec,opt){
   const base={};Object.keys(parts).forEach(k=>base[k]=parts[k].map(o=>o.material.color.getHex()));
   const red=new THREE.Color(0xff3b4f);
   const vio=new THREE.Color(0x9a3cff),white=new THREE.Color(0xffffff),BONE=['skull','spine','ribs','bones'];
-  update=t=>{root.rotation.y=t*.35;if(root.userData.spin)root.userData.spin(t);{const fl=fxAt(t,'float',0),tl=fxAt(t,'tall',0);/* 12-11 (SIM #018): fx.slump 0-1 = no skeleton, the body collapses into a jelly heap on the floor (feet stay planted) */const sl=clamp(fxAt(t,'slump',0),0,1),sy=(1+.05*tl)*(1-.74*sl)*(1+.035*sl*Math.sin(t*5.5)),sx=1+.42*sl;root.userData.sy=sy;
+  update=t=>{root.rotation.y=t*.35;if(root.userData.spin)root.userData.spin(t);if(root.userData.bg)root.userData.bg(t);
+   if(sweat){if(!sweat.parent)root.add(sweat);const sw=clamp(fxAt(t,'sweat',0),0,1),P=sweat.geometry.attributes.position;sweat.userData.seed.forEach(([a,y0,sp,on],k)=>{const life=((t*sp*.5+y0)%1),r=1.35+.1*Math.sin(a*3);P.setXYZ(k,Math.cos(a)*r,5.6-life*9.5,Math.sin(a)*r);});P.needsUpdate=true;sweat.material.opacity=.9*sw;sweat.visible=sw>.02}{const fl=fxAt(t,'float',0),tl=fxAt(t,'tall',0);/* 12-11 (SIM #018): fx.slump 0-1 = no skeleton, the body collapses into a jelly heap on the floor (feet stay planted) */const sl=clamp(fxAt(t,'slump',0),0,1),sy=(1+.05*tl)*(1-.74*sl)*(1+.035*sl*Math.sin(t*5.5)),sx=1+.42*sl;root.userData.sy=sy;
     root.position.y=.35*fl*Math.sin(t*1.3)-6.2*(1-sy);root.rotation.z=.1*fl*Math.sin(t*.8);root.rotation.x=.06*fl*Math.sin(t*.6);root.scale.set(sx,sy,sx);if(useGrow){const g=Math.max(.2,fxAt(t,'grow',1));root.scale.multiplyScalar(g);root.position.x=GX;root.position.y+=FLOOR*(1-g);root.userData.g=g;hLine.position.y=FLOOR+UPM*1.75*g*sy;hLine.geometry.attributes.position.setX(0,GX-1.2*g);hLine.geometry.attributes.position.needsUpdate=true;hLine.computeLineDistances()}}const i=stageAt(t),st=i>=0?S0.stages[i]:null,hot=st?st.parts:[],dg=fxAt(t,'danger',0),bn=clamp(fxAt(t,'bones',1),0,1);
    Object.keys(parts).forEach(k=>parts[k].forEach((o,j)=>{const on=hot.includes(k);const pulse=on?.6+.4*Math.sin(t*9):0;o.material.color.setHex(base[k][j]);if(on)o.material.color.lerp(red,.85);else if(dg>0)o.material.color.lerp(vio,dg*.7);o.material.opacity=o.userData.fill?(on?.3+.25*pulse:(hot.length?.05:.13)):(on?.6+.4*pulse:(hot.length?.25:.6));
     /* 12-11 (SIM #018): fx.bones 0-1 = skeleton (skull, spine, ribs, bones) dissolves: flashes white mid-fade, then gone */if(BONE.includes(k)&&bn<1){o.material.color.lerp(white,Math.sin(bn*Math.PI)*.9);o.material.opacity*=bn*bn*(3-2*bn)+Math.sin(bn*Math.PI)*.5}}));
