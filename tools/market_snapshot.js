@@ -52,6 +52,7 @@
     'top-earning': 'Top earning', 'top-rated': 'Top rated', 'top-revisited': 'Top revisited',
   };
   const SKIP = new Set(['filters_v5', 'music-top-100', 'more-when-you-subscribe', 'try-voice-chat', 'learning-and-explore']);
+  const MINE = [10778519033, 10776179108]; // [🎯] SNIPED, [🧽] Run a Car Wash (override: JCM.start({at, mine:[...]}))
   const CORE_TOP = 100;   // games kept per core chart
   const EXTRA_TOP = 15;   // games kept per other chart (Trending in <genre>, Most popular, Fun with friends...)
   const HIST_KEY = 'jcm:hist';
@@ -91,13 +92,14 @@
   function compact(snap) {
     const p = {};
     for (const [id, g] of Object.entries(snap.games)) p[id] = g.playing;
+    for (const [id, g] of Object.entries(snap.mine || {})) if (p[id] == null) p[id] = g.playing;
     const r = {};
     for (const s of CORE) if (snap.charts[s]) r[s] = snap.charts[s];
     return { at: snap.at, p, r };
   }
 
   let snapErrors = null;
-  async function snapshot(at) {
+  async function snapshot(at, mineIds) {
     snapErrors = null;
     const sid = crypto.randomUUID();
     const base = `https://apis.roblox.com/explore-api/v1/get-sorts?sessionId=${sid}&device=computer&country=all`;
@@ -152,6 +154,22 @@
       return { at, chartNames: names, charts: { ...charts }, games: gs };
     };
     const snap = build();
+    // Jeff's own games (12-12: "rank my games amongst the rest"): fetched even when they are not on any chart
+    snap.mine = {};
+    const mids = (mineIds || MINE).map(Number).filter(Boolean);
+    if (mids.length) {
+      try {
+        const d = await getJson(`https://games.roblox.com/v1/games?universeIds=${mids.join(',')}`);
+        const v = await getJson(`https://games.roblox.com/v1/games/votes?universeIds=${mids.join(',')}`).catch(() => ({}));
+        const t = await getJson(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${mids.join(',')}&returnPolicy=PlaceHolder&size=150x150&format=Webp&isCircular=false`).catch(() => ({}));
+        for (const g of d.data || []) {
+          const vv = (v.data || []).find((x) => x.id === g.id) || {}, tt = (t.data || []).find((x) => x.targetId === g.id) || {};
+          snap.mine[g.id] = { name: g.name, playing: g.playing || 0, visits: g.visits ?? null, fav: g.favoritedCount ?? null,
+            up: vv.upVotes ?? 0, down: vv.downVotes ?? 0, genre: [g.genre_l1, g.genre_l2].filter(Boolean).join('/'),
+            created: day(g.created), updated: day(g.updated), icon: tt.imageUrl || null, place: g.rootPlaceId ?? null };
+        }
+      } catch (e) { (snapErrors ||= []).push('mine: ' + String(e).slice(0, 60)); }
+    }
     snap.meta = { pages, sorts: Object.keys(charts).length, games: Object.keys(snap.games).length,
       chartFormat: 'charts[sortId] = universeIds in rank order (rank = index + 1)', coreTop: CORE_TOP, extraTop,
       missingDetails: Object.values(snap.games).filter((g) => g.visits == null).length, errors: snapErrors };
@@ -179,7 +197,7 @@
   // (risingFastest, newOnCharts, topEarningRisers, tableGames), new or changed ones only.
   // full=true: every core-chart game (~60 KB, op "set") - only if a page really needs names for all of them.
   const summaryIds = (sum) => new Set([...sum.risingFastest, ...sum.newOnCharts, ...sum.topEarningRisers,
-    ...sum.genres.tableGames.list].map((c) => String(c.universeId)).concat(Object.keys(sum.lib || {})));
+    ...sum.genres.tableGames.list, ...(sum.mine || [])].map((c) => String(c.universeId)).concat(Object.keys(sum.lib || {})));
   function catalogDelta(snap, full, sum) {
     let known = {}; try { known = JSON.parse(localStorage.getItem(CAT_KEY) || '{}'); } catch {}
     const games = {};
@@ -410,7 +428,31 @@
         rankIn(snap.charts, 'top-earning', id), ageDays(g), sp, g.place ?? null, g.visits ?? null];
     }
 
+    // ---- Jeff's games vs the market
+    const charted = [...coreIds].map(String).filter((id) => G[id]).map((id) => G[id].playing || 0).sort((a, b) => b - a);
+    const mp = (snap.charts['top-playing-now'] || []).map((id) => (G[id] || {}).playing || 0);
+    const mine = Object.entries(snap.mine || {}).map(([id, g0]) => {
+      const g = G[id] ? { ...g0, ...G[id], up: g0.up || G[id].up, down: g0.down || G[id].down } : g0;
+      const pl = g.playing || 0, l1 = (g.genre || '').split('/')[0];
+      const same = allIds.filter((x) => (G[x].genre || '') === g.genre).map((x) => G[x].playing || 0).sort((a, b) => b - a);
+      const sameL1 = allIds.filter((x) => (G[x].genre || '').split('/')[0] === l1).map((x) => G[x].playing || 0);
+      const sp = [...week.filter((s) => s.p[id] != null).map((s) => s.p[id]), pl].slice(-7);
+      return {
+        universeId: Number(id), name: g.name, icon: g.icon, genre: g.genre, playing: pl, visits: g.visits ?? null,
+        likesPct: likes(g), ageDays: ageDays(g), placeId: g.place ?? null, spark: sp,
+        pct: d1 && d1.p[id] ? pct(pl, d1.p[id]) : null,
+        ranks: Object.fromEntries(CORE.map((s) => [s, rankIn(snap.charts, s, id)]).filter((x) => x[1])),
+        // where it would sit on Most played if Roblox ranked purely by players right now
+        mostPlayedSpot: mp.filter((x) => x > pl).length + 1,
+        beatsPct: charted.length ? Math.round((charted.filter((x) => x < pl).length / charted.length) * 100) : null,
+        chartedGames: charted.length, mostPlayedLen: mp.length, toTop100: mp.length >= 100 ? Math.max(0, mp[99] - pl + 1) : null,
+        genreRank: same.length ? same.filter((x) => x > pl).length + 1 : null, genreGames: same.length,
+        genreAvg: sameL1.length ? Math.round(sameL1.reduce((a, b) => a + b, 0) / sameL1.length) : null, genreL1: l1,
+      };
+    }).sort((a, b) => b.playing - a.playing);
+
     return {
+      mine,
       charts: chartsOut, lib, libFields: ['name', 'icon', 'genre', 'playing', 'pct', 'likesPct', 'earningRank', 'ageDays', 'spark', 'placeId', 'visits'],
       youngBreakouts,
       at: snap.at, snapKey: keyOf(snap.at),
@@ -427,7 +469,7 @@
     last: null,
     async run(opts = {}) {
       const at = opts.at || new Date().toISOString().slice(0, 19) + 'Z';
-      return this.finish(await snapshot(at));
+      return this.finish(await snapshot(at, opts.mine));
     },
     // post-fetch part of run(): history, summary and the DB bodies (also re-usable on JCM.last.snap)
     finish(snap) {
@@ -439,7 +481,7 @@
       this.last = { snap, summary };
       this.db = { snap: dbSnap(snap), catalog: catalogDelta(snap, false, summary), catalogFull: catalogDelta(snap, true), summary: slim(summary) };
       // icon hashes the summary shows; the agent uploads the missing ones into the artifact (step 4)
-      this.db.icons = [...summaryIds(summary)].map((id) => iconHash(snap.games[id] && snap.games[id].icon)).filter(Boolean)
+      this.db.icons = [...summaryIds(summary)].map((id) => { const g = snap.games[id] || (snap.mine || {})[id]; return iconHash(g && g.icon); }).filter(Boolean)
         .filter((h, i, a) => a.indexOf(h) === i).sort();
       const len = (k) => JSON.stringify(this.db[k]).length;
       return { key: keyOf(at), at, snapBytes: len('snap'), catalogDeltaGames: Object.keys(this.db.catalog.games).length,
