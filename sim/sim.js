@@ -7,7 +7,7 @@ function norm(s){s=s&&typeof s==='object'?s:{};const c=s.counter||{};
  const tpl=['speed','scale','timeline','body'].includes(s.template)?s.template:'speed';
  return {sim:clamp(Math.round(num(s.sim,1)),1,9999),title:String(s.title||'What if you ran 1 km/h faster every second?').slice(0,90),
   template:tpl,setting:['track','city','beach'].includes(s.setting)?s.setting:(tpl==='speed'?'track':'beach'),
-  subject:['moon','sun','ball','planet'].includes(s.subject)?s.subject:'moon',tint:/^#[0-9a-f]{6}$/i.test(s.tint||'')?s.tint:null,backdrop:s.backdrop==='space'?'space':'lab',view:['top','head'].includes(s.view)?s.view:null,ref:Number.isFinite(+s.ref)&&+s.ref>0?+s.ref:null,brkMin:clamp(num(s.brkMin,0),0,1),brkMax:clamp(num(s.brkMax,1),0,1),
+  subject:['moon','sun','ball','planet'].includes(s.subject)?s.subject:'moon',tint:/^#[0-9a-f]{6}$/i.test(s.tint||'')?s.tint:null,backdrop:s.backdrop==='space'?'space':'lab',view:['top','head','side','front','drone'].includes(s.view)?s.view:null,hero:s.hero==='santa'?'santa':null,ref:Number.isFinite(+s.ref)&&+s.ref>0?+s.ref:null,brkMin:clamp(num(s.brkMin,0),0,1),brkMax:clamp(num(s.brkMax,1),0,1),
   seconds:clamp(num(s.seconds,24),8,60),speedUp:clamp(num(s.speedUp,4),.1,10000),
   counter:{label:String(c.label||(tpl==='speed'?'SPEED':'DISTANCE')).slice(0,26).toUpperCase(),unit:String(c.unit||(tpl==='speed'?'KM/H':'KM')).slice(0,10).toUpperCase(),
    start:num(c.start,0),perSecond:num(c.perSecond,1),decimals:clamp(Math.round(num(c.decimals,1)),0,3),
@@ -59,7 +59,21 @@ function create(spec,opt){
    for(let r=0;r<6;r++)B(3,1.2,SEG,[0xe8322b,0xffffff,0x2f5bd8][r%3],-r*3,1.2*r+.6,0,st);
    for(let k=0;k<26;k++)B(.7,1,.7,[0xffd23f,0x2fd16a,0xff6b8b,0x7fd0ff,0xffffff][k%5],-1.5-Math.floor(rnd()*5)*3,1.2*Math.floor(rnd()*5)+1.8,-SEG/2+rnd()*SEG,st);
    if(i%2===0){B(.4,8,.4,0x888888,9,4,0,s);B(2.5,1.2,.4,0xffffff,9,8,0,s)}}
-  const hero=avatar(0xffffff);scene.add(hero);
+  const hero=avatar(S0.hero==='santa'?0xd42a2a:0xffffff);scene.add(hero);
+  // 12-12 (LONG #005): fx.santa hero = red suit, white beard + belt, red hat with a white pom
+  if(S0.hero==='santa'){const h=hero.userData.head;B(1.08,.55,.3,0xffffff,0,3.05,-.42,hero);B(1.12,.18,.12,0xffffff,0,3.55,-.52,hero);B(.16,.16,.06,0x1a1a1a,-.22,3.45,-.51,hero);B(.16,.16,.06,0x1a1a1a,.22,3.45,-.51,hero);B(1.1,.45,1.1,0xd42a2a,0,4.1,0,hero);B(.7,.4,.7,0xd42a2a,0,4.45,-.1,hero);B(.35,.35,.35,0xffffff,0,4.7,-.25,hero);B(1.45,.22,.75,0x1a1a1a,0,1.75,0,hero);B(.3,.22,.78,0xffcf3a,0,1.75,0,hero)}
+  // 12-12 (LONG #005): rival racer beside the runner, picked per stage with fx.rival (cheetah/falcon/car/jet/rocket/sleigh/probe), fx.lead = metres ahead (+) or behind (-)
+  const rivals={};const RV=(name,build)=>{const g=new THREE.Group();build(g);g.visible=false;scene.add(g);rivals[name]=g};
+  RV('cheetah',g=>{B(2.8,1.1,1,0xe0a84a,0,1.6,0,g);B(.9,.8,.8,0xe0a84a,0,2,-1.7,g);B(.25,.25,.25,0x1a1a1a,.2,2.25,-2.1,g);B(.25,.25,.25,0x1a1a1a,-.2,2.25,-2.1,g);B(.2,.2,1.6,0xe0a84a,0,1.9,1.9,g);[[-.35,-1],[.35,-1],[-.35,1],[.35,1]].forEach(([x,z])=>B(.28,1.1,.28,0xd09040,x,.55,z,g));for(let k=0;k<10;k++)B(.18,.05,.18,0x3a2a10,(rnd()-.5)*.9,2.16,(rnd()-.5)*2.4,g);g.rotation.y=Math.PI/2*0;g.userData.legs=true});
+  RV('falcon',g=>{g.scale.setScalar(1.8);B(.6,.6,1.6,0x5a6270,0,0,0,g);B(.5,.5,.5,0x2b3038,0,.2,-.9,g);B(.18,.18,.3,0xffcf3a,0,.15,-1.25,g);B(2.6,.08,.7,0x6b7482,0,.1,.2,g);B(.6,.06,.6,0x5a6270,0,.05,1,g)});
+  RV('car',g=>{B(2.2,.8,4.4,0xe8322b,0,.75,0,g);B(1.7,.6,2,0x22252e,0,1.4,.3,g);B(2.4,.12,.8,0x22252e,0,1.3,2.1,g);[[-1.1,-1.4],[1.1,-1.4],[-1.1,1.4],[1.1,1.4]].forEach(([x,z])=>B(.4,.8,.8,0x111111,x,.4,z,g))});
+  RV('jet',g=>{B(1,1,7,0x1d1f26,0,0,0,g);B(.6,.6,1.4,0x1d1f26,0,0,-4.1,g);B(7,.12,2.6,0x262932,0,0,.8,g);B(.12,1.8,1.4,0x262932,-1.1,.9,2.6,g);B(.12,1.8,1.4,0x262932,1.1,.9,2.6,g);B(.6,.35,1.1,0x7fd0ff,0,.55,-2.2,g);const f=B(.8,.8,.6,0xff8a2a,0,0,3.8,g);f.material=new THREE.MeshBasicMaterial({color:0xff8a2a});g.userData.flame=f});
+  RV('rocket',g=>{B(1.2,1.2,6,0xf2f2f2,0,0,0,g);B(.8,.8,1.2,0xe8322b,0,0,-3.6,g);[[-.8,0],[.8,0],[0,-.8],[0,.8]].forEach(([x,y])=>B(x?.1:.9,y?.1:.9,1.4,0xe8322b,x,y,2.4,g));const f=B(.55,.55,1.2,0xffcf3a,0,0,3.6,g);f.material=new THREE.MeshBasicMaterial({color:0xffcf3a});g.userData.flame=f});
+  RV('probe',g=>{g.scale.setScalar(1.4);B(2.4,2.4,.3,0xf2f2f2,0,0,-1.3,g);B(1.2,1.2,2.2,0xb5a26a,0,0,0,g);B(3.6,.06,1,0x2f5bd8,0,0,.3,g)});
+  RV('sleigh',g=>{B(2,1,3,0xd42a2a,0,1.3,0,g);B(2.1,.2,3.1,0xffcf3a,0,1.85,0,g);B(2,1.4,.5,0xd42a2a,0,1.9,1.3,g);B(.12,.12,4,0xffcf3a,-.8,.6,-.2,g);B(.12,.12,4,0xffcf3a,.8,.6,-.2,g);B(1.6,.9,1.2,0x7a3db8,0,2.1,.3,g);
+   const deer=(x,z,nose)=>{B(.6,.7,1.5,0x8a5a2b,x,1.6,z,g);B(.45,.5,.6,0x8a5a2b,x,2.2,z-.9,g);B(.06,.5,.06,0xe8d8b0,x-.15,2.65,z-.8,g);B(.06,.5,.06,0xe8d8b0,x+.15,2.65,z-.8,g);if(nose){const n=B(.2,.2,.2,0xff2020,x,2.15,z-1.25,g);n.material=new THREE.MeshBasicMaterial({color:0xff2020})}[[-.2,-.5],[.2,-.5],[-.2,.5],[.2,.5]].forEach(([a,b])=>B(.14,.8,.14,0x6a4420,x+a,.9,z+b,g))};
+   deer(-.5,-3,false);deer(.5,-3,false);deer(0,-5,true);B(.04,.04,3.5,0x3a2a10,-.4,1.7,-2.2,g);B(.04,.04,3.5,0x3a2a10,.4,1.7,-2.2,g)});
+  const rivalAt=t=>{let r=null,i=-1;S0.stages.forEach((x,k)=>{if(t>=x.at&&x.fx.rival!==undefined){if(x.fx.rival!==r)i=k;r=x.fx.rival}});return {r:typeof r==='string'&&r?r:null,since:i>0?t-S0.stages[i].at:9}};/* slides in only when the rival changes; a rival on the first stage is already there in frame 1 */
   const comps={cheetah:B(2.6,1.3,1,0xe0a84a,-4,1,0)};comps.cheetah.visible=false;
   const streaks=[];for(let i=0;i<70;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7}));m.visible=false;scene.add(m);streaks.push({m,x:(rnd()-.5)*30,y:rnd()*9,z:rnd()*120})}
   const dust=[];for(let i=0;i<40;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.3,.3,.3),L(0xd9a27a));m.visible=false;scene.add(m);dust.push({m,ph:rnd()})}
@@ -78,10 +92,20 @@ function create(spec,opt){
    const w=clamp(Math.log10(Math.max(1,v)/1e4)/5,0,1);
    scene.background.set(0x9fd8ff).lerp(new THREE.Color(0x0b1033),w);scene.fog.color.copy(scene.background);scene.fog.near=60-w*40;scene.fog.far=260-w*170;
    streaks.forEach(s=>{s.m.scale.z=1+w*7;s.m.material.color.set(0xffffff).lerp(new THREE.Color(0x7fe8ff),w)});
-   // camera: low, behind & to the side, widening FOV with speed
-   const cz=9+Math.min(5,v/150),cy=3.6+Math.min(2,v/400);
-   cam.fov=clamp(58+v/25,58,95);cam.updateProjectionMatrix();
-   cam.position.set(2.2+Math.sin(t*37)*shake,cy+Math.cos(t*41)*shake,cz);cam.lookAt(0,2.4,-10)};
+   // rival racer: slides in from behind over 0.8 s, then holds its lead; fliers bob, fliers/space craft fly higher
+   {const R=rivalAt(t);Object.entries(rivals).forEach(([k,g])=>{g.visible=R.r===k});if(R.r&&rivals[R.r]){const g=rivals[R.r],k=clamp(R.since/.8,0,1),e=k*k*(3-2*k),lead=num(fxAt(t,'lead',0),0);
+     const air={falcon:3.2,jet:3,rocket:4.6,probe:3.4,sleigh:1.2}[R.r]||0;g.position.set((S0.view==='side'?-3.8:-2.9)-(R.r==='jet'||R.r==='rocket'?1.2:0),air+(air?Math.sin(t*2.2)*.25:0),-lead-(1-e)*14);g.rotation.z=air?Math.sin(t*1.7)*.06:0;
+     if(g.userData.flame){g.userData.flame.scale.set(1+.2*Math.sin(t*40),1+.2*Math.cos(t*37),1+.35*Math.sin(t*29))}
+     if(R.r==='cheetah'){g.position.y=Math.abs(Math.sin(t*9))*.3}}}
+   // camera: low, behind & to the side, widening FOV with speed. 12-12: view side/front/drone (2+ camera modes per long, LESSONS rule 17);
+   // 16:9 aims a little lower so the runner sits in the upper 2/3 and the captions never cover it (LONG #004 flaw)
+   const wide=W>H,ly=wide?.2:2.4;
+   if(S0.view==='side'){cam.fov=48;cam.updateProjectionMatrix();cam.position.set(13+Math.sin(t*31)*shake*.6,2.6+Math.cos(t*29)*shake*.6,-1.2);cam.lookAt(-1.4,ly+.6,-1.2)}
+   else if(S0.view==='front'){const z=fxAt(t,'zoom',0);cam.fov=44;cam.updateProjectionMatrix();cam.position.set(1.4+Math.sin(t*33)*shake*.5,3.4+Math.cos(t*35)*shake*.5,-11+z*3);cam.lookAt(-1.2,ly+1.6,0)}
+   else if(S0.view==='drone'){cam.fov=55;cam.updateProjectionMatrix();cam.position.set(6+Math.sin(t*.3)*2,17,9);cam.lookAt(-1.5,0,-6)}
+   else{const cz=wide?8+Math.min(1.5,v/300):9+Math.min(5,v/150),cy=wide?3.3+Math.min(.8,v/600):3.6+Math.min(2,v/400);/* 12-12: 16:9 keeps the runner big at warp (LONG #005 stills: tiny runner at 95 deg) */
+   cam.fov=wide?clamp(55+v/40,55,70):clamp(58+v/25,58,95);cam.updateProjectionMatrix();
+   cam.position.set(2.2+Math.sin(t*37)*shake,cy+Math.cos(t*41)*shake,cz);cam.lookAt(-.8,ly,-10)}};
 }else if(S0.template==='timeline'){
   scene.background=new THREE.Color(0x02030a);scene.fog=null;hemi.intensity=.15;sun.intensity=0;
   const starG=new THREE.BufferGeometry(),sp=[];for(let i=0;i<1500;i++){const a=rnd()*6.28,b=Math.acos(2*rnd()-1),r=400;sp.push(Math.sin(b)*Math.cos(a)*r,Math.cos(b)*r,Math.sin(b)*Math.sin(a)*r)}starG.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));

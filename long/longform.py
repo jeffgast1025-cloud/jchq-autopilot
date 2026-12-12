@@ -116,7 +116,8 @@ roots = MUS.get("roots") or [220.0, 174.61, 130.81, 196.0]
 MINOR = set(MUS.get("minor") or [220.0])
 music = np.zeros(N, np.float32)
 chord_len = float(MUS.get("chord") or 8.0)
-for ci2 in range(int(T / chord_len) + 1):
+DRIVE = MUS.get("style") == "drive"
+for ci2 in range(0 if DRIVE else int(T / chord_len) + 1):
     r = roots[ci2 % 4]; s = int(ci2 * chord_len * SR); e = min(N, int((ci2 + 1) * chord_len * SR) + SR)
     tt = (np.arange(e - s) / SR).astype(np.float32)
     env = np.minimum(1, tt / 1.5) * np.minimum(1, np.maximum(0, (chord_len + 1 - tt)) / 1.5)
@@ -135,7 +136,7 @@ for sg in segs:
         s = int(b * SR); L = int(.35 * SR); k = np.arange(min(L, N - s)) / SR
         pulse[s:s + len(k)] += np.sin(2 * np.pi * 55 * k) * np.exp(-k * 9) * (0.10 + 0.18 * prog)
         b += 1.0
-music += pulse
+music += pulse if not DRIVE else 0
 # 12-07: plucked arpeggio (chord tones, 8th-ish notes) so the bed moves instead of droning; quiet, sits above the voice band
 pl = np.zeros(N, np.float32)
 for ci2 in range(int(T / chord_len) + 1):
@@ -145,7 +146,34 @@ for ci2 in range(int(T / chord_len) + 1):
         if s >= N: break
         kk = np.arange(min(L, N - s)) / SR; f = tones[(k * 3) % 4]
         pl[s:s + len(kk)] += (np.sin(2 * np.pi * f * kk) + .3 * np.sin(4 * np.pi * f * kk)) * np.exp(-kk * 5) * .045
-music += pl
+if not DRIVE: music += pl
+# 12-12 (LONG #005): style "drive" = no pad/pluck (the #001-#004 sound). Staccato 8th-note bass on the chord roots, kick on every beat,
+# off-beat hat + sleigh-bell jingle; everything gets louder through each sim chapter (prog), so a ranked speed ladder feels like it accelerates.
+if DRIVE:
+    bpm = float(MUS.get("bpm") or 112); beat = 60 / bpm
+    def prog_at(tm):
+        for sg in segs:
+            if sg["kind"] == "sim" and sg["t0"] <= tm < sg["t1"]: return 0.35 + 0.65 * (tm - sg["t0"]) / max(1, sg["t1"] - sg["t0"])
+            if sg["t0"] <= tm < sg["t1"]: return 0.5 if sg["kind"] == "clip" else 0.15
+        return 0.2
+    nb = int(T / (beat / 2)) + 1
+    for k in range(nb):
+        tm = k * beat / 2; s0 = int(tm * SR)
+        if s0 >= N: break
+        pr = prog_at(tm); r = roots[int(tm / chord_len) % 4] / 2
+        L = min(int(.17 * SR), N - s0); kk = np.arange(L) / SR
+        ph = 2 * np.pi * r * kk
+        music[s0:s0 + L] += (np.sin(ph) + .5 * np.sin(2 * ph) + .25 * np.sin(3 * ph) + .12 * np.sin(4 * ph)) * np.exp(-kk * 14) * .07 * (.6 + .6 * pr)
+        if k % 2 == 0:  # kick
+            L2 = min(int(.25 * SR), N - s0); k2 = np.arange(L2) / SR
+            music[s0:s0 + L2] += np.sin(2 * np.pi * (48 + 90 * np.exp(-k2 * 30)) * k2) * np.exp(-k2 * 11) * .16 * pr
+        else:  # hat + jingle
+            L3 = min(int(.09 * SR), N - s0); k3 = np.arange(L3) / SR
+            nz = rng.standard_normal(L3).astype(np.float32); nz = nz - np.convolve(nz, np.ones(4) / 4, mode="same")
+            music[s0:s0 + L3] += nz * np.exp(-k3 * 60) * .05 * pr
+            if k % 4 == 3:
+                for f in (5200, 6600, 7900):
+                    music[s0:s0 + L3] += np.sin(2 * np.pi * f * k3) * np.exp(-k3 * 35) * .018 * pr
 if MUS.get("tick"):  # clock: tick-tock every second through the sim segments (not on cards), sits in the gaps of the voice
     tk = np.zeros(N, np.float32)
     for sg in segs:
