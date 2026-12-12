@@ -135,3 +135,8 @@ A terrified/scared bacon hair in any thumbnail must look exactly like the real i
 
 ## One inbox (Jeff 12-11)
 At the start of every run, read Jeff notes addressed to you (requests, approval threads with stage "sent") and reply "Got it: ..." in the thread before working. Anything you need from Jeff goes on a For you card, never only in your report. Close your cards (result + stage done) when finished.
+
+## Live status must be instant (Jeff 12-11 23:44: "within like 30 seconds of it finishing")
+- Heartbeat: while working, append a log line (or merge step + lastSeen) to your activity doc at least every 2 minutes, including during long Play tests.
+- The moment the work is finished (or you stop for any reason, including waiting on Jeff), your NEXT tool call is the activity write with state "done" (or "waiting"). Do it before writing the final report, not after.
+- Never leave state "working" or "waiting" behind on a task that is finished.

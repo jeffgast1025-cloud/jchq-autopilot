@@ -182,3 +182,8 @@ Jeff types or dictates asks in the HQ command bar (Ctrl+K). Each one is `rbx/stu
 - Never leave a Jeff note unanswered. If it is not yours, reassign it (owner field) and say so in the thread.
 - Anything that needs Jeff (a decision, a click, a price) must be a For you card (approval doc, status waiting). Never ask Jeff only in a report.
 - When work finishes, close the loop on its card (result + stage done) so it leaves For you.
+
+## Live status must be instant (Jeff 12-11 23:44: "within like 30 seconds of it finishing")
+- Heartbeat: while working, append a log line (or merge step + lastSeen) to your activity doc at least every 2 minutes, including during long Play tests.
+- The moment the work is finished (or you stop for any reason, including waiting on Jeff), your NEXT tool call is the activity write with state "done" (or "waiting"). Do it before writing the final report, not after.
+- Never leave state "working" or "waiting" behind on a task that is finished.
