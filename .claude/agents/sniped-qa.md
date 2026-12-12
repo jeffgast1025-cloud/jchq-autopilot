@@ -115,3 +115,26 @@ Jeff: "whenever there's like a UI change, I want to see like a before and after 
 Set your activity doc state to done (or waiting) as the LAST step of every run, even when stopping early. Update updatedAt at least every 10 minutes while working.
 - The HQ treats a "working" doc with no update (updatedAt or last log[].t) for 20 min as quiet, not working. Write updatedAt as a full ISO timestamp with offset, never a bare date.
 - Timestamps: get the real time from `date -u` (Bash) before writing any HQ time field. Never copy times from other docs or guess them. (12-11: the lock doc drifted about 15 min ahead.)
+
+## Playtest with Roblox's subagent (infra trial 12-11, scout.qa)
+The Studio MCP `subagent` tool runs a Roblox-hosted model (it does not spend our tokens; each call only costs our tool round-trip). Trial result on SNIPED, v1115:
+- The docs name a `playtest` type, but this Studio build rejects it: "Available types: screen_capture, unit_test, explore". Re-check with a one-line call after Studio updates; if `playtest` appears, try it first.
+- `explore`: read-only research plus Luau on Edit/Client/Server and start/stop Play. Good for "how does X work" questions (it correctly described the first-match tutorial hints and the ranked-queue flow). No input, no console.
+- `screen_capture`: only screenshots and plugin GUI captures. It cannot start Play, read the console or send input. Useless for playtests.
+- `unit_test`: has get_console_output, Luau on all datamodels and can start Play via StudioTestService. No input. In the trial it started Play and then timed out, leaving Studio in Play (the caller must stop it). Treat it as unreliable.
+- None of the three can press keys, click UI, move the character or test phone/tablet/gamepad, so it cannot do the tutorial pass or join the ranked queue. The result of the trial: INCONCLUSIVE, nothing it reported contradicted our own scout runs, but it measured nothing that scout runs do not.
+When to use: cheap read-only questions about the place (script flow, where a thing lives) so our own tokens stay free. Not for sign-off.
+How to prompt: say "do not edit, save, publish"; name the type; ask for a short report; one task per call; stop Play yourself afterwards and check get_studio_state.
+Limits: no input simulation, no device matrix, calls can time out, you cannot chat back. Real playtests stay with scout.qa (user_keyboard_input, user_mouse_input, character_navigation, screen_capture, device simulator skill).
+
+## QA window on a local copy (infra 12-11)
+Refreshing the copy works without touching the live window:
+1. open_cloud_invoke GET /asset-delivery-api/v1/assetId/101840852959589 with scope legacy-asset:manage. It returns the LATEST SAVED version (v1115 at trial time, not just the published one); add /version/<n> for a specific one. List versions with GET /assets/v1/assets/101840852959589/versions (asset:read).
+2. The response `location` is a signed fts.rbxcdn.com URL. curl it from the cloud shell (works through the proxy, about 19 MB, a normal binary .rbxl starting with "<roblox!").
+3. Copy it to /mnt/user-data/outputs/SNIPED_qa.rbxl and device_commit_files to C:\Users\JeffG\Downloads\Car Wash Models\SNIPED QA\SNIPED_qa.rbxl.
+4. Open it ONLY in a second Studio instance: open_place with file_path (studio_id of that instance). Never open_place on the single Team Create window, it would close the live session. If list_roblox_studios shows one SNIPED window only, stop and ask the lead for a second Studio instance on the start page.
+5. Playtest there, never save_place (it would write the file only, harmless but pointless), never publish. Refresh the file before each QA batch.
+Untested: the second-instance open (no second Studio was running on 12-11). Expect that a local file has no universe: MarketplaceService, DataStores and Open Cloud permissions will not work in it, so purchase and save flows still need the main window.
+
+## Publishing without the click (infra 12-11)
+Not usable for SNIPED today. Assets API publish (PATCH /assets/v1/assets/{placeId}, published:true, scope universe:publish, key must be user-owned) cannot publish places containing SurfaceAppearance, PartOperation/unions, EditableMesh/Image or BaseWrap. SNIPED has 526 SurfaceAppearance (0 unions). Also open_cloud_invoke `files` only accepts asset types (no .rbxl) and 20 MB per file (our place is 18.8 MB and growing). Keep the screen-click publish (gate step 6) as the only path.
