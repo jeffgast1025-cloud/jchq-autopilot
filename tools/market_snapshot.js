@@ -53,6 +53,13 @@
   };
   const SKIP = new Set(['filters_v5', 'music-top-100', 'more-when-you-subscribe', 'try-voice-chat', 'learning-and-explore']);
   const MINE = [10778519033, 10776179108]; // [🎯] SNIPED, [🧽] Run a Car Wash (override: JCM.start({at, mine:[...]}))
+  // Next-game watch folders (Jeff 12-12): each folder = games on the charts matching `re`, plus pinned universeIds
+  // fetched every run even when they are off the charts (e.g. the game a project was inspired by).
+  const WATCHES = [
+    { id: 'runa', name: '"Run a" management games', note: 'Inspiration for Run a Car Wash (Run a Motel) and the next Run a game',
+      re: /\b(run|own|manage)\s+(a|an|my|your)\b/i, pins: [10771805737] },
+    { id: 'table', name: 'Table games', note: 'Chess, pool, cards, board games', re: null, table: true, pins: [] },
+  ];
   const CORE_TOP = 100;   // games kept per core chart
   const EXTRA_TOP = 15;   // games kept per other chart (Trending in <genre>, Most popular, Fun with friends...)
   const HIST_KEY = 'jcm:hist';
@@ -92,7 +99,7 @@
   function compact(snap) {
     const p = {};
     for (const [id, g] of Object.entries(snap.games)) p[id] = g.playing;
-    for (const [id, g] of Object.entries(snap.mine || {})) if (p[id] == null) p[id] = g.playing;
+    for (const [id, g] of Object.entries({ ...(snap.pinned || {}), ...(snap.mine || {}) })) if (p[id] == null) p[id] = g.playing;
     const r = {};
     for (const s of CORE) if (snap.charts[s]) r[s] = snap.charts[s];
     return { at: snap.at, p, r };
@@ -156,7 +163,10 @@
     const snap = build();
     // Jeff's own games (12-12: "rank my games amongst the rest"): fetched even when they are not on any chart
     snap.mine = {};
-    const mids = (mineIds || MINE).map(Number).filter(Boolean);
+    const myIds = (mineIds || MINE).map(Number).filter(Boolean);
+    const pinIds = WATCHES.flatMap((w) => w.pins || []).map(Number).filter((x) => x && !myIds.includes(x));
+    const mids = [...myIds, ...pinIds];
+    snap.pinned = {};
     if (mids.length) {
       try {
         const d = await getJson(`https://games.roblox.com/v1/games?universeIds=${mids.join(',')}`);
@@ -164,7 +174,7 @@
         const t = await getJson(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${mids.join(',')}&returnPolicy=PlaceHolder&size=150x150&format=Webp&isCircular=false`).catch(() => ({}));
         for (const g of d.data || []) {
           const vv = (v.data || []).find((x) => x.id === g.id) || {}, tt = (t.data || []).find((x) => x.targetId === g.id) || {};
-          snap.mine[g.id] = { name: g.name, playing: g.playing || 0, visits: g.visits ?? null, fav: g.favoritedCount ?? null,
+          (myIds.includes(g.id) ? snap.mine : snap.pinned)[g.id] = { name: g.name, playing: g.playing || 0, visits: g.visits ?? null, fav: g.favoritedCount ?? null,
             up: vv.upVotes ?? 0, down: vv.downVotes ?? 0, genre: [g.genre_l1, g.genre_l2].filter(Boolean).join('/'),
             created: day(g.created), updated: day(g.updated), icon: tt.imageUrl || null, place: g.rootPlaceId ?? null };
         }
@@ -197,7 +207,7 @@
   // (risingFastest, newOnCharts, topEarningRisers, tableGames), new or changed ones only.
   // full=true: every core-chart game (~60 KB, op "set") - only if a page really needs names for all of them.
   const summaryIds = (sum) => new Set([...sum.risingFastest, ...sum.newOnCharts, ...sum.topEarningRisers,
-    ...sum.genres.tableGames.list, ...(sum.mine || [])].map((c) => String(c.universeId)).concat(Object.keys(sum.lib || {})));
+    ...sum.genres.tableGames.list, ...(sum.mine || []), ...(sum.watches || []).flatMap((w) => w.list)].map((c) => String(c.universeId)).concat(Object.keys(sum.lib || {})));
   function catalogDelta(snap, full, sum) {
     let known = {}; try { known = JSON.parse(localStorage.getItem(CAT_KEY) || '{}'); } catch {}
     const games = {};
@@ -388,6 +398,24 @@
       rule: "genre 'Strategy/Board & Card Games' or a table/board/card word in the name",
     };
 
+    // ---- next-game watch folders
+    const watches = WATCHES.map((w) => {
+      const ids = allIds.filter((id) => (w.table ? isTable(G[id]) : w.re && w.re.test(G[id].name || '')));
+      const pins = (w.pins || []).map(String).filter((id) => !ids.includes(id));
+      const now = ids.reduce((a, id) => a + (G[id].playing || 0), 0);
+      const list = ids.map((id) => card(id))
+        .concat(pins.filter((id) => (snap.pinned || {})[id]).map((id) => {
+          const g = snap.pinned[id], sp = [...week.filter((s) => s.p[id] != null).map((s) => s.p[id]), g.playing].slice(-7);
+          return { universeId: Number(id), name: g.name, icon: g.icon, genre: g.genre, playing: g.playing, likesPct: likes(g),
+            ageDays: ageDays(g), pct: d1 && d1.p[id] ? pct(g.playing, d1.p[id]) : null, spark: sp, pinned: true, offCharts: true,
+            visits: g.visits ?? null };
+        }))
+        .sort((a, b) => b.playing - a.playing).slice(0, 12).map(({ why, ...c }) => c);
+      const pv = d1 ? ids.filter((id) => d1.p[id]) : [];
+      return { id: w.id, name: w.name, note: w.note, games: ids.length, playing: now, sharePct: Math.round((now / total) * 1000) / 10,
+        pctVsYesterday: pv.length ? pct(pv.reduce((a, id) => a + G[id].playing, 0), pv.reduce((a, id) => a + d1.p[id], 0)) : null, list };
+    });
+
     // ---- opportunity notes: rising demand, few strong games
     // opportunity = sub-genres where NEW games (<= 60 d) are winning players and few established hits (> 180 d, 10K+) block the way
     const notes = [];
@@ -452,7 +480,7 @@
     }).sort((a, b) => b.playing - a.playing);
 
     return {
-      mine,
+      mine, watches,
       charts: chartsOut, lib, libFields: ['name', 'icon', 'genre', 'playing', 'pct', 'likesPct', 'earningRank', 'ageDays', 'spark', 'placeId', 'visits'],
       youngBreakouts,
       at: snap.at, snapKey: keyOf(snap.at),
@@ -481,7 +509,7 @@
       this.last = { snap, summary };
       this.db = { snap: dbSnap(snap), catalog: catalogDelta(snap, false, summary), catalogFull: catalogDelta(snap, true), summary: slim(summary) };
       // icon hashes the summary shows; the agent uploads the missing ones into the artifact (step 4)
-      this.db.icons = [...summaryIds(summary)].map((id) => { const g = snap.games[id] || (snap.mine || {})[id]; return iconHash(g && g.icon); }).filter(Boolean)
+      this.db.icons = [...summaryIds(summary)].map((id) => { const g = snap.games[id] || (snap.mine || {})[id] || (snap.pinned || {})[id]; return iconHash(g && g.icon); }).filter(Boolean)
         .filter((h, i, a) => a.indexOf(h) === i).sort();
       const len = (k) => JSON.stringify(this.db[k]).length;
       return { key: keyOf(at), at, snapBytes: len('snap'), catalogDeltaGames: Object.keys(this.db.catalog.games).length,
