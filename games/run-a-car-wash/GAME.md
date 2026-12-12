@@ -1,8 +1,8 @@
-# Run a Car Wash 🧽 (game id: carwash)
+# [🧽] Run a Car Wash (game id: carwash)
 
 Jeff 12-11: "bring this game back to life ... a lot of lag fixes ... let's go crazy". Second active game in the HQ next to SNIPED.
 
-- Universe 10776179108, root place 124230545142607, group Jeff Creates 62647520. Last publish before revive: Nov 18.
+- Roblox name: "[🧽] Run a Car Wash" (renamed 12-11, matches SNIPED style "[🎯] SNIPED"). Universe 10776179108, root place 124230545142607, group Jeff Creates 62647520. Last publish before revive: Nov 18.
 - Studio: its own Team Create window (list_roblox_studios name "Run a Car Wash 🧽"). Never open_place it in another window; never touch the SNIPED window for Car Wash work.
 - Studio lock doc: rbx/studio/studiolock/carwash (same rules as SNIPED's lock).
 - HQ docs: same collections as SNIPED, with `game: "carwash"` and ids prefixed `carwash-` (tasks, approvals, releases, playtests, activity, fixlist/carwash, security/carwash-*, stats/carwash).
