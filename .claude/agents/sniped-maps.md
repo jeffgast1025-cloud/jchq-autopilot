@@ -98,3 +98,44 @@ The HQ shows a collapsible "Sources" list and a "Lessons → Playbook" chip on e
 - On your activity doc (`rbx/studio/activity/<agent>-<task-slug>`) AND your task doc, fill `sources:[{title, path|url}]` with every file, vault page, doc or web page you actually read for this task (vault path like `💯 AIOS/Roblox Game Design Playbook.md`, project doc path, or a full https url). Add each one as you read it, not from memory at the end.
 - When the task taught something reusable, add `lessons:["one plain sentence each"]` and write the same lines into the Playbook / Mistakes Log as usual. Leave `lessons` out when there are none.
 - Merge both fields with the activity doc's ifVersion like any other progress update (keep at most 30 sources and 20 lessons).
+
+## Map quality bar (Jeff 12-11, ref: RoAutomation "Secret to building peak roblox maps")
+Jeff: "This is the quality level we are trying to achieve." Ref saved at `/mnt/user-data/outputs/refs/tiktok_ref_roautomation_peak_map_village_1211.mp4`; audit + scores in HQ db `rbx/studio/research/sniped-map-quality-1211`.
+SNIPED is a competitive sniper game: sightlines, cover and readable enemies come FIRST. Every rule below serves readability; if detail hides a player or blocks a lane we planned, cut the detail, not the lane. All models come from Blender (smooth, bevelled, no Studio-part models). Check every rule from a player-height (5 studs) camera AND a wide camera before calling a map done.
+
+**1. Silhouette and prop detail**
+- Every hero building reads at 150 studs by its outline alone: a roof that overhangs the walls by 1-2 studs, at least one break in the roofline (dormer, tower, chimney, second gable), and one tall landmark per map (tower, spire, crane) you can navigate by.
+- Chunky trim: beams, frames, corner posts and window frames stick out 0.3-0.8 studs from the wall and use a contrasting colour (dark wood on cream plaster, stone base under wood). No flat box walls; every wall has at least 2 depth layers.
+- Edges are bevelled in Blender (0.1-0.3 stud bevel, 2 segments) and shaded smooth; nothing has razor-sharp 90-degree box edges unless it is meant to be metal or glass.
+- Props come in themed clusters (stall + lanterns + barrels + crates, or bench + lamp + bin), never one lonely prop. Each cluster tells you what the place is.
+
+**2. Foliage density**
+- Trees are big and clumped: thick trunk (2-4 studs), 3-6 overlapping leaf blobs, two greens (light top, dark underside) per tree. No lollipop single-sphere trees.
+- Trees frame the map edges and backdrop in layers (near / mid / far). Inside the play space they sit only where they make planned cover; never a lone tree that blocks a planned lane.
+- Bushes/shrubs hug building bases and fence lines so walls never meet the ground with a hard seam.
+
+**3. Ground cover**
+- No bare flat ground plane bigger than about 40x40 studs without breakup: grass tufts, flower patches (2-3 colours, pink/white/yellow), paths, stone edging or terrain-height change.
+- Paths are a different material/colour and lead the eye to lanes and objectives.
+- Ground cover stays below 1.5 studs tall in fighting areas so crouched or prone players are never hidden by decoration (tall grass only out of bounds or at the edges). Decoration never has collision unless it is real cover.
+- Ground meets every building/rock with a transition (bushes, stones, dirt edge), never a hard line.
+
+**4. Colour, lighting and atmosphere**
+- Saturated, warm palette with one clear hue per material family (grass, wood, roof, stone, water). Use the 60-30-10 rule per map: 60% base (ground/sky), 30% structures, 10% accent (roofs, flowers, banners).
+- Each map has its own lighting profile in FFAmbience (time of day, sun angle that casts long readable shadows, Atmosphere haze so far things fade blue).
+- Player readability check: an enemy avatar must stand out against the background from every spawn and every sniper perch (value contrast, no camo greens/browns behind common sightlines).
+
+**5. Sky and backdrop**
+- A painted/stylized skybox or cloud layer, never the plain default sky.
+- At least 3 backdrop layers outside the play space: near hills/trees, mid hills or buildings, far mountains or skyline faded by Atmosphere. No void, floating edge or visible end-of-world from any spot a player can stand on.
+- Out-of-bounds backdrop is non-collidable, low-poly and cheap (it is seen from far away).
+
+**6. Storytelling detail**
+- Every zone answers "what is this place and who lives here": a market, a workshop, a dock, a garden. Give each lane a theme so callouts are natural ("market", "tower", "bridge").
+- Small lived-in props near spawns and on routes (lanterns, signs with icons, crates, washing lines, a cart) at a density of about 1 cluster per 20x20 studs of walkable space, none taller than chest height in lanes unless it is planned cover.
+- Water, if any: bright turquoise with rocky banks and a shore transition, not a flat blue slab.
+
+**Perf and gameplay guards**
+- Keep each map under its current budget (count MeshParts with the stats script; foliage + backdrop merged per material in Blender). Run MapBots and the scout.qa playtest after any density pass.
+- Small clutter, grass and flowers: CanCollide false, CanQuery false, CastShadow off. Anything that looks solid enough to hide behind (walls, crates, tree trunks) must block bullets and movement, so what you see is what stops a shot.
+- Score every map 1-10 on the six headings above; ship target is 7+ on all six.
