@@ -133,7 +133,7 @@
         const g = games[d.id]; if (!g) continue;
         g.name = d.name; g.playing = d.playing ?? g.playing; g.visits = d.visits; g.fav = d.favoritedCount;
         g.genre = [d.genre_l1, d.genre_l2].filter(Boolean).join('/') || g.genre;
-        g.created = day(d.created); g.updated = day(d.updated);
+        g.created = day(d.created); g.updated = day(d.updated); g.place = d.rootPlaceId ?? null;
       }
       await sleep(4000);
     }
@@ -147,7 +147,7 @@
       for (const id of k) {
         const g = games[id];
         gs[id] = { name: g.name, playing: g.playing, visits: g.visits ?? null, fav: g.fav ?? null, up: g.up, down: g.down,
-          genre: g.genre, created: g.created ?? null, updated: g.updated ?? null, icon: g.icon ?? null };
+          genre: g.genre, created: g.created ?? null, updated: g.updated ?? null, icon: g.icon ?? null, place: g.place ?? null };
       }
       return { at, chartNames: names, charts: { ...charts }, games: gs };
     };
@@ -179,7 +179,7 @@
   // (risingFastest, newOnCharts, topEarningRisers, tableGames), new or changed ones only.
   // full=true: every core-chart game (~60 KB, op "set") - only if a page really needs names for all of them.
   const summaryIds = (sum) => new Set([...sum.risingFastest, ...sum.newOnCharts, ...sum.topEarningRisers,
-    ...sum.genres.tableGames.list].map((c) => String(c.universeId)));
+    ...sum.genres.tableGames.list].map((c) => String(c.universeId)).concat(Object.keys(sum.lib || {})));
   function catalogDelta(snap, full, sum) {
     let known = {}; try { known = JSON.parse(localStorage.getItem(CAT_KEY) || '{}'); } catch {}
     const games = {};
@@ -221,6 +221,7 @@
     const out = strip({ ...summary, iconPre: ICON_PRE, iconSuf: ICON_SUF, iconLocal: ICON_LOCAL,
       genres: { ...g, l1: g.l1.map(({ youngTop, ...e }) => e), l2: g.l2.slice(0, 12) } });
     for (const e of [...out.genres.l1, ...out.genres.l2]) if (e.top) e.top = e.top.map(({ name, playing }) => ({ name, playing }));
+    for (const r of Object.values(out.lib || {})) r[1] = r[1] ? iconHash(r[1]) : null;
     return out;
   }
 
@@ -383,7 +384,35 @@
       (tl[0] ? `; biggest: ${tl.slice(0, 3).map((c) => `${c.name} ${fmt(c.playing)}`).join(', ')}` : '') +
       (tableGames.pctVsYesterday != null ? `; ${tableGames.pctVsYesterday >= 0 ? '+' : ''}${tableGames.pctVsYesterday}% vs yesterday.` : '.'));
 
+    // ---- The charts (Jeff 12-12: RoAutomation-style tabs) + a searchable library of every game shown
+    // charts[sort] = [[universeId, move]] top CHART_TOP; move = ranks gained since yesterday (+/-), 'n' = new, 0 = same/unknown
+    // lib[id] = [name, icon, genre, playing, pctVsYesterday, likesPct, earningRank, ageDays, spark(7), placeId, visits]
+    const CHART_TOP = 50, libIds = new Set();
+    const chartsOut = {};
+    for (const s of CORE) {
+      chartsOut[s] = (snap.charts[s] || []).slice(0, CHART_TOP).map((id) => {
+        libIds.add(String(id));
+        const a = rankIn(snap.charts, s, id), b = d1 ? rankIn(d1.r, s, id) : null;
+        return [Number(id), d1 ? (b ? b - a : 'n') : 0];
+      });
+    }
+    // young breakouts: games <= 45 days old already pulling a crowd, not already in Rising fastest
+    const risingIds = new Set(rising.map((c) => String(c.universeId)));
+    const youngBreakouts = allIds.filter((id) => (ageDays(G[id]) ?? 999) <= 45 && G[id].playing >= 500 && !risingIds.has(id))
+      .sort((a, b) => (G[b].playing || 0) - (G[a].playing || 0)).slice(0, 6).map(String);
+    for (const id of youngBreakouts) libIds.add(id);
+    for (const c of [...rising, ...newOnCharts, ...topEarningRisers, ...tableGames.list]) libIds.add(String(c.universeId));
+    const lib = {};
+    for (const id of libIds) {
+      const g = G[id]; if (!g) continue;
+      const sp = [...week.filter((s) => s.p[id] != null).map((s) => s.p[id]), g.playing].slice(-7);
+      lib[id] = [g.name, g.icon, g.genre, g.playing, d1 && d1.p[id] ? pct(g.playing, d1.p[id]) : null, likes(g),
+        rankIn(snap.charts, 'top-earning', id), ageDays(g), sp, g.place ?? null, g.visits ?? null];
+    }
+
     return {
+      charts: chartsOut, lib, libFields: ['name', 'icon', 'genre', 'playing', 'pct', 'likesPct', 'earningRank', 'ageDays', 'spark', 'placeId', 'visits'],
+      youngBreakouts,
       at: snap.at, snapKey: keyOf(snap.at),
       compare: { yesterday: d1 ? d1.at : null, lastWeek: d7 ? d7.at : null, snapshotsInHistory: hist.length },
       mode: baseline ? 'baseline' : 'trend',
