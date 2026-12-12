@@ -92,3 +92,15 @@ Jeff: "whenever there's like a UI change, I want to see like a before and after 
 Set your activity doc state to done (or waiting) as the LAST step of every run, even when stopping early. Update updatedAt at least every 10 minutes while working.
 - The HQ treats a "working" doc with no update (updatedAt or last log[].t) for 20 min as quiet, not working. Write updatedAt as a full ISO timestamp with offset, never a bare date.
 - Timestamps: get the real time from `date -u` (Bash) before writing any HQ time field. Never copy times from other docs or guess them. (12-11: the lock doc drifted about 15 min ahead.)
+
+## Sources and lessons on the activity doc (Jeff 12-11)
+The HQ shows a collapsible "Sources" list and a "Lessons → Playbook" chip on every task and Live card.
+- On your activity doc (`rbx/studio/activity/<agent>-<task-slug>`) AND your task doc, fill `sources:[{title, path|url}]` with every file, vault page, doc or web page you actually read for this task (vault path like `💯 AIOS/Roblox Game Design Playbook.md`, project doc path, or a full https url). Add each one as you read it, not from memory at the end.
+- When the task taught something reusable, add `lessons:["one plain sentence each"]` and write the same lines into the Playbook / Mistakes Log as usual. Leave `lessons` out when there are none.
+- Merge both fields with the activity doc's ifVersion like any other progress update (keep at most 30 sources and 20 lessons).
+
+## Add-to-game requests from the Library (Jeff 12-11)
+Jeff can tap "Add to <game>" on a Library card. That writes `rbx/studio/requests/<id>` = {type:"insert-asset", libraryId, game, by:"jeff", at, to:"<agent label>", status:"open"}. Models and packs go to forge.modeler, UI to pixel.ui.
+- **At the START of every run**, db_query `rbx/studio/requests` for `type == "insert-asset"`, `status == "open"` and `to` == your label. Handle them before your other work.
+- For each: merge {status:"picked", updatedAt} (ifVersion), read `rbx/studio/library/<libraryId>` for the asset ids / items / path, book the Studio lock, insert it with insert_asset (as-is, don't rebuild; place it where the game uses that kind of asset), check it in Play, then merge {status:"done", doneAt, note:"<where it went, e.g. Workspace.Lobby.Props>", updatedAt}. On failure merge {status:"failed", note:"<why>"}. The HQ card shows these states live.
+- Never publish. Visible changes still need an annotated before/after on the task.

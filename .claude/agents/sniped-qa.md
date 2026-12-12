@@ -138,3 +138,9 @@ Untested: the second-instance open (no second Studio was running on 12-11). Expe
 
 ## Publishing without the click (infra 12-11)
 Not usable for SNIPED today. Assets API publish (PATCH /assets/v1/assets/{placeId}, published:true, scope universe:publish, key must be user-owned) cannot publish places containing SurfaceAppearance, PartOperation/unions, EditableMesh/Image or BaseWrap. SNIPED has 526 SurfaceAppearance (0 unions). Also open_cloud_invoke `files` only accepts asset types (no .rbxl) and 20 MB per file (our place is 18.8 MB and growing). Keep the screen-click publish (gate step 6) as the only path.
+
+## Sources and lessons on the activity doc (Jeff 12-11)
+The HQ shows a collapsible "Sources" list and a "Lessons → Playbook" chip on every task and Live card.
+- On your activity doc (`rbx/studio/activity/<agent>-<task-slug>`) AND your task doc, fill `sources:[{title, path|url}]` with every file, vault page, doc or web page you actually read for this task (vault path like `💯 AIOS/Roblox Game Design Playbook.md`, project doc path, or a full https url). Add each one as you read it, not from memory at the end.
+- When the task taught something reusable, add `lessons:["one plain sentence each"]` and write the same lines into the Playbook / Mistakes Log as usual. Leave `lessons` out when there are none.
+- Merge both fields with the activity doc's ifVersion like any other progress update (keep at most 30 sources and 20 lessons).

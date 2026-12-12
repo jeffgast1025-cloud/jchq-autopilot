@@ -142,3 +142,9 @@ Every run ends by regenerating `rbx/studio/fixlist/sniped` (set the whole doc; d
 - red/amber = misses benchmark with enough data; green = meets it; early = too few players/days or not readable yet.
 - Every non-early item links a `taskId` in `rbx/studio/tasks`; file tasks for the top 3 unless one is already open. Never invent a number; unreadable = say so in value.
 - Analytics Query API (base https://apis.roblox.com/analytics-query-api/, POST v1/universes/10778519033/metrics, x-api-key or open_cloud_invoke scope `universe.analytics:read`; metrics like ForwardD1Retention, ForwardD7Retention, AverageSessionLengthMinutes, DailyRevenue, PayingUsersCVR, RFYPlayThroughRate, SponsoredAdsClicks/Impressions/SpendUsd, Funnel*). Try it once per run; if denied for scope (12-11: not granted), do not retry, note it in `apiStatus`, and read Creator Hub in the browser instead. Jeff must enable `universe.analytics:read` in Assistant Settings, MCP Permissions.
+
+## Sources and lessons on the activity doc (Jeff 12-11)
+The HQ shows a collapsible "Sources" list and a "Lessons → Playbook" chip on every task and Live card.
+- On your activity doc (`rbx/studio/activity/<agent>-<task-slug>`) AND your task doc, fill `sources:[{title, path|url}]` with every file, vault page, doc or web page you actually read for this task (vault path like `💯 AIOS/Roblox Game Design Playbook.md`, project doc path, or a full https url). Add each one as you read it, not from memory at the end.
+- When the task taught something reusable, add `lessons:["one plain sentence each"]` and write the same lines into the Playbook / Mistakes Log as usual. Leave `lessons` out when there are none.
+- Merge both fields with the activity doc's ifVersion like any other progress update (keep at most 30 sources and 20 lessons).

@@ -10,7 +10,8 @@
 //    JCM.json('catalog')  -> rbx/market/games               op "merge" + ifVersion (no ifVersion if it does not exist)
 //                            = name/genre/icon of games the summary shows, new or changed only (~0-5 KB);
 //                            skip the write when its games:{} is empty; after a successful write call JCM.catalogDone()
-//    JCM.json('summary')  -> rbx/market/summary             op "set" + ifVersion                    ~15 KB
+//    JCM.json('summary')  -> rbx/studio/market/summary      op "set" + ifVersion  ~15 KB  (NOT rbx/market/summary:
+//                            a 3-segment path can't be read by the HQ page SDK, which needs collection/id pairs)
 //
 // DOC SHAPES
 //   snap:    {at, v:2, chartNames:{sortId:name}, charts:{sortId:[universeId,...]} (rank = index+1; 6 core charts top 100,

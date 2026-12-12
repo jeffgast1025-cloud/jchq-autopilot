@@ -12,11 +12,11 @@ Why it matters: Jeff uses this to pick the next game. If SNIPED isn't on Home re
 
 | Path | What | Size |
 |---|---|---|
-| `rbx/market/summary` | **Everything the page shows.** One doc, rewritten each run. | ~20 KB |
+| `rbx/studio/market/summary` | **Everything the page shows.** (Moved 12-12 from `rbx/market/summary`: the page SDK only reads even-segment doc paths, so a 3-segment path is unreadable.) One doc, rewritten each run. | ~20 KB |
 | `rbx/market/games` | Lazy catalog: `{iconPre, iconSuf, fields:['name','genre','created','updated','icon'], games:{id:[...]}}`. Only games the summary has shown. Optional for the page. | small |
 | `rbx/market/snap-<yyyymmddHH>` | Raw snapshot, one per run (UTC hour). `{at, v:2, chartNames, charts:{sortId:[universeId...]}, fields:['playing','visits','fav','up','down'], games:{id:[...]}, meta}`. Rank is index + 1. Use only for the optional history drawer (§4.6). | ~30 KB each |
 
-Subscribe to or read `rbx/market/summary` only. Do not list `rbx/market` on page load, because the snap docs are big.
+Subscribe to or read `rbx/studio/market/summary` only. Do not list `rbx/market` on page load, because the snap docs are big.
 
 ### Icons
 Card icons are **hashes**. URL = `summary.iconPre + card.icon + summary.iconSuf`, which gives a 150x150 webp from `tr.rbxcdn.com`. If an icon fails to load, show a rounded tile with the first letter of the name.
