@@ -84,9 +84,10 @@ async function chat(provider, model, prompt) {
 }
 function claudeCode(prompt, agent) {
   return new Promise((res, rej) => {
-    const args = ['-p', prompt, '--output-format', 'text'];
+    const args = ['-p', '--output-format', 'text']; // prompt goes in on stdin (safe for long text on Windows)
     if (E.CLAUDE_MODEL) args.push('--model', E.CLAUDE_MODEL);
-    const p = spawn(E.CLAUDE_BIN || 'claude', args, { cwd: E.WORK_DIR || repo, shell: process.platform === 'win32', stdio: ['ignore', 'pipe', 'pipe'] });
+    const p = spawn(E.CLAUDE_BIN || 'claude', args, { cwd: E.WORK_DIR || repo, shell: process.platform === 'win32', stdio: ['pipe', 'pipe', 'pipe'] });
+    p.stdin.end(prompt);
     let out = '', err = '';
     p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (err += d));
     p.on('close', (c) => (c === 0 ? res(out) : rej(new Error(err || 'claude exited ' + c))));
