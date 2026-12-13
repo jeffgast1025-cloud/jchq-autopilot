@@ -1,0 +1,766 @@
+{
+ "long": 6,
+ "title": "A Year in Space: What Happens to Your Body, Month by Month",
+ "music": {
+  "roots": [
+   130.81,
+   220.0,
+   174.61,
+   196.0
+  ],
+  "minor": [
+   220.0
+  ],
+  "chord": 3.333,
+  "style": "calm"
+ },
+ "stills": [
+  [
+   "head",
+   0,
+   6.0
+  ],
+  [
+   "day340",
+   7,
+   2.0
+  ],
+  [
+   "grow",
+   1,
+   30.0
+  ],
+  [
+   "gravity",
+   8,
+   10.0
+  ]
+ ],
+ "hook": [
+  {
+   "text": "You stay in space for three hundred forty days. A real astronaut did exactly this.",
+   "clip": [
+    7,
+    0
+   ]
+  },
+  {
+   "text": "Your face swells, your bones thin out, and you come home two inches taller.",
+   "clip": [
+    1,
+    2
+   ]
+  },
+  {
+   "text": "And that extra height? It doesn't survive one day back on Earth.",
+   "clip": [
+    8,
+    0
+   ]
+  },
+  {
+   "text": "Here's what a year in space does to your body, month by month.",
+   "clip": [
+    3,
+    2
+   ],
+   "emph": true
+  }
+ ],
+ "chapters": [
+  {
+   "label": "DAY 1",
+   "title": "Your face puffs up",
+   "sim": {
+    "template": "cabin",
+    "counter": {
+     "label": "DAYS IN SPACE",
+     "unit": "DAYS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "MONTHS",
+      "factor": 0.032855,
+      "decimals": 1
+     }
+    },
+    "view": "head"
+   },
+   "lines": [
+    {
+     "text": "Day one. The engines cut out, and for the first time in your life, nothing is pulling you down.",
+     "stage": {
+      "label": "DAY 1",
+      "value": 1,
+      "fx": {}
+     }
+    },
+    {
+     "text": "Your blood doesn't know that yet. On Earth, gravity drags it toward your feet. Up here, about two litres of fluid slide out of your legs and up into your chest and head.",
+     "stage": {
+      "label": "2 LITRES UP",
+      "value": 1,
+      "fx": {
+       "puffy": 0.6
+      }
+     }
+    },
+    {
+     "text": "Astronauts call it puffy face, bird legs. Your cheeks swell, your eyes go narrow, and your legs actually get thinner.",
+     "stage": {
+      "label": "PUFFY FACE",
+      "value": 1,
+      "fx": {
+       "puffy": 1,
+       "thin": 0.6
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "It doesn't feel great either. In a NASA survey of twenty four space station astronauts, twenty two said they got headaches up there.",
+     "stage": {
+      "label": "22 OF 24",
+      "value": 2,
+      "fx": {
+       "puffy": 1,
+       "thin": 0.6,
+       "sick": 0.7
+      }
+     }
+    },
+    {
+     "text": "And for the first few days, a lot of them feel sick. Your inner ear keeps guessing which way is down, and there is no down."
+    }
+   ]
+  },
+  {
+   "label": "WEEK 1",
+   "title": "You start to grow",
+   "sim": {
+    "template": "cabin",
+    "counter": {
+     "label": "DAYS IN SPACE",
+     "unit": "DAYS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "MONTHS",
+      "factor": 0.032855,
+      "decimals": 1
+     }
+    },
+    "view": "side"
+   },
+   "lines": [
+    {
+     "text": "By the end of week one, something stranger is happening. You're getting taller.",
+     "stage": {
+      "label": "WEEK 1",
+      "value": 7,
+      "fx": {
+       "puffy": 0.8,
+       "thin": 0.6
+      }
+     }
+    },
+    {
+     "text": "On Earth, gravity squeezes the soft discs between the bones of your spine all day long. In space, nothing squeezes them. So they relax and stretch out.",
+     "stage": {
+      "label": "SPINE STRETCHES",
+      "value": 9,
+      "fx": {
+       "puffy": 0.8,
+       "thin": 0.6,
+       "grow": 0.5
+      }
+     }
+    },
+    {
+     "text": "Astronaut Scott Kelly spent three hundred forty days on the space station. When he came back, he was two inches taller than when he left.",
+     "stage": {
+      "label": "+2 INCHES",
+      "value": 14,
+      "fx": {
+       "puffy": 0.7,
+       "thin": 0.6,
+       "grow": 1
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "Picture your spine as a stack of little cushions. Take the weight off, and every cushion puffs up a tiny bit. Add them all up, and you gain real height."
+    },
+    {
+     "text": "His twin brother Mark, a former astronaut himself, put it simply. Without gravity, everybody stretches."
+    },
+    {
+     "text": "So you're floating around, two inches taller, with a puffy face. But remember that height. Because on the day you come home, gravity wants it back.",
+     "stage": {
+      "label": "WANTS IT BACK",
+      "value": 14,
+      "fx": {
+       "puffy": 0.7,
+       "thin": 0.6,
+       "grow": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "label": "MONTH 1",
+   "title": "Sixteen sunrises a day",
+   "sim": {
+    "template": "cabin",
+    "counter": {
+     "label": "DAYS IN SPACE",
+     "unit": "DAYS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "MONTHS",
+      "factor": 0.032855,
+      "decimals": 1
+     }
+    },
+    "view": "window"
+   },
+   "lines": [
+    {
+     "text": "Month one. You drift to the window, and Earth is sliding past underneath you.",
+     "stage": {
+      "label": "MONTH 1",
+      "value": 30,
+      "fx": {
+       "puffy": 0.6,
+       "thin": 0.6,
+       "orbit": 0.3
+      }
+     }
+    },
+    {
+     "text": "The space station circles the whole planet every ninety minutes, at seventeen thousand five hundred miles an hour.",
+     "stage": {
+      "label": "EVERY 90 MIN",
+      "value": 30,
+      "fx": {
+       "puffy": 0.6,
+       "thin": 0.6,
+       "orbit": 1
+      }
+     }
+    },
+    {
+     "text": "Ninety minutes. That's shorter than most movies. One lap of the whole world."
+    },
+    {
+     "text": "That means sixteen sunrises and sixteen sunsets, every single day. Your body clock has no idea what time it is.",
+     "stage": {
+      "label": "16 SUNRISES",
+      "value": 31,
+      "fx": {
+       "puffy": 0.6,
+       "thin": 0.6,
+       "orbit": 1.6
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "So you sleep strapped into a little bag on the wall, under a fixed schedule, with the lights down.",
+     "stage": {
+      "label": "LIGHTS OUT",
+      "value": 32,
+      "fx": {
+       "puffy": 0.6,
+       "thin": 0.6,
+       "night": 0.8,
+       "orbit": 0.6
+      }
+     }
+    },
+    {
+     "text": "Scott Kelly wrote that he often woke up with no idea how his body was positioned. Switch on a light, and the whole room seems to spin around you while your brain catches up."
+    }
+   ]
+  },
+  {
+   "label": "MONTH 2",
+   "title": "Your bones start to thin",
+   "sim": {
+    "template": "cabin",
+    "counter": {
+     "label": "DAYS IN SPACE",
+     "unit": "DAYS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "MONTHS",
+      "factor": 0.032855,
+      "decimals": 1
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Month two. And this is the part you can't feel at all. Your skeleton is quietly disappearing.",
+     "stage": {
+      "label": "MONTH 2",
+      "value": 60,
+      "fx": {
+       "puffy": 0.5,
+       "thin": 0.6,
+       "xray": 1
+      }
+     }
+    },
+    {
+     "text": "Your bones rebuild themselves based on the weight they carry. Up here, they carry nothing. So your body starts taking them apart.",
+     "stage": {
+      "label": "NO WEIGHT",
+      "value": 61,
+      "fx": {
+       "puffy": 0.5,
+       "thin": 0.6,
+       "xray": 1,
+       "bone": 0.2
+      }
+     }
+    },
+    {
+     "text": "According to NASA, weight bearing bones like your spine and hips lose between one and one and a half percent of their density every month.",
+     "stage": {
+      "label": "-1.5% A MONTH",
+      "value": 62,
+      "fx": {
+       "puffy": 0.5,
+       "thin": 0.6,
+       "xray": 1,
+       "bone": 0.45
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "That calcium has to go somewhere, and it leaves through your kidneys.",
+     "stage": {
+      "label": "CALCIUM OUT",
+      "value": 63,
+      "fx": {
+       "puffy": 0.5,
+       "thin": 0.6,
+       "xray": 1,
+       "bone": 0.6
+      }
+     }
+    },
+    {
+     "text": "Keep that going for a whole year with no defence, and it adds up fast. So NASA makes you fight back. Every single day."
+    }
+   ]
+  },
+  {
+   "label": "MONTH 3",
+   "title": "Two hours on a treadmill",
+   "sim": {
+    "template": "cabin",
+    "counter": {
+     "label": "DAYS IN SPACE",
+     "unit": "DAYS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "MONTHS",
+      "factor": 0.032855,
+      "decimals": 1
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Month three. Gym time. And it's not optional.",
+     "stage": {
+      "label": "MONTH 3",
+      "value": 90,
+      "fx": {
+       "puffy": 0.5,
+       "thin": 0.5,
+       "exercise": 1
+      }
+     }
+    },
+    {
+     "text": "Crew members on the space station average about two hours of exercise every day.",
+     "stage": {
+      "label": "2 HRS A DAY",
+      "value": 90,
+      "fx": {
+       "puffy": 0.5,
+       "thin": 0.5,
+       "exercise": 1
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "You run on a treadmill called T2, with bungee straps pulling you down so you don't float off the belt.",
+     "stage": {
+      "label": "BUNGEE STRAPS",
+      "value": 91,
+      "fx": {
+       "puffy": 0.5,
+       "thin": 0.45,
+       "exercise": 1
+      }
+     }
+    },
+    {
+     "text": "Then you lift on a machine called ARED, which uses pistons to fake the weight of a barbell. And you cycle on a bike with no seat that you clip into.",
+     "stage": {
+      "label": "FAKE WEIGHTS",
+      "value": 92,
+      "fx": {
+       "puffy": 0.5,
+       "thin": 0.4,
+       "exercise": 1
+      }
+     }
+    },
+    {
+     "text": "Two hours. Every day. For a whole year. Skip it, and your muscles and bones pay the price."
+    },
+    {
+     "text": "It works, mostly. But even two hours a day doesn't fully stop the loss. And the next problem is one you can't exercise away. It's in your eyes."
+    }
+   ]
+  },
+  {
+   "label": "MONTH 6",
+   "title": "Your eyes change shape",
+   "sim": {
+    "template": "cabin",
+    "counter": {
+     "label": "DAYS IN SPACE",
+     "unit": "DAYS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "MONTHS",
+      "factor": 0.032855,
+      "decimals": 1
+     }
+    },
+    "view": "head"
+   },
+   "lines": [
+    {
+     "text": "Month six. You're reading a checklist, and the words look blurry.",
+     "stage": {
+      "label": "MONTH 6",
+      "value": 182,
+      "fx": {
+       "puffy": 0.6,
+       "eyes": 0.4
+      }
+     }
+    },
+    {
+     "text": "Remember all that fluid that moved into your head on day one? It never fully left.",
+     "stage": {
+      "label": "FLUID STAYED",
+      "value": 183,
+      "fx": {
+       "puffy": 0.8,
+       "eyes": 0.6
+      }
+     }
+    },
+    {
+     "text": "Doctors think it presses on the back of your eyes. The nerve back there swells, and the back of the eyeball can actually flatten.",
+     "stage": {
+      "label": "EYEBALL FLATTENS",
+      "value": 184,
+      "fx": {
+       "puffy": 0.8,
+       "eyes": 1
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "Think of a water balloon pushing on the back of a camera. The picture goes slightly out of focus."
+    },
+    {
+     "text": "NASA says about seventy percent of crew members on long missions develop some of these changes. It even has a name. Spaceflight associated neuro ocular syndrome.",
+     "stage": {
+      "label": "70% OF CREW",
+      "value": 185,
+      "fx": {
+       "puffy": 0.8,
+       "eyes": 1
+      }
+     }
+    },
+    {
+     "text": "Some astronauts need new glasses up there. The good news, according to NASA, no astronaut so far has had permanent vision loss from it."
+    }
+   ]
+  },
+  {
+   "label": "MONTH 9",
+   "title": "Your twin on the ground",
+   "sim": {
+    "template": "cabin",
+    "counter": {
+     "label": "DAYS IN SPACE",
+     "unit": "DAYS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "MONTHS",
+      "factor": 0.032855,
+      "decimals": 1
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Month nine. Now here's what made Scott Kelly's year special. He had an identical twin, Mark, who stayed on Earth.",
+     "stage": {
+      "label": "MONTH 9",
+      "value": 273,
+      "fx": {
+       "puffy": 0.5,
+       "thin": 0.5,
+       "twin": 1
+      }
+     }
+    },
+    {
+     "text": "Same genes. One in space, one on the ground. NASA tested both of them, before, during and after the mission.",
+     "stage": {
+      "label": "SAME GENES",
+      "value": 274,
+      "fx": {
+       "puffy": 0.5,
+       "thin": 0.5,
+       "twin": 1
+      }
+     }
+    },
+    {
+     "text": "In space, Scott's gut bacteria changed a lot. His body mass dropped by seven percent. And the way thousands of his genes switched on and off started to shift.",
+     "stage": {
+      "label": "GENES SHIFT",
+      "value": 275,
+      "fx": {
+       "puffy": 0.5,
+       "thin": 0.5,
+       "dna": 1
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "The ends of his chromosomes, called telomeres, behaved differently in space too, and changed again within days of landing.",
+     "stage": {
+      "label": "TELOMERES",
+      "value": 276,
+      "fx": {
+       "puffy": 0.5,
+       "thin": 0.5,
+       "dna": 1
+      }
+     }
+    },
+    {
+     "text": "The big question was, would any of it go back to normal once he was home? We'll find out in a minute. First, he has to get home."
+    }
+   ]
+  },
+  {
+   "label": "DAY 340",
+   "title": "The ride home",
+   "sim": {
+    "template": "cabin",
+    "counter": {
+     "label": "DAYS IN SPACE",
+     "unit": "DAYS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "MONTHS",
+      "factor": 0.032855,
+      "decimals": 1
+     }
+    },
+    "view": "window"
+   },
+   "lines": [
+    {
+     "text": "Day three hundred forty. Your last look out the window.",
+     "stage": {
+      "label": "DAY 340",
+      "value": 340,
+      "fx": {
+       "puffy": 0.5,
+       "thin": 0.5,
+       "orbit": 1
+      }
+     }
+    },
+    {
+     "text": "Scott Kelly's year added up to five thousand four hundred forty orbits of the Earth.",
+     "stage": {
+      "label": "5,440 ORBITS",
+      "value": 340,
+      "fx": {
+       "puffy": 0.5,
+       "thin": 0.5,
+       "orbit": 1.4
+      }
+     }
+    },
+    {
+     "text": "About one hundred forty four million miles travelled, and ten thousand nine hundred forty four sunrises and sunsets.",
+     "stage": {
+      "label": "10,944 SUNRISES",
+      "value": 340,
+      "fx": {
+       "puffy": 0.5,
+       "thin": 0.5,
+       "orbit": 2
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "Think about that. More sunrises in one year than most people on Earth see in thirty years."
+    },
+    {
+     "text": "On the night of March first, twenty sixteen, he climbed into a Soyuz capsule with two Russian cosmonauts and fell back to Earth, landing in Kazakhstan.",
+     "stage": {
+      "label": "SOYUZ HOME",
+      "value": 340,
+      "fx": {
+       "puffy": 0.5,
+       "thin": 0.5,
+       "night": 0.7,
+       "orbit": 0.5
+      }
+     }
+    },
+    {
+     "text": "And the moment that capsule hits the ground, every part of your body that got used to floating gets a very rude surprise."
+    }
+   ]
+  },
+  {
+   "label": "DAY 341",
+   "title": "Gravity hits",
+   "sim": {
+    "template": "cabin",
+    "counter": {
+     "label": "DAYS IN SPACE",
+     "unit": "DAYS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "MONTHS",
+      "factor": 0.032855,
+      "decimals": 1
+     }
+    }
+   },
+   "lines": [
+    {
+     "text": "Day three hundred forty one. Gravity is back, and it hurts.",
+     "stage": {
+      "label": "GRAVITY",
+      "value": 341,
+      "fx": {
+       "puffy": 0.3,
+       "thin": 0.4,
+       "gravity": 1
+      }
+     }
+    },
+    {
+     "text": "Kelly said his muscles and joints were sore, just about all of them. And his skin was so sensitive after a year of touching nothing that it felt like burning wherever he sat, lay down or walked.",
+     "stage": {
+      "label": "SKIN BURNS",
+      "value": 341,
+      "fx": {
+       "puffy": 0.2,
+       "thin": 0.4,
+       "gravity": 1,
+       "sick": 0.4
+      }
+     }
+    },
+    {
+     "text": "And that extra height? Gone. Mark Kelly said that when they measured each other in Houston, hours after he landed, they were exactly the same height again.",
+     "stage": {
+      "label": "HEIGHT: GONE",
+      "value": 341,
+      "fx": {
+       "gravity": 1,
+       "thin": 0.3
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "And the genes? NASA found about ninety one percent of the changes went back to normal after he came home. A small set was still changed six months later.",
+     "stage": {
+      "label": "91% BACK",
+      "value": 341,
+      "fx": {
+       "gravity": 1,
+       "thin": 0.2
+      }
+     }
+    },
+    {
+     "text": "A year in space is not even the record. Cosmonaut Valeri Polyakov stayed on the Mir station for four hundred thirty seven days. Could you beat him?",
+     "stage": {
+      "label": "437 DAYS",
+      "value": 341,
+      "fx": {
+       "gravity": 1
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "sources": [
+  "Space.com: By the Numbers, Scott Kelly's year-in-space mission (340 days, 5,440 orbits, 143,846,525 miles, 10,944 sunrises and sunsets, 17,500 mph, landing March 1 2016) https://www.space.com/32103-yearlong-space-mission-by-the-numbers.html",
+  "NPR (2016): 'Everybody stretches without gravity', Mark Kelly on the Twins Study (2 inches taller, same height again in Houston) https://www.npr.org/sections/thetwo-way/2016/03/04/469163874/-everybody-stretches-without-gravity-mark-kelly-talks-about-nasa-s-twins-study",
+  "NASA: Cardiovascular and vision (about 2 litres of fluid shift headward; ~70% of long-duration crew develop SANS findings; no permanent vision loss to date) https://www.nasa.gov/directorates/esdmd/hhp/cardiovascular-and-vision",
+  "NASA: Risk of spaceflight-induced bone changes (1-1.5% density loss per month in weight-bearing bones) https://www.nasa.gov/reference/risk-of-spaceflight-induced-bone-changes/",
+  "NASA: Astronaut exercise (about 2 hours a day; ARED, T2 treadmill, CEVIS) https://www.nasa.gov/missions/station/iss-research/astronaut-exercise",
+  "NASA: Twins Study results published in Science (91.3% of gene expression changes reverted; body mass -7%; microbiome; telomere dynamics) https://www.nasa.gov/feature/nasa-s-twins-study-results-published-in-science",
+  "Smithsonian Magazine: most ISS astronauts get space headaches (22 of 24) https://www.smithsonianmag.com/smart-news/most-astronauts-experience-space-headaches-while-on-the-iss-study-finds-180983976/",
+  "CBS News: Scott Kelly readapts to gravity (sore muscles and joints, burning skin) https://www.cbsnews.com/news/scott-kelly-readapts-to-gravity-after-year-in-space",
+  "National Geographic: excerpt from Scott Kelly's Endurance (disoriented on waking, room seems to rotate) https://www.nationalgeographic.com/magazine/article/space-odyssey-astronaut-scott-kelly-book-endurance",
+  "Guinness World Records: Longest spaceflight, Valeri Polyakov, 437 days on Mir https://www.guinnessworldrecords.com/world-records/66119-longest-manned-spaceflight"
+ ],
+ "youtube": {
+  "title": "A Year in Space: What Happens to Your Body, Month by Month",
+  "tags": [
+   "year in space",
+   "astronaut",
+   "scott kelly",
+   "what happens to your body in space",
+   "iss",
+   "twins study",
+   "space",
+   "science",
+   "simulation",
+   "what if"
+  ]
+ }
+}
