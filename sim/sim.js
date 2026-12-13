@@ -4,10 +4,10 @@
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const num=(v,d)=>Number.isFinite(+v)?+v:d;
 function norm(s){s=s&&typeof s==='object'?s:{};const c=s.counter||{};
- const tpl=['speed','scale','timeline','body'].includes(s.template)?s.template:'speed';
+ const tpl=['speed','scale','timeline','body','cabin'].includes(s.template)?s.template:'speed';
  return {sim:clamp(Math.round(num(s.sim,1)),1,9999),title:String(s.title||'What if you ran 1 km/h faster every second?').slice(0,90),
   template:tpl,setting:['track','city','beach'].includes(s.setting)?s.setting:(tpl==='speed'?'track':'beach'),
-  subject:['moon','sun','ball','planet'].includes(s.subject)?s.subject:'moon',tint:/^#[0-9a-f]{6}$/i.test(s.tint||'')?s.tint:null,backdrop:['space','desert'].includes(s.backdrop)?s.backdrop:'lab',view:['top','head','side','front','drone'].includes(s.view)?s.view:null,hero:s.hero==='santa'?'santa':null,ref:Number.isFinite(+s.ref)&&+s.ref>0?+s.ref:null,brkMin:clamp(num(s.brkMin,0),0,1),brkMax:clamp(num(s.brkMax,1),0,1),
+  subject:['moon','sun','ball','planet'].includes(s.subject)?s.subject:'moon',tint:/^#[0-9a-f]{6}$/i.test(s.tint||'')?s.tint:null,backdrop:['space','desert'].includes(s.backdrop)?s.backdrop:'lab',view:['top','head','side','front','drone','window'].includes(s.view)?s.view:null,hero:s.hero==='santa'?'santa':null,ref:Number.isFinite(+s.ref)&&+s.ref>0?+s.ref:null,brkMin:clamp(num(s.brkMin,0),0,1),brkMax:clamp(num(s.brkMax,1),0,1),
   seconds:clamp(num(s.seconds,24),8,60),speedUp:clamp(num(s.speedUp,4),.1,10000),
   counter:{label:String(c.label||(tpl==='speed'?'SPEED':'DISTANCE')).slice(0,26).toUpperCase(),unit:String(c.unit||(tpl==='speed'?'KM/H':'KM')).slice(0,10).toUpperCase(),
    start:num(c.start,0),perSecond:num(c.perSecond,1),decimals:clamp(Math.round(num(c.decimals,1)),0,3),
@@ -35,7 +35,7 @@ function create(spec,opt){
  const stageVal=t=>{const st=S0.stages.filter(x=>x.v!=null);if(!st.length)return 0;if(t<=st[0].at)return st[0].v;for(let i=0;i<st.length-1;i++){const a=st[i],b=st[i+1];if(t<b.at){const lg=a.v>0&&b.v>0&&Math.max(a.v,b.v)/Math.min(a.v,b.v)>8,hd=lg?.55:.3,k=b.snap?clamp((t-(b.at-.5))/.5,0,1):clamp(((t-a.at)/(b.at-a.at)-hd)/(1-hd),0,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;return(a.v>0&&b.v>0&&Math.max(a.v,b.v)/Math.min(a.v,b.v)>8)?a.v*Math.pow(b.v/a.v,e):a.v+(b.v-a.v)*e}}return st[st.length-1].v};
  const fxAt=(t,key,def,win)=>{let v=def,pv=def,pt=0,nt=null,nv=null;for(const x of S0.stages){if(x.fx[key]==null)continue;if(x.at<=t){pv=+x.fx[key];pt=x.at}else{nt=x.at;nv=+x.fx[key];if((x.snap||x.snapFx)&&!win)win=.5;break}}if(nt==null)return pv;const k=win?clamp((t-(nt-win))/win,0,1):clamp((t-pt)/Math.max(.001,nt-pt),0,1);return pv+(nv-pv)*k*k*(3-2*k)};
  let heat=0;
- const value=t=>{if(S0.template==='timeline'||S0.template==='body'||S0.stages.some(x=>x.v!=null))return stageVal(t);let v=S0.counter.start+S0.counter.perSecond*t*S0.speedUp;if(S0.counter.min!=null)v=Math.max(S0.counter.min,v);return v};
+ const value=t=>{if(S0.template==='timeline'||S0.template==='body'||S0.template==='cabin'||S0.stages.some(x=>x.v!=null))return stageVal(t);let v=S0.counter.start+S0.counter.perSecond*t*S0.speedUp;if(S0.counter.min!=null)v=Math.max(S0.counter.min,v);return v};
 
  // blocky avatar (bacon-hair style)
  function avatar(shirt){const a=new THREE.Group();const skin=0xf2c79b;
@@ -191,6 +191,114 @@ function create(spec,opt){
     if(fr>.01){atm.material.color.setRGB(.44+.56*fr,.72-.3*fr,1-.85*fr);atm.material.opacity=Math.max(atm.material.opacity,.18+.4*fr*(.85+.15*Math.sin(t*8)));emat.color.setRGB(1,1-.65*fr,1-.85*fr);emat.emissive.setRGB(.45*fr,.07*fr,0)}else{atm.material.color.set(0x6fb7ff);emat.color.setRGB(1,1,1);emat.emissive.setRGB(0,0,0)}}
    // Earth centred between the counter card and captions, never cut off (radius 10 fits width up to zoom 1)
    const d=60-zoom*13;cam.fov=50;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.05)*3,2,d);cam.lookAt(0,2,0)};
+ }else if(S0.template==='cabin'){
+  /* 12-13 (LONG #006): bright ISS cabin. White module with racks, yellow handrails, cables and stowage bags, a round window with Earth
+     turning below (16 sunrises a day), a floating blocky astronaut WITH a face (eyes blink, brows, mouth). Built for colour + a recognisable
+     character in frame 1 (LESSONS rule 18: 4 dark wireframe longs had 0-1.8% CTR). fx (all 0-1 unless noted):
+     grow = spine stretch (torso/neck longer + gold height line vs a red "launch height" line on a ruler), puffy = round red face,
+     thin = bird legs, xray = body turns see-through and shows the skeleton, bone = skeleton fades/holes (bone loss), eyes = glowing swollen eyes,
+     exercise = runs on a treadmill under bungee straps, sleep = sleeping bag + eyes shut, night = night side in the window + blue cabin light,
+     twin = ghost twin standing on the right (feet on a green "EARTH" pad), dna = spinning double helix beside him, gravity = everything drops,
+     he slumps on the floor, sick = green face. view: null (3/4 wide) | 'head' (face fills the frame) | 'window' (over the shoulder at Earth) | 'side' (full body + ruler). */
+  scene.background=new THREE.Color(0xdde4ec);scene.fog=null;hemi.intensity=.95;hemi.color.set(0xffffff);hemi.groundColor.set(0xb8c4d6);sun.intensity=.55;sun.position.set(8,30,26);
+  const mod=new THREE.Group();scene.add(mod);const lamps=[];
+  // shell: floor, ceiling, back wall (window wall), side panels; front left open for the camera
+  B(44,.4,14,0xc9d1dc,0,-5.2,0,mod);B(44,.4,14,0xe9eef4,0,5.2,0,mod);B(44,10.8,.4,0xe3e8ef,0,0,-6.2,mod);
+  const rackC=[0xf3f5f8,0xe6ebf1,0xd7dee8,0xeef2f6];
+  for(let i=-5;i<=5;i++){if(Math.abs(i)<=1)continue;const x=i*3.9;
+   B(3.6,4.6,.5,rackC[(i+9)%4],x,2.4,-5.85,mod);B(3.6,4.6,.5,rackC[(i+7)%4],x,-2.7,-5.85,mod);
+   B(.25,.25,1.1,0xf2c230,x-1.6,0,-5.4,mod);// handrail stubs
+   if(i%2)B(1.1,.7,.2,0x1b2738,x+.6,2.9,-5.5,mod);// laptop body
+   if(i%2){const s=B(.95,.55,.05,0x47b8ff,x+.6,2.95,-5.38,mod);s.material=new THREE.MeshBasicMaterial({color:0x5ec8ff})}
+   B(1.4,1.0,.9,[0xffffff,0xe9e1cf,0xf7f7f2][(i+6)%3],x-.7,-3.6,-5.2,mod);// stowage bag
+   const lp=B(3.2,.12,1.2,0xffffff,x,5.0,-2.5,mod);lp.material=new THREE.MeshBasicMaterial({color:0xfff8e8});lamps.push(lp)}
+  B(16,.22,.22,0xf2c230,-13,.9,-5.3,mod);B(16,.22,.22,0xf2c230,13,.9,-5.3,mod);B(44,.22,.22,0xf2c230,0,-4.4,-4.0,mod);B(7.4,10.4,.3,0xb9c3d1,0,0,-5.9,mod);// long handrails
+  [[-14,1.6,0xd63a3a],[13,-1.2,0x2f6fe0],[-8,-3.9,0x2aa84a],[18,3.6,0xff8a1f]].forEach(([x,y,c])=>B(.6,1.4,.6,c,x,y,-5.3,mod));// extinguisher, bags, kit
+  for(let k=0;k<5;k++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,8,6),L([0x2b2b2b,0x3b6bd8,0xd8d8d8][k%3]));c.rotation.z=Math.PI/2;c.position.set(-18+k*9,4.4-(k%2)*.3,-5.5);mod.add(c)}
+  // plant (Veggie): green leaves for colour
+  const veg=new THREE.Group();veg.position.set(-11,-1.2,-5.2);mod.add(veg);B(2,1.2,1,0xf5f5f5,0,0,0,veg);for(let k=0;k<7;k++)B(.35,.6,.35,0x3cc25a,-.75+k*.25,.85+(k%2)*.2,0,veg);
+  // round window in the back wall: Earth below, black space above, terminator sweeps for sunrises
+  const wc=document.createElement('canvas');wc.width=wc.height=512;const wq=wc.getContext('2d');const wTex=new THREE.CanvasTexture(wc);
+  const WIN=new THREE.Group();WIN.position.set(0,.9,-5.6);mod.add(WIN);
+  const glass=new THREE.Mesh(new THREE.CircleGeometry(3.2,48),new THREE.MeshBasicMaterial({map:wTex}));glass.position.z=.02;WIN.add(glass);
+  const frame=new THREE.Mesh(new THREE.TorusGeometry(3.35,.38,10,48),L(0x9aa6b8));frame.position.z=.15;WIN.add(frame);
+  for(let k=0;k<8;k++){const b=B(.25,.25,.3,0x5d6878,Math.cos(k*Math.PI/4)*3.35,Math.sin(k*Math.PI/4)*3.35,.45,WIN)}
+  const land=[];for(let k=0;k<10;k++)land.push([rnd(),rnd(),.08+rnd()*.14,.03+rnd()*.06,rnd()*3]);const cloud=[];for(let k=0;k<22;k++)cloud.push([rnd(),rnd(),.02+rnd()*.05,.005+rnd()*.012]);
+  const stars=[];for(let k=0;k<60;k++)stars.push([rnd()*512,rnd()*230,rnd()]);
+  const drawWin=(t,night)=>{const q=wq;q.fillStyle='#02040c';q.fillRect(0,0,512,512);stars.forEach(([x,y,b])=>{q.fillStyle=`rgba(255,255,255,${.3+.6*b})`;q.fillRect(x,y,2,2)});
+   const R0=900,cx=256,cy=250+R0;q.save();q.beginPath();q.arc(cx,cy,R0,0,6.3);q.clip();
+   const dayC=`rgb(${Math.round(40-25*night)},${Math.round(120-80*night)},${Math.round(215-140*night)})`;q.fillStyle=dayC;q.fillRect(0,0,512,512);
+   const sh=(t*.06)%1;land.forEach(([x,y,w,h,r])=>{q.fillStyle=night>.5?'#0c1a12':'#4f9a45';q.beginPath();q.ellipse(((x-sh+1)%1)*700-90,250+y*270,w*512,h*512,r,0,6.3);q.fill()});
+   if(night>.4){q.fillStyle=`rgba(255,200,90,${(night-.4)*1.4})`;land.forEach(([x,y,w])=>{for(let j=0;j<6;j++)q.fillRect(((x-sh+1)%1)*700-90+(j-3)*w*60,250+y*270+(j%3)*6,3,3)})}
+   cloud.forEach(([x,y,w,h])=>{q.fillStyle=`rgba(255,255,255,${.7-.5*night})`;q.beginPath();q.ellipse(((x-sh*1.2+2)%1)*640-60,250+y*270,w*512,h*512,0,0,6.3);q.fill()});q.restore();
+   const halo=q.createRadialGradient(cx,cy,R0-40,cx,cy,R0+30);halo.addColorStop(0,'rgba(120,200,255,0)');halo.addColorStop(.55,`rgba(150,215,255,${.85-.5*night})`);halo.addColorStop(1,'rgba(120,200,255,0)');q.fillStyle=halo;q.beginPath();q.arc(cx,cy,R0+30,0,6.3);q.fill();
+   wTex.needsUpdate=true};
+  // the astronaut (blocky, with a face)
+  const SK=0xf2c79b,ast=new THREE.Group();scene.add(ast);const body=new THREE.Group();ast.add(body);
+  const neck=B(.45,.3,.45,SK,0,2.95,0,body);const head=new THREE.Group();head.position.y=3.45;body.add(head);
+  const skull=B(1.1,1.1,1.1,SK,0,0,0,head);const hairT=B(1.16,.3,1.16,0x5a3a22,0,.62,0,head);B(1.16,.5,.25,0x5a3a22,0,.35,-.5,head);
+  const spikes=[];for(let k=0;k<6;k++)spikes.push(B(.22,.5,.22,0x5a3a22,-.4+k*.16,.9,(k%2?.15:-.2),head));// hair floats up in zero g
+  const eyeW=[-1,1].map(s=>B(.26,.22,.05,0xffffff,s*.25,.08,.56,head)),pup=[-1,1].map(s=>B(.12,.14,.06,0x1d2433,s*.25,.07,.59,head));
+  const brow=[-1,1].map(s=>B(.3,.07,.05,0x4a2e1a,s*.25,.3,.57,head));const mouth=B(.36,.08,.05,0x9c3b32,0,-.28,.57,head);
+  const cheek=[-1,1].map(s=>{const m=B(.22,.14,.04,0xff7a7a,s*.36,-.12,.565,head);m.material.transparent=true;m.material.opacity=0;return m});
+  const torso=B(1.45,1.6,.75,0x22408a,0,2.0,0,body);B(.35,.3,.05,0xf2c230,-.4,2.45,.4,body);B(1.5,.2,.8,0x18306a,0,1.25,0,body);// polo + patch + belt
+  const arm=x=>{const p=new THREE.Group();p.position.set(x,2.65,0);body.add(p);B(.46,.6,.46,0x22408a,0,-.2,0,p);B(.42,1.0,.42,SK,0,-.85,0,p);return p};
+  const leg=x=>{const p=new THREE.Group();p.position.set(x,1.15,0);body.add(p);const th=B(.62,1.35,.62,0x8a7d5c,0,-.68,0,p);B(.6,.32,.8,0xcfd4da,0,-1.4,.1,p);return {p,th}};
+  const la=arm(-1.0),ra=arm(1.0),ll=leg(-.36),rl=leg(.36);
+  // x-ray skeleton (inside the body)
+  const xr=new THREE.Group();body.add(xr);const xm=new THREE.MeshBasicMaterial({color:0x7ff3ff,transparent:true,opacity:0,depthTest:false});const X=(w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),xm);m.position.set(x,y,z);m.renderOrder=5;xr.add(m);return m};
+  const spine=[];for(let k=0;k<9;k++)spine.push(X(.22,.13,.2,0,1.3+k*.19,0));X(.8,.7,.6,0,3.45,0);[-1,1].forEach(s=>{X(.16,1.2,.16,s*.36,.45,0);X(.15,1.0,.15,s*.36,-.6,0);X(.12,.9,.12,s*1.0,2.1,0)});X(.9,.25,.3,0,1.22,0);
+  const holes=[];for(let k=0;k<10;k++){const h=new THREE.Mesh(new THREE.BoxGeometry(.09,.09,.24),new THREE.MeshBasicMaterial({color:0x10202a,transparent:true,opacity:0,depthTest:false}));h.renderOrder=6;h.position.set((k%2?-1:1)*.36+(k%3-1)*.03,-1+k*.17,0);xr.add(h);holes.push(h)}
+  // treadmill + bungee straps, sleeping bag, twin, DNA, floating items
+  const tread=new THREE.Group();tread.position.set(-6,-4.9,0);scene.add(tread);B(3.2,.35,1.8,0x30343c,0,0,0,tread);const belt=B(2.8,.08,1.5,0x15171b,0,.2,0,tread);
+  const straps=[-1,1].map(s=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,3.4,6),L(0x2f6fe0));m.position.set(s*.7,1.8,.1);tread.add(m);return m});
+  const bag=B(1.9,4.6,1.3,0x2c8f4e,0,1.6,0,body);bag.visible=false;
+  const twin=new THREE.Group();twin.position.set(6.6,-4.8,1);scene.add(twin);const tm=new THREE.MeshLambertMaterial({color:0x6fe08a,transparent:true,opacity:0});
+  [[1.1,1.1,1.1,0,4.95],[1.45,1.6,.75,0,3.55],[.62,1.35,.62,-.36,2.1],[.62,1.35,.62,.36,2.1],[.42,1.5,.42,-1,3.4],[.42,1.5,.42,1,3.4]].forEach(([w,h,d,x,y])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),tm);m.position.set(x,y-.6,0);twin.add(m)});
+  const pad=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,.15,24),new THREE.MeshBasicMaterial({color:0x2fd16a,transparent:true,opacity:0}));pad.position.y=.05;twin.add(pad);
+  const dna=new THREE.Group();dna.position.set(-5.2,1.2,.5);scene.add(dna);const dmA=new THREE.MeshBasicMaterial({color:0xff4fa3,transparent:true,opacity:0}),dmB=new THREE.MeshBasicMaterial({color:0x37c8ff,transparent:true,opacity:0}),dmR=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0});
+  for(let k=0;k<22;k++){const a=k*.55,y=-3.2+k*.3;const s1=new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),dmA);s1.position.set(Math.cos(a)*.9,y,Math.sin(a)*.9);dna.add(s1);const s2=new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),dmB);s2.position.set(-Math.cos(a)*.9,y,-Math.sin(a)*.9);dna.add(s2);
+   if(k%2===0){const r=new THREE.Mesh(new THREE.BoxGeometry(1.8,.05,.05),dmR);r.position.set(0,y,0);r.rotation.y=-a;dna.add(r)}}
+  const items=[];[[0xff5a5a,.5,.18,.3],[0xf2c230,.18,.7,.18],[0x47b8ff,.35,.35,.35],[0xffffff,.6,.08,.4],[0x8b5cf6,.3,.3,.12],[0x2fd16a,.22,.5,.22]].forEach(([c,w,h,d],k)=>{const m=B(w,h,d,c,0,0,0);items.push({m,ph:k*1.7,x:-9+k*3.8,y:-1+((k*37)%5)-1.5,z:-1.5+(k%3)})});
+  const water=new THREE.Mesh(new THREE.SphereGeometry(.32,16,12),new THREE.MeshLambertMaterial({color:0x5fc8ff,transparent:true,opacity:.75}));scene.add(water);
+  // height ruler (right of the astronaut) with the launch-height line (red) and the current height line (gold)
+  const rul=new THREE.Group();rul.position.set(2.4,0,.6);scene.add(rul);B(.25,6.4,.12,0xffffff,0,2.2,0,rul);for(let k=0;k<14;k++)B(k%2?.25:.5,.05,.14,0x1d2433,-.12,-.9+k*.48,.03,rul);
+  const lineR=B(1.6,.08,.16,0xff3b4f,-.6,0,.06,rul),lineG=B(1.6,.1,.18,0xffcf3a,-.6,0,.1,rul);rul.visible=S0.stages.some(x=>x.fx.grow!=null);
+  const BASEH=3.45+.62+.55;// launch height: top of the hair at grow 0 (body space)
+  const CW=0xffffff,CN=new THREE.Color(0x8fb4ff);
+  update=t=>{const f=k=>clamp(fxAt(t,k,0),0,1),gr=f('grow'),pf=f('puffy'),th=f('thin'),xa=f('xray'),bn=f('bone'),ey=f('eyes'),ex=f('exercise'),sl=f('sleep'),nt=f('night'),tw=f('twin'),dn=f('dna'),gv=f('gravity'),sk=f('sick');
+   const orbit=(t*(.35+1.6*fxAt(t,'orbit',0)))%1,nightW=Math.max(nt,clamp(Math.sin(orbit*Math.PI*2)*2-1.2,0,1)*fxAt(t,'orbit',0));drawWin(t,nightW);
+   lamps.forEach(l=>l.material.color.setRGB(1,.97-.2*nt,.9+.1*nt));hemi.intensity=.95-.35*nt;hemi.color.setRGB(1-.3*nt,1-.2*nt,1);scene.background.setRGB(.87-.45*nt,.9-.4*nt,.93-.25*nt);
+   // body shape
+   torso.scale.y=1+.22*gr;torso.position.y=2.0+.17*gr;neck.position.y=2.95+.35*gr;head.position.y=3.45+.4*gr;la.position.y=ra.position.y=2.65+.33*gr;
+   head.scale.set(1+.16*pf,1+.04*pf,1+.12*pf);cheek.forEach(c=>c.material.opacity=pf*.9);skull.material.color.setHex(SK);if(sk>0)skull.material.color.lerp(new THREE.Color(0x9ad48a),sk*.8);
+   [ll,rl].forEach(l=>{l.th.scale.set(1-.42*th,1,1-.42*th)});
+   const blink=sl>.5||((t*.37)%1)<.035;eyeW.forEach((e,k)=>{e.scale.y=blink?.15:1+.25*ey;e.material.color.setHex(0xffffff);if(ey>0)e.material.color.lerp(new THREE.Color(0xff9a7a),ey*.5)});pup.forEach((p,k)=>{p.visible=!blink;p.scale.setScalar(1+.4*ey);p.position.x=(k?.25:-.25)+.04*Math.sin(t*.7)});
+   mouth.scale.x=sl>.5?.6:1+.3*Math.max(sk,gv);brow.forEach((b,k)=>{b.rotation.z=(k?-1:1)*(.25*Math.max(sk,gv,ey))});
+   spikes.forEach((s,k)=>{s.scale.y=(1-gv)*(1+.25*Math.sin(t*2+k));s.visible=gv<.95});
+   body.traverse(o=>{if(o.isMesh&&o.material!==xm&&!holes.some(h=>h===o)&&o!==bag&&!cheek.includes(o)){o.material.transparent=xa>0;o.material.opacity=1-.78*xa;o.material.depthWrite=xa<.5}});
+   xm.opacity=xa*.95;xm.color.setRGB(.5+.5*bn,.95-.55*bn,1-.6*bn);spine.forEach((s,k)=>s.scale.x=1-.35*bn*((k%2)));holes.forEach((h,k)=>h.material.opacity=xa*clamp(bn*10-k,0,1)*.9);
+   bag.visible=sl>.5;bag.material.transparent=true;bag.material.opacity=1;
+   // pose + float
+   const fl=1-gv,sw=ex>.5?Math.sin(t*9):Math.sin(t*1.1)*.25;
+   ll.p.rotation.x=sw*(ex>.5?.8:1);rl.p.rotation.x=-sw*(ex>.5?.8:1);la.rotation.x=-sw*.6+(ex>.5?0:-.3);ra.rotation.x=sw*.6+(ex>.5?0:-.5);la.rotation.z=-.25*fl;ra.rotation.z=.25*fl;
+   if(gv>0){ll.p.rotation.x=-1.4*gv;rl.p.rotation.x=-1.4*gv;la.rotation.z=-.6*gv;ra.rotation.z=.6*gv}
+   const V0=ex>.5?{x:-6,y:-4.15,z:0}:{x:S0.view==='window'?2.5:0,y:-.4,z:S0.view==='window'?2.4:.5};
+   ast.position.set(V0.x,V0.y+fl*(ex>.5?0:.35*Math.sin(t*.9))-gv*3.2,V0.z);ast.rotation.set(fl*(ex>.5?0:.05*Math.sin(t*.6)),ex>.5?.5:.35+fl*.12*Math.sin(t*.4),fl*(ex>.5?0:.08*Math.sin(t*.5))-.0*gv);
+   tread.visible=ex>.5;belt.position.x=((t*3)%1)*.05;
+   // twin, dna, items, water
+   tm.opacity=tw*.6;pad.material.opacity=tw*.7;twin.position.y=-4.8;twin.rotation.y=-.4;
+   dmA.opacity=dmB.opacity=dn*.95;dmR.opacity=dn*.7;dna.rotation.y=t*1.2;dna.visible=dn>0;
+   items.forEach(o=>{const a=t*.35+o.ph;o.m.position.set(o.x+Math.sin(a)*1.2,fl*(o.y+Math.sin(a*1.3)*.8)+gv*(-4.8)+(1-fl)*0,o.z+Math.cos(a)*.6);o.m.rotation.set(fl*a,fl*a*.7,0)});
+   water.position.set(3.4+Math.sin(t*.5)*.6,2.6*fl-4.8*gv+.3*Math.sin(t*.8),1.4);water.scale.set(1+.12*Math.sin(t*5)*fl,1-.12*Math.sin(t*5)*fl,1);water.visible=gv<.98;
+   // ruler lines
+   if(rul.visible){rul.position.y=ast.position.y;lineR.position.y=BASEH;lineG.position.y=head.position.y+.62+.55}
+   // cameras
+   const z=fxAt(t,'zoom',0),hp=new THREE.Vector3();head.getWorldPosition(hp);
+   if(S0.view==='head'){cam.fov=34;cam.updateProjectionMatrix();cam.position.set(hp.x+.7+Math.sin(t*.3)*.3,hp.y+.1,hp.z+4.2-z);cam.lookAt(hp.x+.1,hp.y-.35,hp.z)}
+   else if(S0.view==='window'){cam.fov=46;cam.updateProjectionMatrix();cam.position.set(-1.2+Math.sin(t*.2)*.4,2.4,11.2-z);cam.lookAt(1.0,1.1,-5.5)}
+   else if(S0.view==='side'){cam.fov=44;cam.updateProjectionMatrix();cam.position.set(-1.6+Math.sin(t*.25)*.6,1.8,10.5-z*2);cam.lookAt(-1.6,1.4,0)}
+   else{const tx=ex>.5?-5.2:(tw>.05?3.2:dn>.05?-2.4:.8);cam.fov=46;cam.updateProjectionMatrix();cam.position.set(tx+2.6+Math.sin(t*.22)*1.0,(ex>.5?.2:2.6-2.6*gv),(tw>.05?14:10)-z*2);cam.lookAt(tx,(ex>.5?-1.9:tw>.05?.2:1.5-3.6*gv),0)}};
  }else if(S0.template==='body'){
   scene.background=new THREE.Color(S0.tint||0x041019);scene.fog=null;hemi.intensity=0;sun.intensity=0;
   const root=new THREE.Group();scene.add(root);

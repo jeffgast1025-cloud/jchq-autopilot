@@ -60,7 +60,7 @@ for h in hook_lines:
     t0 = T; d = say(h["text"], h.get("emph", False)); cidx, st = h.get("clip", [0, 0])
     segs.append({"kind": "clip", "t0": t0, "t1": T, "ch": min(cidx, len(plan_ch) - 1), "stage": int(st)})
 # 2) title card
-segs.append({"kind": "title", "t0": T, "t1": T + TITLE, "ch": 0, "simT": 0.5, "text": spec["title"].split("?")[0] + "?", "sub": spec["title"].split("?")[1].strip(" ()") if "?" in spec["title"] else ""})
+segs.append({"kind": "title", "t0": T, "t1": T + TITLE, "ch": 0, "simT": 0.5, "text": (spec["title"].split("?")[0] + "?") if "?" in spec["title"] else spec["title"].split(":")[0], "sub": spec["title"].split("?")[1].strip(" ()") if "?" in spec["title"] else (spec["title"].split(":", 1)[1].strip() if ":" in spec["title"] else "")})  # 12-13: non-question titles ("A Year in Space: ...") split on ":"
 T += TITLE
 # 3) chapters: card, then the sim with narration; stages fire on their line
 for ci, ch in enumerate(spec["chapters"]):
@@ -117,6 +117,7 @@ MINOR = set(MUS.get("minor") or [220.0])
 music = np.zeros(N, np.float32)
 chord_len = float(MUS.get("chord") or 8.0)
 DRIVE = MUS.get("style") == "drive"
+CALM = MUS.get("style") == "calm"  # 12-13 (LONG #006): no 55 Hz pulse, bell arpeggio on 8ths (set chord = 4 beats, e.g. 3.333 s = 72 bpm)
 for ci2 in range(0 if DRIVE else int(T / chord_len) + 1):
     r = roots[ci2 % 4]; s = int(ci2 * chord_len * SR); e = min(N, int((ci2 + 1) * chord_len * SR) + SR)
     tt = (np.arange(e - s) / SR).astype(np.float32)
@@ -136,7 +137,7 @@ for sg in segs:
         s = int(b * SR); L = int(.35 * SR); k = np.arange(min(L, N - s)) / SR
         pulse[s:s + len(k)] += np.sin(2 * np.pi * 55 * k) * np.exp(-k * 9) * (0.10 + 0.18 * prog)
         b += 1.0
-music += pulse if not DRIVE else 0
+music += pulse if not (DRIVE or CALM) else 0
 # 12-07: plucked arpeggio (chord tones, 8th-ish notes) so the bed moves instead of droning; quiet, sits above the voice band
 pl = np.zeros(N, np.float32)
 for ci2 in range(int(T / chord_len) + 1):
@@ -145,7 +146,8 @@ for ci2 in range(int(T / chord_len) + 1):
         s = int((ci2 * chord_len + k * chord_len / 8) * SR); L = int(.9 * SR)
         if s >= N: break
         kk = np.arange(min(L, N - s)) / SR; f = tones[(k * 3) % 4]
-        pl[s:s + len(kk)] += (np.sin(2 * np.pi * f * kk) + .3 * np.sin(4 * np.pi * f * kk)) * np.exp(-kk * 5) * .045
+        if CALM: pl[s:s + len(kk)] += (np.sin(2 * np.pi * f * kk) * np.exp(-kk * 3) + .35 * np.sin(2 * np.pi * 2.76 * f * kk) * np.exp(-kk * 9)) * (.05 if k % 4 == 0 else .036)
+        else: pl[s:s + len(kk)] += (np.sin(2 * np.pi * f * kk) + .3 * np.sin(4 * np.pi * f * kk)) * np.exp(-kk * 5) * .045
 if not DRIVE: music += pl
 # 12-12 (LONG #005): style "drive" = no pad/pluck (the #001-#004 sound). Staccato 8th-note bass on the chord roots, kick on every beat,
 # off-beat hat + sleigh-bell jingle; everything gets louder through each sim chapter (prog), so a ranked speed ladder feels like it accelerates.
