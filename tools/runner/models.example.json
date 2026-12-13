@@ -1,0 +1,8 @@
+{
+  "_help": "Copy to models.json. Each agent: \"claude-code\" (Claude Code on this PC, full hands) or \"provider:model\". Providers: anthropic, openai, gemini, xai (Grok), openrouter (any model with one key). Put the exact model id from that provider's docs.",
+  "default": "claude-code",
+  "agents": {
+    "sniped-marketing": "claude-code",
+    "sniped-analytics": "claude-code"
+  }
+}
