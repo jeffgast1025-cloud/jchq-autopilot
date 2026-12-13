@@ -1,0 +1,157 @@
+{
+  "sim": 21,
+  "title": "What if you saw 40 shooting stars every second?",
+  "template": "timeline",
+  "seconds": 28,
+  "speedUp": 1,
+  "counter": {
+    "label": "SHOOTING STARS",
+    "unit": "/HOUR",
+    "start": 144000,
+    "perSecond": 0,
+    "decimals": 0,
+    "min": 0,
+    "alt": {
+      "unit": "/SECOND",
+      "factor": 0.00027778,
+      "offset": 0,
+      "decimals": 2
+    }
+  },
+  "music": {
+    "bed": "chime",
+    "bpm": 120,
+    "roots": [
+      174.61,
+      138.59,
+      207.65,
+      155.56
+    ],
+    "minor": [
+      174.61
+    ]
+  },
+  "beats": [],
+  "stages": [
+    {
+      "at": 0,
+      "label": "40 EVERY SECOND",
+      "value": 144000,
+      "fx": {
+        "sun": 0,
+        "citylights": 1,
+        "zoom": 0.15,
+        "meteors": 1,
+        "storm": 1,
+        "freeze": 0,
+        "night": 1
+      },
+      "text": "You'd see 40 shooting stars every second. Try counting."
+    },
+    {
+      "at": 3,
+      "label": "TONIGHT",
+      "value": 50,
+      "snap": true,
+      "fx": {
+        "sun": 0,
+        "citylights": 1,
+        "zoom": 0.3,
+        "meteors": 0.35,
+        "storm": 0,
+        "night": 1
+      },
+      "text": "Tonight's Geminids peak: about 50 an hour (NASA)"
+    },
+    {
+      "at": 7.5,
+      "label": "STORM LINE",
+      "value": 1000,
+      "fx": {
+        "sun": 0,
+        "citylights": 0.9,
+        "zoom": 0.45,
+        "meteors": 1,
+        "storm": 0.15,
+        "night": 1
+      },
+      "text": "1,000+ an hour = officially a meteor STORM"
+    },
+    {
+      "at": 12,
+      "label": "NOV 17 1966",
+      "value": 144000,
+      "fx": {
+        "sun": 0,
+        "citylights": 0.8,
+        "zoom": 0.6,
+        "meteors": 1,
+        "storm": 1,
+        "night": 0.85
+      },
+      "text": "Kitt Peak, Arizona, 1966: 40 a second. It really happened."
+    },
+    {
+      "at": 16.5,
+      "label": "78,000 MPH",
+      "value": 144000,
+      "fx": {
+        "sun": 0,
+        "citylights": 0.8,
+        "zoom": 0.85,
+        "meteors": 1,
+        "storm": 1,
+        "night": 0.85
+      },
+      "text": "Each one: a dust grain hitting the air at 78,000 mph"
+    },
+    {
+      "at": 20.5,
+      "label": "40-55 MILES UP",
+      "value": 144000,
+      "fx": {
+        "sun": 0,
+        "citylights": 0.8,
+        "zoom": 0.5,
+        "meteors": 1,
+        "storm": 0.8,
+        "night": 1
+      },
+      "text": "They burn up 40-55 miles above you. Pure light show."
+    },
+    {
+      "at": 24,
+      "label": "GO COUNT",
+      "value": 50,
+      "snap": true,
+      "fx": {
+        "sun": 0,
+        "citylights": 1,
+        "zoom": 0.15,
+        "meteors": 0.5,
+        "storm": 0,
+        "night": 1
+      },
+      "text": "Tonight: go count yours. Comment your number."
+    }
+  ],
+  "end": "Follow for SIM #022",
+  "hook": "count challenge ('You'd see 40 shooting stars every second. Try counting.') with a meteor storm fanning from a radiant at 0:00",
+  "hookType": "count challenge (new: last were POV, guess, myth bust, you vs, fact reveal, stat shock)",
+  "notes": "Council 12-12 directive: Geminid peak night (Dec 13-14) post, timeline after body sims, chime bed. Renumbered to #021 (posts before Death Valley, which moves to Dec 14 12 PM as #022). Facts: Geminids 2026 ~50/hr (NASA Watch the Skies 12-08-2026, Moon interference); meteor storm = 1,000+/hr (AMS); 1966 Leonids ~40/s for ~20 min seen from Kitt Peak (McLean, Comm. LPL 1967; Space.com); Geminids hit at ~35 km/s = 78,000 mph and burn up 40-55 miles up (NASA).",
+  "youtube": {
+    "title": "What if you saw 40 shooting stars every second? #shorts",
+    "description": "On Nov 17, 1966, observers at Kitt Peak, Arizona saw Leonid meteors at about 40 per second for roughly 20 minutes: a true meteor storm (1,000+ per hour). Tonight's Geminids peak (Dec 13-14) gives about 50 an hour. Each one is a dust grain hitting the air at about 78,000 mph and burning up 40-55 miles above you. Go outside, look up, and comment how many you counted. Sources: NASA Watch the Skies (2026 Geminids), American Meteor Society, Space.com, McLean (Comm. LPL 1967). #whatif #geminids #meteorshower #space #shorts",
+    "tags": [
+      "what if",
+      "geminids",
+      "meteor shower",
+      "meteor storm",
+      "shooting stars",
+      "leonids 1966",
+      "space",
+      "simulation",
+      "shorts"
+    ]
+  }
+}

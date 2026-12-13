@@ -40,7 +40,7 @@ phase = 0.0
 # 12-11: spec.music = {"bed":"pulse","bpm":96,"roots":[Hz x4],"minor":[Hz]} swaps the old rising synth hum (every sim #001-#019 used it)
 # for a beat bed: kick on every beat, offbeat hats from 25 %, sub bass + plucked arpeggio over a 4-chord loop, all building with the counter.
 MUS = spec.get("music") or {}
-HUM = 0.0 if MUS.get("bed") in ("pulse", "pad") else 1.0
+HUM = 0.0 if MUS.get("bed") in ("pulse", "pad", "chime") else 1.0
 for i in range(N):
     t = i / SR
     prog = min(1.0, t / max(1, seconds))
@@ -110,6 +110,34 @@ if MUS.get("bed") == "pad":
             s0 = int((t0 + off) * SR); x = np.arange(int(0.22 * SR)) / SR; m = min(len(x), N - s0)
             if m > 0: bed[s0:s0 + m] += (np.sin(2 * np.pi * (42 + 30 * np.exp(-x * 25)) * x) * np.exp(-x * 14) * amp * (0.5 + 0.5 * p0))[:m].astype(np.float32)
         t0 += 60.0 / bpm
+    buf = [v + float(bed[i]) for i, v in enumerate(buf)]
+# 12-13: spec.music = {"bed":"chime","bpm":120,"roots":[Hz x4],"minor":[Hz]} = night-sky chime bed: soft sine drone per chord (4 beats)
+# + bell/celesta notes (inharmonic partials 1, 2.76, 5.4) on a pentatonic run whose note density rises with the counter (8ths -> 16ths at 60 %).
+if MUS.get("bed") == "chime":
+    import numpy as np
+    bed = np.zeros(N, np.float32); spb = 60.0 / float(MUS.get("bpm") or 120)
+    roots = MUS.get("roots") or [174.61, 138.59, 207.65, 155.56]; minor = set(MUS.get("minor") or [174.61])
+    def put(at, x):
+        s0 = int(at * SR); n = min(len(x), N - s0)
+        if n > 0 and s0 >= 0: bed[s0:s0 + n] += x[:n].astype(np.float32)
+    bar = 4 * spb; c = 0
+    while c * bar < seconds + 0.6:
+        r = roots[c % len(roots)]; x = np.arange(int((bar + 1.0) * SR)) / SR
+        env = np.minimum(1, x / 0.8) * np.minimum(1, np.maximum(0, (bar + 1.0 - x) / 1.0))
+        pr = min(1.0, c * bar / max(1, seconds))
+        put(c * bar, (np.sin(2 * np.pi * r / 2 * x) + 0.5 * np.sin(2 * np.pi * r * 1.498 / 2 * x)) * env * (0.07 + 0.05 * pr))
+        c += 1
+    third = lambda r: 1.189 if r in minor else 1.26
+    k = 0; t0 = 0.0
+    while t0 < seconds + 0.3:
+        pr = min(1.0, t0 / max(1, seconds)); r = roots[int(t0 // bar) % len(roots)]
+        scale = [2, 2 * third(r), 3, 4, 4 * third(r), 6]
+        f = r * scale[(k * 3 + (k // 4)) % len(scale)]
+        x = np.arange(int(1.2 * SR)) / SR
+        bell = (np.sin(2 * np.pi * f * x) * np.exp(-x * 3.5) + 0.35 * np.sin(2 * np.pi * f * 2.76 * x) * np.exp(-x * 7)
+                + 0.15 * np.sin(2 * np.pi * f * 5.4 * x) * np.exp(-x * 12)) * np.minimum(1, x * 300)
+        put(t0, bell * (0.06 + 0.06 * pr))
+        t0 += spb / (4 if pr > 0.6 else 2); k += 1
     buf = [v + float(bed[i]) for i, v in enumerate(buf)]
 peak = max(1e-6, max(abs(v) for v in buf))
 wav = tmp / "a.wav"

@@ -168,6 +168,8 @@ function create(spec,opt){
    const sk=boSt?clamp((sunOn-.35)/.3,0,1):sunOn,sq=boSt?sk*sk*(3-2*sk):sunOn,sb=boSt?4*sq*(1-sq):0,lit=boSt?(t<boSt.at?1:0):sunOn;
    sunM.visible=sq>.02;sunM.scale.setScalar(Math.max(.001,sq*(1+.2*sb)));spoof.visible=sb>.02;spoof.material.opacity=sb*.9;spoof.scale.setScalar(1+1.2*(1-sq));
    light.intensity=1.2*lit;key.intensity=1.5*lit;stars.material.opacity=.35+.5*(1-sunOn);
+   /* 12-13 (SIM #021): fx.night 0-1 = Earth seen at night: key/fill/ambient drop to ~15 % so the globe goes dark blue and city lights + meteors pop (sun:0.15 alone left it day-bright) */
+   {const nk=clamp(fxAt(t,'night',0),0,1);if(nk>0){light.intensity*=1-.85*nk;key.intensity*=1-.85*nk;hemi.intensity=.15*(1-.8*nk);amb.intensity=.25*(1-.6*nk)}}
    /* 12-11 (SIM #019): fx.giant 0-1 = Sun swells into a mottled red giant (x6, deep red-orange, Earth lit red); fx.dwarf 0-1 = it collapses to a tiny white-blue dwarf */
    {const gi=clamp(fxAt(t,'giant',0),0,1),dw=clamp(fxAt(t,'dwarf',0),0,1);if(gi>0||dw>0){const C=THREE.Color;if(!sunM.material.map){sunM.material.map=sunTex;sunM.material.needsUpdate=true}
     sunM.scale.multiplyScalar((1+5.2*gi)*(1-.8*dw));sunM.rotation.y=t*.15;
@@ -477,7 +479,7 @@ function create(spec,opt){
   g.fillStyle='rgba(18,20,32,.82)';rr(60*u,y0,420*u,c.alt?122*u:100*u,18*u);g.fill();
   g.fillStyle='#cfd6ff';g.font=F(700,16*u,MONO);g.fillText(c.label,84*u,y0+30*u);
   g.fillStyle='#ffcf3a';const cs=fmt(v,c.decimals)+(c.unit.startsWith('°')?'':' ')+c.unit;g.font=F(700,46*u,MONO);const cw=g.measureText(cs).width;if(cw>372*u)g.font=F(700,46*u*372*u/cw,MONO);g.fillText(cs,84*u,y0+80*u);
-  if(c.alt){g.fillStyle='#cfd6ff';g.font=F(700,18*u,MONO);g.fillText(fmt(v*c.alt.factor+c.alt.offset,c.decimals)+' '+c.alt.unit,84*u,y0+108*u)}
+  if(c.alt){g.fillStyle='#cfd6ff';g.font=F(700,18*u,MONO);g.fillText(fmt(v*c.alt.factor+c.alt.offset,c.alt.decimals??c.decimals)+' '+c.alt.unit,84*u,y0+108*u)}
   // stage stamp (timeline/body)
   const si=stageAt(t);if(si>=0&&S0.stages[si].label&&t<S0.seconds-1.6){const st=S0.stages[si],age=t-st.at,pop=age<.25?1+(.25-age)*1.6:1;g.save();g.translate(W/2,(S0.template==='body'||S0.stages.some(x=>+x.fx.cut>0))?H-385*u:H*.62);g.scale(pop,pop);g.textAlign='center';g.font=F(700,64*u,TITLE);g.lineWidth=12*u;g.lineJoin='round';g.strokeStyle='rgba(6,10,20,.95)';g.strokeText(st.label,0,0);g.fillStyle='#ffcf3a';g.fillText(st.label,0,0);g.restore();g.textAlign='left'}
   // beat caption
@@ -498,7 +500,23 @@ function create(spec,opt){
  // timeline impact flash (first stage with fx.asteroid>=1) + fx.meteors (0-1): Geminid-style streaks across the sky
  function impactFlash(t){if(S0.template!=='timeline')return;const st=S0.stages.find(x=>+x.fx.asteroid>=1);if(!st)return;const a=t-st.at;if(a<0||a>1.4)return;
   const gr=g.createRadialGradient(W*.56,H*.43,0,W*.56,H*.43,H*.8);const o=a<.15?.95:.95*(1-(a-.15)/1.25);gr.addColorStop(0,`rgba(255,250,230,${o})`);gr.addColorStop(.5,`rgba(255,160,60,${o*.7})`);gr.addColorStop(1,`rgba(255,80,20,${o*.35})`);g.fillStyle=gr;g.fillRect(0,0,W,H)}
- function meteors(t){const m=fxAt(t,'meteors',0);if(m<=.02)return;const n=Math.round(14*m);g.save();g.lineCap='round';
+ /* 12-13 (SIM #021 Geminids): fx.storm 0-1 = meteor STORM: up to ~130 extra streaks that fan out from a glowing radiant point
+    (upper right, like real shower meteors all tracing back to Gemini) + random bright fireballs, so 40/second reads as a storm, not 14 lines. */
+ function storm(t){const s=fxAt(t,"storm",0);if(s<=.02)return;const rx=W*.8,ry=H*.23,u=W/720,n=Math.round(130*s);g.save();g.lineCap='round';
+  const rg=g.createRadialGradient(rx,ry,0,rx,ry,90*u);rg.addColorStop(0,`rgba(200,230,255,${.35*s})`);rg.addColorStop(1,'rgba(200,230,255,0)');g.fillStyle=rg;g.fillRect(rx-90*u,ry-90*u,180*u,180*u);
+  for(let i=0;i<n;i++){const per=.55+((i*.29)%.7),ph=((t+i*.137)%per)/per,a=(i*2.399)%(Math.PI*2),r0=(40+((i*67)%260))*u,
+   big=i%23===0,len=(big?260:70+((i*41)%110))*u,d=r0+ph*(big?520:300)*u,dx=Math.cos(a),dy=Math.sin(a),x=rx+dx*d,y=ry+dy*d,al=s*Math.sin(Math.PI*ph)*(big?1:.85);
+   const gr=g.createLinearGradient(x,y,x-dx*len,y-dy*len);gr.addColorStop(0,`rgba(255,255,255,${al})`);gr.addColorStop(.25,big?`rgba(255,220,150,${al*.8})`:`rgba(170,225,255,${al*.6})`);gr.addColorStop(1,'rgba(160,220,255,0)');
+   g.strokeStyle=gr;g.lineWidth=(big?5:2.2)*u;g.beginPath();g.moveTo(x,y);g.lineTo(x-dx*len,y-dy*len);g.stroke();
+   if(big&&al>.5){g.fillStyle=`rgba(255,250,230,${al})`;g.beginPath();g.arc(x,y,4*u,0,7);g.fill()}}g.restore()}
+ /* 12-13 (SIM #023 lightning): fx.bolt 0-1 = lightning strike overlay (any template): jagged white-violet bolt with forks from the top
+    of the frame down to the figure's head (x .5, y .3), re-shaped every 70 ms so it crackles, + a white screen flash that decays. */
+ function bolt(t){const b=fxAt(t,'bolt',0);if(b<=.02)return;const u=W/720,seed=Math.floor(t*14);let q=seed*9301+49297;const R=()=>{q=(q*9301+49297)%233280;return q/233280};
+  const fl=b*(.55+.45*Math.abs(Math.sin(t*37)));g.fillStyle=`rgba(235,235,255,${(.38*fl).toFixed(3)})`;g.fillRect(0,0,W,H);
+  const path=(x,y,x2,y2,w,al)=>{g.strokeStyle=`rgba(255,255,255,${al})`;g.shadowColor='rgba(170,150,255,1)';g.shadowBlur=24*u;g.lineWidth=w;g.beginPath();g.moveTo(x,y);const n=12;let px=x,py=y;
+   for(let i=1;i<=n;i++){const k=i/n,nx=x+(x2-x)*k+(i<n?(R()-.5)*90*u:0),ny=y+(y2-y)*k;g.lineTo(nx,ny);if(i<n-2&&R()<.25&&w>3*u){const fx=nx+(R()-.5)*200*u,fy=ny+(60+R()*120)*u;g.stroke();path(nx,ny,fx,fy,w*.45,al*.8);g.strokeStyle=`rgba(255,255,255,${al})`;g.lineWidth=w;g.beginPath();g.moveTo(nx,ny)}px=nx;py=ny}g.stroke()};
+  g.save();g.lineCap='round';g.lineJoin='round';path(W*(.42+R()*.16),-10,W*.5,H*.3,9*u,Math.min(1,fl*1.3));g.restore()}
+ function meteors(t){storm(t);bolt(t);const m=fxAt(t,'meteors',0);if(m<=.02)return;const n=Math.round(14*m);g.save();g.lineCap='round';
   for(let i=0;i<n;i++){const per=1.1+(i*.37)%0.9,ph=((t+i*.61)%per)/per,sx=((i*173)%100)/100*W*1.1,sy=((i*97)%100)/100*H*.45,len=(90+((i*53)%80))*W/720,dx=-.62,dy=.78;
    const x=sx+dx*ph*W*.5,y=sy+dy*ph*W*.5,al=m*Math.sin(Math.PI*ph);const gr=g.createLinearGradient(x,y,x-dx*len,y-dy*len);gr.addColorStop(0,`rgba(255,255,255,${al})`);gr.addColorStop(.3,`rgba(160,220,255,${al*.6})`);gr.addColorStop(1,'rgba(160,220,255,0)');
    g.strokeStyle=gr;g.lineWidth=3*W/720;g.beginPath();g.moveTo(x,y);g.lineTo(x-dx*len,y-dy*len);g.stroke()}g.restore()}
