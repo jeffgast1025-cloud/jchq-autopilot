@@ -106,6 +106,11 @@ if MUS.get("bed") == "pad":
     b0, b1 = float(MUS.get("bpmFrom") or 70), float(MUS.get("bpmTo") or 150); t0 = 0.0
     while t0 < seconds:
         p0 = min(1.0, t0 / max(1.0, seconds)); bpm = b0 + (b1 - b0) * p0 ** 1.3
+        # 12-14: music.calmAt (s) = relief/rescue ending: heartbeat eases back to bpmFrom over 2 s and softens (it used to keep racing to the end)
+        ca = MUS.get("calmAt")
+        if ca is not None and t0 >= float(ca):
+            pk = min(1.0, float(ca) / max(1.0, seconds)); kk = min(1.0, (t0 - float(ca)) / 2.0)
+            bpm = (b0 + (b1 - b0) * pk ** 1.3) * (1 - kk) + b0 * kk; p0 = pk * (1 - kk) + 0.25 * kk
         for off, amp in ((0.0, 0.42), (0.16, 0.28)):
             s0 = int((t0 + off) * SR); x = np.arange(int(0.22 * SR)) / SR; m = min(len(x), N - s0)
             if m > 0: bed[s0:s0 + m] += (np.sin(2 * np.pi * (42 + 30 * np.exp(-x * 25)) * x) * np.exp(-x * 14) * amp * (0.5 + 0.5 * p0))[:m].astype(np.float32)

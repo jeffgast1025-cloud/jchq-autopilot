@@ -560,7 +560,32 @@ function create(spec,opt){
   for(let i=0;i<n;i++){const per=1.1+(i*.37)%0.9,ph=((t+i*.61)%per)/per,sx=((i*173)%100)/100*W*1.1,sy=((i*97)%100)/100*H*.45,len=(90+((i*53)%80))*W/720,dx=-.62,dy=.78;
    const x=sx+dx*ph*W*.5,y=sy+dy*ph*W*.5,al=m*Math.sin(Math.PI*ph);const gr=g.createLinearGradient(x,y,x-dx*len,y-dy*len);gr.addColorStop(0,`rgba(255,255,255,${al})`);gr.addColorStop(.3,`rgba(160,220,255,${al*.6})`);gr.addColorStop(1,'rgba(160,220,255,0)');
    g.strokeStyle=gr;g.lineWidth=3*W/720;g.beginPath();g.moveTo(x,y);g.lineTo(x-dx*len,y-dy*len);g.stroke()}g.restore()}
- function render(t){t=clamp(t,0,S0.seconds);update(t);if(opt&&opt.fov){cam.fov=opt.fov;cam.updateProjectionMatrix()}R.render(scene,cam);g.drawImage(gl,0,0);blackout(t);impactFlash(t);meteors(t);danger(t);sunGlow(t);if(!(opt&&opt.hud===false))overlay(t)}
+ /* 12-14 (SIM #024 oxygen): fx.o2 0-1 = floating blue O2 molecules around the figure; each has its own threshold, so as o2 drops they POP one by one
+    (white ring) instead of the air looking unchanged. fx.flame 0-1 = a lit candle on the left (flicker + glow); when it goes out a smoke wisp rises for ~3 s. */
+ const o2Tex=S0.stages.some(x=>x.fx.o2!=null),flameOn=S0.stages.some(x=>x.fx.flame!=null);
+ let flameOut=null;if(flameOn){let prev=null;for(const x of S0.stages){if(x.fx.flame==null)continue;const f=+x.fx.flame;if(prev!=null&&prev>.05&&f<=.05&&flameOut==null)flameOut=x.at;prev=f}}
+ function airFx(t){const u=W/720;
+  if(o2Tex){const o=clamp(fxAt(t,'o2',0),0,1),n=34;g.save();g.textAlign='center';g.textBaseline='middle';
+   for(let i=0;i<n;i++){const k=((i*7)%n+.5)/n,hx=Math.abs(Math.sin(i*12.9898)*43758.5453)%1,hy=Math.abs(Math.sin(i*78.233+1.3)*24634.6345)%1,bx=W*(.12+hx*.76),by=H*(.33+hy*.36),x=bx+Math.sin(t*.7+i)*22*u,y=by+Math.cos(t*.55+i*1.7)*18*u,r=15*u;
+    const a=clamp((o-k)/.04,0,1);
+    if(a>0){g.globalAlpha=.85*a;g.fillStyle='rgba(110,190,255,.9)';g.strokeStyle='rgba(235,248,255,.95)';g.lineWidth=2*u;
+     [-.55,.55].forEach(d=>{g.beginPath();g.arc(x+d*r,y,r,0,7);g.fill();g.stroke()});
+     g.fillStyle='#fff';g.font=F(700,14*u,MONO);g.fillText('O₂',x,y+1*u)}
+    const d=k-o,pw=Math.min(.12,k);if(d>0&&d<pw){const q=d/pw;g.globalAlpha=(1-q)*.9;g.strokeStyle='#fff';g.lineWidth=3*u*(1-q)+.5;g.beginPath();g.arc(x,y,r+34*u*q,0,7);g.stroke()}}
+   g.restore();g.globalAlpha=1}
+  if(flameOn){const f=clamp(fxAt(t,'flame',0),0,1),cx=96*u,by=H*.64,cw=26*u,chh=96*u;g.save();
+   g.fillStyle='rgba(18,20,32,.55)';rr(cx-38*u,by-chh-120*u,76*u,chh+140*u,18*u);g.fill();
+   g.fillStyle='#f3ead6';rr(cx-cw/2,by-chh,cw,chh,5*u);g.fill();g.fillStyle='rgba(0,0,0,.18)';g.fillRect(cx+cw/2-7*u,by-chh+4*u,5*u,chh-8*u);
+   g.strokeStyle='#222';g.lineWidth=3*u;g.beginPath();g.moveTo(cx,by-chh);g.lineTo(cx,by-chh-10*u);g.stroke();
+   const fy=by-chh-10*u;
+   if(f>.02){const fl=1+.12*Math.sin(t*23)+.08*Math.sin(t*37),h=58*u*f*fl,w=15*u*Math.sqrt(f);
+    const gl2=g.createRadialGradient(cx,fy-h*.4,0,cx,fy-h*.4,90*u*f);gl2.addColorStop(0,'rgba(255,200,90,.55)');gl2.addColorStop(1,'rgba(255,160,40,0)');g.fillStyle=gl2;g.fillRect(cx-100*u,fy-h-100*u,200*u,200*u);
+    const fg=g.createLinearGradient(cx,fy,cx,fy-h);fg.addColorStop(0,'#3a7bff');fg.addColorStop(.25,'#ffd34a');fg.addColorStop(1,'rgba(255,120,30,.9)');g.fillStyle=fg;
+    g.beginPath();g.moveTo(cx,fy-h);g.quadraticCurveTo(cx+w*1.3,fy-h*.35,cx,fy+2*u);g.quadraticCurveTo(cx-w*1.3,fy-h*.35,cx,fy-h);g.fill()}
+   else if(flameOut!=null&&t>=flameOut-.5){const a=clamp(1-(t-flameOut+.5)/3.5,0,1);if(a>0){g.strokeStyle=`rgba(200,205,215,${(.75*a).toFixed(3)})`;g.lineWidth=4*u;g.lineCap='round';
+    for(let j=0;j<3;j++){g.beginPath();for(let s2=0;s2<=20;s2++){const yy=fy-s2*6*u-(t%1)*6*u,xx=cx+Math.sin(s2*.45+t*3+j*2)*(4+s2*.9)*u+(j-1)*5*u;s2?g.lineTo(xx,yy):g.moveTo(xx,yy)}g.stroke()}}}
+   g.restore()}}
+ function render(t){t=clamp(t,0,S0.seconds);update(t);if(opt&&opt.fov){cam.fov=opt.fov;cam.updateProjectionMatrix()}R.render(scene,cam);g.drawImage(gl,0,0);blackout(t);impactFlash(t);meteors(t);airFx(t);danger(t);sunGlow(t);if(!(opt&&opt.hud===false))overlay(t)}
  return {canvas:out,duration:S0.seconds,spec:S0,render,value,stageAt,dispose(){R.dispose()}}}
 window.SimEngine={create,norm};
 })();

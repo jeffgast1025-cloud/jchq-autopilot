@@ -1,0 +1,141 @@
+{
+  "sim": 25,
+  "title": "What if Earth tipped over on its side like Uranus?",
+  "template": "timeline",
+  "seconds": 27,
+  "speedUp": 1,
+  "counter": {
+    "label": "EARTH'S TILT",
+    "unit": "°",
+    "start": 98,
+    "perSecond": 0,
+    "decimals": 1,
+    "min": 0
+  },
+  "music": {
+    "bed": "chime",
+    "bpm": 100,
+    "roots": [
+      196.0,
+      146.83,
+      164.81,
+      130.81
+    ],
+    "minor": [
+      164.81
+    ]
+  },
+  "beats": [],
+  "stages": [
+    {
+      "at": 0,
+      "label": "PICK A SIDE",
+      "value": 98,
+      "fx": {
+        "tilt": 98,
+        "sun": 1,
+        "night": 0,
+        "citylights": 0.3,
+        "zoom": 0.35
+      },
+      "text": "Earth tips over. Your town: 4 months of night. Ready?"
+    },
+    {
+      "at": 3,
+      "label": "TODAY",
+      "value": 23.4,
+      "snap": true,
+      "fx": {
+        "tilt": 23.4,
+        "sun": 1,
+        "night": 0,
+        "citylights": 0.3,
+        "zoom": 0.3
+      },
+      "text": "Right now Earth leans 23.4°. That's why you get seasons."
+    },
+    {
+      "at": 7,
+      "label": "41,000 YEARS",
+      "value": 24.5,
+      "fx": {
+        "tilt": 24.5,
+        "sun": 1,
+        "night": 0,
+        "citylights": 0.3,
+        "zoom": 0.4
+      },
+      "text": "It only wobbles 22.1° to 24.5° every 41,000 years (NASA)"
+    },
+    {
+      "at": 11,
+      "label": "60°",
+      "value": 60,
+      "fx": {
+        "tilt": 60,
+        "sun": 1,
+        "night": 0.2,
+        "citylights": 0.5,
+        "zoom": 0.5
+      },
+      "text": "At 60°, the Arctic Circle reaches Houston",
+      "snap": true
+    },
+    {
+      "at": 15,
+      "label": "98° = URANUS",
+      "value": 98,
+      "fx": {
+        "tilt": 98,
+        "sun": 1,
+        "night": 0.3,
+        "citylights": 0.6,
+        "zoom": 0.6
+      },
+      "text": "Uranus: 98°. Each pole gets 42 years of sun, then dark",
+      "snap": true
+    },
+    {
+      "at": 19.5,
+      "label": "CHICAGO",
+      "value": 90,
+      "fx": {
+        "tilt": 90,
+        "sun": 0.6,
+        "night": 0.6,
+        "citylights": 1,
+        "zoom": 0.7
+      },
+      "text": "At 90°, Chicago: ~4 months of nonstop sun, then night",
+      "snap": true
+    },
+    {
+      "at": 23.5,
+      "label": "DAY OR NIGHT?",
+      "value": 98,
+      "fx": {
+        "tilt": 98,
+        "sun": 1,
+        "night": 0,
+        "citylights": 0.3,
+        "zoom": 0.35
+      },
+      "text": "4 months of sun or 4 of night? Comment DAY or NIGHT."
+    }
+  ],
+  "end": "Follow for SIM #026",
+  "youtube": {
+    "title": "What if Earth tipped over on its side like Uranus? #shorts",
+    "description": "Earth's axis leans 23.4°, and over 41,000 years it only wobbles between about 22.1° and 24.5°. Tip it to 60° and the Arctic Circle would reach about 30°N, the latitude of Houston. Uranus is tipped about 98°, so each pole gets roughly 42 years of sunlight followed by 42 years of darkness. At a 90° tilt, a city like Chicago (about 42°N) would get roughly 4 months of nonstop daylight and about 4 months of nonstop night every year. Day or night: which would you survive? Sources: NASA Science (Uranus facts, Milankovitch cycles). #whatif #space #earth #uranus #science #shorts",
+    "tags": [
+      "what if",
+      "earth tilt",
+      "uranus",
+      "axial tilt",
+      "space",
+      "science",
+      "simulation",
+      "shorts"
+    ]
+  }
+}
