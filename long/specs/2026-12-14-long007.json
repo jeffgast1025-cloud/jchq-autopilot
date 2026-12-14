@@ -1,0 +1,763 @@
+{
+ "long": 7,
+ "title": "Earth Without the Moon: Night 1 to 1 Million Years",
+ "music": {
+  "roots": [
+   185.0,
+   146.83,
+   220.0,
+   164.81
+  ],
+  "minor": [
+   185.0
+  ],
+  "chord": 4.0,
+  "style": "calm"
+ },
+ "hook": [
+  {
+   "text": "Tonight the Moon vanishes. A million years later, Earth itself starts to wobble.",
+   "clip": [
+    1,
+    1
+   ]
+  }
+ ],
+ "chapters": [
+  {
+   "label": "SECOND 1",
+   "title": "The Moon is gone",
+   "sim": {
+    "template": "timeline",
+    "counter": {
+     "label": "TIME WITHOUT THE MOON",
+     "unit": "SECONDS",
+     "start": 0,
+     "decimals": 0
+    }
+   },
+   "lines": [
+    {
+     "text": "Picture the Moon right where it is tonight, hanging next to Earth the way it has for billions of years.",
+     "stage": {
+      "label": "SECOND 0",
+      "value": 0,
+      "fx": {
+       "moon": 1
+      }
+     }
+    },
+    {
+     "text": "Then, at second one, it's gone. No explosion. No flash in the sky. It just isn't there anymore.",
+     "stage": {
+      "label": "MOON GONE",
+      "value": 1,
+      "fx": {
+       "moon": 0
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "And the first thing that changes is something you've never noticed. Earth and the Moon actually circle a shared balance point.",
+     "stage": {
+      "label": "BALANCE POINT",
+      "value": 2,
+      "fx": {
+       "moon": 0,
+       "zoom": 0.3
+      }
+     }
+    },
+    {
+     "text": "That point sits about four thousand six hundred seventy kilometres from Earth's centre, roughly seventeen hundred kilometres under your feet.",
+     "stage": {
+      "label": "4,671 KM",
+      "value": 3,
+      "fx": {
+       "moon": 0,
+       "zoom": 0.5
+      }
+     }
+    },
+    {
+     "text": "Every month, the whole planet wobbles around it. At second one, that wobble stops, and Earth just carries on along its path around the Sun.",
+     "stage": {
+      "label": "WOBBLE STOPS",
+      "value": 4,
+      "fx": {
+       "moon": 0,
+       "zoom": 0.2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "label": "NIGHT 1",
+   "title": "The darkest night",
+   "sim": {
+    "template": "scale",
+    "setting": "beach",
+    "subject": "moon",
+    "kid": true,
+    "counter": {
+     "label": "TIME WITHOUT THE MOON",
+     "unit": "HOURS",
+     "start": 0,
+     "decimals": 0
+    }
+   },
+   "lines": [
+    {
+     "text": "Night one. You walk out to the beach, the same way you would on any other night.",
+     "stage": {
+      "label": "NIGHT 1",
+      "value": 0,
+      "fx": {
+       "night": 1,
+       "moon": 1
+      }
+     }
+    },
+    {
+     "text": "You look up for the Moon. And it's gone.",
+     "stage": {
+      "label": "NO MOON",
+      "value": 0,
+      "fx": {
+       "night": 1,
+       "moon": 0,
+       "awe": 1
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "Moonlight is just sunlight bouncing off the Moon. Now there's nothing for it to bounce off, so the beach goes darker than you've ever seen it.",
+     "stage": {
+      "label": "PITCH BLACK",
+      "value": 1,
+      "fx": {
+       "night": 1,
+       "moon": 0,
+       "awe": 0.3
+      }
+     }
+    },
+    {
+     "text": "But look up. With no Moon washing out the sky, thousands more stars come out. Every night is now a perfect stargazing night.",
+     "stage": {
+      "label": "MORE STARS",
+      "value": 2,
+      "fx": {
+       "night": 1,
+       "moon": 0,
+       "awe": 0.8
+      }
+     }
+    },
+    {
+     "text": "Even the animals notice. Plenty of night hunters and night travellers time their lives around moonlight, and that light switch is now stuck on off."
+    },
+    {
+     "text": "Astronomers would love that. For you, it means every walk home after dark is black. Every single night, forever.",
+     "stage": {
+      "label": "EVERY NIGHT",
+      "value": 3,
+      "fx": {
+       "night": 1,
+       "moon": 0,
+       "awe": 0.1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "label": "HOUR 6",
+   "title": "The tide gives up",
+   "sim": {
+    "template": "scale",
+    "setting": "beach",
+    "subject": "moon",
+    "kid": true,
+    "counter": {
+     "label": "TIME WITHOUT THE MOON",
+     "unit": "HOURS",
+     "start": 0,
+     "decimals": 0
+    }
+   },
+   "lines": [
+    {
+     "text": "Hour six. The sun comes up, and you head back down to the water.",
+     "stage": {
+      "label": "HOUR 6",
+      "value": 6,
+      "fx": {
+       "tide": 1,
+       "moon": 0
+      }
+     }
+    },
+    {
+     "text": "Normally the tide would be rushing in about now. The Moon's gravity pulls the ocean into a bulge, and Earth spins underneath it.",
+     "stage": {
+      "label": "NORMAL TIDE",
+      "value": 6,
+      "fx": {
+       "tide": 1,
+       "moon": 0
+      }
+     }
+    },
+    {
+     "text": "That pull is gone. The Sun still makes tides, but according to NOAA, its tide raising force is only about half of the Moon's.",
+     "stage": {
+      "label": "HALF THE PULL",
+      "value": 7,
+      "fx": {
+       "tide": 0.4,
+       "moon": 0
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "So the water still comes and goes, just much less. See the gold mark on that post? That was today's high tide. The water never reaches it again.",
+     "stage": {
+      "label": "NEVER AGAIN",
+      "value": 8,
+      "fx": {
+       "tide": 0.4,
+       "moon": 0,
+       "awe": 0.6
+      }
+     }
+    },
+    {
+     "text": "But tides aren't the scariest thing the Moon was doing for you. It has been holding something else steady your whole life. In chapter eight, we find out what happens when it lets go.",
+     "stage": {
+      "label": "STAY FOR CH 8",
+      "value": 9,
+      "fx": {
+       "tide": 0.4,
+       "moon": 0,
+       "awe": 0.2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "label": "DAY 3",
+   "title": "The biggest tide on Earth",
+   "sim": {
+    "template": "timeline",
+    "counter": {
+     "label": "TIME WITHOUT THE MOON",
+     "unit": "DAYS",
+     "start": 0,
+     "decimals": 0
+    }
+   },
+   "lines": [
+    {
+     "text": "Day three. Let's fly to the place with the biggest tides on the planet: the Bay of Fundy, in Canada.",
+     "stage": {
+      "label": "DAY 3",
+      "value": 3,
+      "fx": {
+       "moon": 0,
+       "zoom": 0.2
+      }
+     }
+    },
+    {
+     "text": "Near Wolfville, Nova Scotia, NOAA says the water at high tide can sit sixteen metres higher than at low tide. That's about as tall as a five storey building.",
+     "stage": {
+      "label": "16 METRES",
+      "value": 3,
+      "fx": {
+       "moon": 0,
+       "zoom": 0.7
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "Twice a day, a whole bay fills up and drains out again.",
+     "stage": {
+      "label": "TWICE A DAY",
+      "value": 3,
+      "fx": {
+       "moon": 0,
+       "zoom": 0.5
+      }
+     }
+    },
+    {
+     "text": "Without the Moon, the bay still breathes in and out, but only with the Sun's weaker push. If the Sun's pull is half the Moon's, a coast keeps only about a third of its tide.",
+     "stage": {
+      "label": "1/3 LEFT",
+      "value": 4,
+      "fx": {
+       "moon": 0,
+       "zoom": 0.3
+      }
+     }
+    },
+    {
+     "text": "And the strip of shore that floods and dries every day, where crabs, snails and seaweed live, shrinks right along with it.",
+     "stage": {
+      "label": "SHORE SHRINKS",
+      "value": 5,
+      "fx": {
+       "moon": 0,
+       "zoom": 0.1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "label": "MONTH 1",
+   "title": "No more full moons",
+   "sim": {
+    "template": "scale",
+    "setting": "beach",
+    "subject": "moon",
+    "kid": true,
+    "counter": {
+     "label": "TIME WITHOUT THE MOON",
+     "unit": "DAYS",
+     "start": 0,
+     "decimals": 0
+    }
+   },
+   "lines": [
+    {
+     "text": "Month one. Back on the beach, tonight is the night the full Moon should have risen.",
+     "stage": {
+      "label": "MONTH 1",
+      "value": 30,
+      "fx": {
+       "night": 1,
+       "moon": 0
+      }
+     }
+    },
+    {
+     "text": "On the Great Barrier Reef, corals wait for exactly this. Australia's reef authority says they spawn one to six nights after the October, November and December full moons.",
+     "stage": {
+      "label": "1-6 NIGHTS",
+      "value": 30,
+      "fx": {
+       "night": 1,
+       "moon": 0,
+       "awe": 0.5
+      }
+     }
+    },
+    {
+     "text": "Clouds of tiny eggs float up all at the same time. That's how new coral reefs are born.",
+     "stage": {
+      "label": "REEF BIRTH",
+      "value": 31,
+      "fx": {
+       "night": 1,
+       "moon": 0,
+       "awe": 0.9
+      }
+     }
+    },
+    {
+     "text": "The trigger is water temperature plus the lunar cycle. Take away the Moon, and half of that signal is gone.",
+     "stage": {
+      "label": "NO SIGNAL",
+      "value": 31,
+      "fx": {
+       "night": 1,
+       "moon": 0,
+       "awe": 0.2
+      }
+     }
+    },
+    {
+     "text": "Nobody knows exactly what the corals would do. Some might drift out of sync and spawn on different nights, when their eggs can't meet. The Moon was a clock for the ocean, and that clock just stopped.",
+     "stage": {
+      "label": "CLOCK STOPPED",
+      "value": 32,
+      "fx": {
+       "night": 1,
+       "moon": 0,
+       "awe": 0
+      }
+     },
+     "emph": true
+    }
+   ]
+  },
+  {
+   "label": "MONTH 2",
+   "title": "The lions get bolder",
+   "sim": {
+    "template": "scale",
+    "setting": "city",
+    "subject": "moon",
+    "kid": true,
+    "counter": {
+     "label": "TIME WITHOUT THE MOON",
+     "unit": "DAYS",
+     "start": 0,
+     "decimals": 0
+    }
+   },
+   "lines": [
+    {
+     "text": "Month two. Now let's go to Tanzania, where people live alongside wild lions.",
+     "stage": {
+      "label": "MONTH 2",
+      "value": 60,
+      "fx": {
+       "night": 1,
+       "moon": 0
+      }
+     }
+    },
+    {
+     "text": "Scientist Craig Packer studied more than a thousand lion attacks on people there, from 1988 to 2009.",
+     "stage": {
+      "label": "1,000+ ATTACKS",
+      "value": 60,
+      "fx": {
+       "night": 1,
+       "moon": 0,
+       "awe": 0.3
+      }
+     }
+    },
+    {
+     "text": "He found the attacks were two to four times more common in the days after a full moon, in the dark hours before the late Moon rises.",
+     "stage": {
+      "label": "2 TO 4 TIMES",
+      "value": 61,
+      "fx": {
+       "night": 1,
+       "moon": 0,
+       "awe": 0.8
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "Lions hunt best in the dark. And without the Moon, every single night is the darkest night of the month.",
+     "stage": {
+      "label": "ALWAYS DARK",
+      "value": 62,
+      "fx": {
+       "night": 1,
+       "moon": 0,
+       "awe": 0.4
+      }
+     }
+    },
+    {
+     "text": "For the lions, that's good news. For anyone walking home after sunset, it's a dark walk every night of the year.",
+     "stage": {
+      "label": "EVERY NIGHT",
+      "value": 63,
+      "fx": {
+       "night": 1,
+       "moon": 0,
+       "awe": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "label": "YEAR 1",
+   "title": "The sky loses its clock",
+   "sim": {
+    "template": "timeline",
+    "counter": {
+     "label": "TIME WITHOUT THE MOON",
+     "unit": "YEARS",
+     "start": 0,
+     "decimals": 0
+    }
+   },
+   "lines": [
+    {
+     "text": "Year one. Something else has quietly vanished from your calendar.",
+     "stage": {
+      "label": "YEAR 1",
+      "value": 1,
+      "fx": {
+       "moon": 0,
+       "zoom": 0
+      }
+     }
+    },
+    {
+     "text": "There are no more solar eclipses. People travel across the world to stand in the Moon's shadow for a few minutes. That shadow is gone for good.",
+     "stage": {
+      "label": "NO ECLIPSES",
+      "value": 1,
+      "fx": {
+       "moon": 0,
+       "zoom": 0.3
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "No lunar eclipses either, and no Moon phases. The word month comes from the Moon, and now nothing in the sky marks one.",
+     "stage": {
+      "label": "NO MONTHS",
+      "value": 1,
+      "fx": {
+       "moon": 0,
+       "zoom": 0.5
+      }
+     }
+    },
+    {
+     "text": "Calendars still work, because the Sun still gives us years and seasons. But the oldest clock humans ever used just went blank."
+    },
+    {
+     "text": "The Moon was also a brake. Laser beams bounced off mirrors the Apollo crews left behind show it drifting away about three point eight centimetres every year, as its tides slow our spin.",
+     "stage": {
+      "label": "3.8 CM / YEAR",
+      "value": 2,
+      "fx": {
+       "moon": 0,
+       "zoom": 0.2
+      }
+     }
+    },
+    {
+     "text": "Ancient eclipse records show the day getting about one point eight milliseconds longer every century. Without the Moon, most of that brake lets go. Your days stop stretching.",
+     "stage": {
+      "label": "+1.8 MS",
+      "value": 3,
+      "fx": {
+       "moon": 0,
+       "zoom": 0.6
+      }
+     }
+    }
+   ]
+  },
+  {
+   "label": "YEAR 10,000",
+   "title": "What the Moon held steady",
+   "sim": {
+    "template": "timeline",
+    "counter": {
+     "label": "TIME WITHOUT THE MOON",
+     "unit": "YEARS",
+     "start": 0,
+     "decimals": 0
+    }
+   },
+   "lines": [
+    {
+     "text": "Year ten thousand. Remember the thing the Moon was holding steady? It's Earth's tilt.",
+     "stage": {
+      "label": "YEAR 10,000",
+      "value": 10000,
+      "fx": {
+       "moon": 0,
+       "tilt": 23.4,
+       "zoom": 0.3
+      }
+     }
+    },
+    {
+     "text": "Right now Earth leans over by twenty three point four degrees. That lean is the reason you get summer and winter.",
+     "stage": {
+      "label": "23.4\u00b0",
+      "value": 10000,
+      "fx": {
+       "moon": 0,
+       "tilt": 23.4,
+       "zoom": 0.3
+      }
+     }
+    },
+    {
+     "text": "NASA says that over the last million years, it has only rocked between twenty two point one and twenty four point five degrees, in a slow cycle about forty one thousand years long.",
+     "stage": {
+      "label": "22.1\u00b0 TO 24.5\u00b0",
+      "value": 10000,
+      "fx": {
+       "moon": 0,
+       "tilt": 24.5,
+       "zoom": 0.3
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "The Moon's steady pull on Earth's bulging middle is a big part of why that rocking stays so small.",
+     "stage": {
+      "label": "22.1\u00b0",
+      "value": 10000,
+      "fx": {
+       "moon": 0,
+       "tilt": 22.1,
+       "zoom": 0.3
+      }
+     }
+    },
+    {
+     "text": "Take the Moon away, and the gravity of the other planets gets a much bigger say. The axis starts to wander.",
+     "stage": {
+      "label": "WANDERING",
+      "value": 10000,
+      "fx": {
+       "moon": 0,
+       "tilt": 30,
+       "zoom": 0.3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "label": "1,000,000 YEARS",
+   "title": "Does Earth tip over?",
+   "sim": {
+    "template": "scale",
+    "setting": "beach",
+    "subject": "moon",
+    "kid": true,
+    "counter": {
+     "label": "TIME WITHOUT THE MOON",
+     "unit": "YEARS",
+     "start": 0,
+     "decimals": 0
+    }
+   },
+   "lines": [
+    {
+     "text": "A million years without the Moon. So, does Earth tip over?",
+     "stage": {
+      "label": "1,000,000 YEARS",
+      "value": 1000000,
+      "fx": {
+       "moon": 0,
+       "snow": 0
+      }
+     }
+    },
+    {
+     "text": "In 1993, astronomer Jacques Laskar ran the numbers and found that a moonless Earth's tilt could swing anywhere from zero to about eighty five degrees.",
+     "stage": {
+      "label": "0\u00b0 TO 85\u00b0",
+      "value": 1000000,
+      "fx": {
+       "moon": 0,
+       "snow": 0.5,
+       "awe": 1
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "Near the extreme, one pole points almost straight at the Sun. Half the planet bakes in endless summer while the other half freezes through months of night.",
+     "stage": {
+      "label": "FROZEN",
+      "value": 1000000,
+      "fx": {
+       "moon": 0,
+       "snow": 1,
+       "awe": 0.6
+      }
+     }
+    },
+    {
+     "text": "But a later team led by NASA's Jack Lissauer ran it again and found much smaller swings: about ten degrees either way, never reaching forty degrees in their hundred million year runs.",
+     "stage": {
+      "label": "\u00b110\u00b0",
+      "value": 1000000,
+      "fx": {
+       "moon": 0,
+       "snow": 0.3,
+       "awe": 0.2
+      }
+     }
+    },
+    {
+     "text": "So Earth wobbles, but probably doesn't flip. The Moon gave us tides, eclipses, months and a steady planet. Look up tonight and say thanks. It's still there.",
+     "stage": {
+      "label": "STILL THERE",
+      "value": 1000000,
+      "fx": {
+       "moon": 1,
+       "snow": 0,
+       "awe": 0.7
+      }
+     },
+     "emph": true
+    }
+   ]
+  }
+ ],
+ "sources": [
+  "Wikipedia, Barycenter (astronomy): Earth-Moon barycenter on average 4,671 km from Earth's centre, about 1,700 km below the surface https://en.wikipedia.org/wiki/Barycenter_(astronomy)",
+  "NOAA Ocean Service, Tides and Water Levels: the Sun's tide-generating force is about half that of the Moon https://oceanservice.noaa.gov/education/tutorial_tides/tides02_cause.html",
+  "NOAA, Fundy max: water near Wolfville, Minas Basin, up to 53 ft (16 m) higher than at low tide https://www.noaa.gov/ocean/fundy-max",
+  "Great Barrier Reef Marine Park Authority, Coral spawning 101: triggered by water temperature and the lunar cycle, one to six nights after the October-December full moons https://www.gbrmpa.gov.au/learn/coral-spawning-101",
+  "National Geographic: lion attacks in Tanzania 1988-2009 (1,000+ people), 2-4x more common in the days after a full moon (Packer et al. 2011) https://www.nationalgeographic.com/science/article/moon-wanes-leo-rises-lion-attacks-more-common-in-week-after-a-full-moon",
+  "NASA JPL, Apollo 11 laser ranging: the Moon recedes about 3.8 cm (1.5 in) per year https://www.jpl.nasa.gov/news/apollo-11-experiment-continues-to-return-valuable-data/",
+  "Stephenson et al. 2016, Proc. R. Soc. A: length of day +1.8 ms per century observed (+2.3 ms predicted from tidal friction) https://ui.adsabs.harvard.edu/abs/2016RSPSA.47260404S",
+  "NASA Science, Milankovitch cycles: tilt 23.4 degrees, 22.1-24.5 over the last million years, ~41,000-year cycle https://science.nasa.gov/solar-system/milankovitch-orbital-cycles-and-their-role-in-earths-climate/",
+  "Laskar, Joutel & Robutel 1993, Nature: moonless Earth obliquity 0-85 degrees (as summarised in Li & Batygin 2014) https://ar5iv.arxiv.org/html/1404.7505",
+  "Space.com: Lissauer et al. - moonless Earth tilt varies about +/-10 degrees; never reached 40 or dropped to 10 degrees in 100-million-year runs https://www.space.com/24517-alien-life-exoplanet-moons-earth.html"
+ ],
+ "youtube": {
+  "title": "Earth Without the Moon: Night 1 to 1 Million Years",
+  "tags": [
+   "earth without the moon",
+   "what if the moon disappeared",
+   "moon",
+   "tides",
+   "axial tilt",
+   "space",
+   "science",
+   "simulation",
+   "what if sim"
+  ]
+ },
+ "stills": [
+  [
+   "moon",
+   1,
+   3.0
+  ],
+  [
+   "nomoon",
+   1,
+   14.0
+  ],
+  [
+   "tide",
+   2,
+   8.0
+  ],
+  [
+   "snow",
+   8,
+   14.0
+  ],
+  [
+   "tilt",
+   7,
+   14.0
+  ]
+ ]
+}
