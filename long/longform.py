@@ -81,7 +81,7 @@ for ci, ch in enumerate(spec["chapters"]):
     # a hidden hold stage keeps the previous look until 0.35 s before the next stage
     held = []
     for k, st in enumerate(stages):
-        held.append(st)
+        st["_i"] = k; held.append(st)  # 12-14: remember the spec stage index (hook clips point at it, not at hidden hold stages)
         if k + 1 < len(stages):
             nxt = stages[k + 1]; hold_at = round(nxt["at"] - 0.35 * rate, 3)
             fx = {kk: vv for kk, vv in st.get("fx", {}).items() if kk in ("sun", "moon", "cut", "freeze", "citylights")}
@@ -96,7 +96,7 @@ segs.append({"kind": "end", "t0": T, "t1": T + END, "ch": len(plan_ch) - 1, "sim
 T += END
 for sg in segs:  # hook clips start just before the chapter stage they show
     if sg["kind"] == "clip":
-        sts = plan_ch[sg["ch"]]["spec"]["stages"]; k = min(sg.pop("stage"), len(sts) - 1)
+        sts = plan_ch[sg["ch"]]["spec"]["stages"]; want = sg.pop("stage"); k = next((j for j, x in enumerate(sts) if x.get("_i") == want), len(sts) - 1)
         sg["simT"] = max(0.0, (sts[k]["at"] + 0.05) if k > 0 else 0.3)  # 12-09: open ON the stage (its stamp + look in frame 1), never just before it
 total = T if not a.preview else min(T, a.preview)
 print(f"timeline {T/60:.1f} min, {li} lines, {len(segs)} segments", flush=True)
@@ -231,7 +231,7 @@ for sg in segs:  # riser into every chapter card (anticipation), crack + rumble 
 for ci, ch in enumerate(plan_ch):
     sg = [x for x in segs if x["kind"] == "sim" and x["ch"] == ci][0]
     for st in ch["spec"]["stages"]:
-        if ch["spec"].get("template") == "scale" and st.get("value") is not None and st["value"] <= 18400 and st.get("label"):
+        if ch["spec"].get("template") == "scale" and not ch["spec"].get("kid") and st.get("value") is not None and st["value"] <= 18400 and st.get("label"):
             put(sg["t0"] + st["at"] / sg["rate"], crack(), .55)
 mix = vox * 1.0 + music * 0.55 + sfx * 0.5
 mix = np.tanh(mix * 1.1) / np.tanh(1.1)
