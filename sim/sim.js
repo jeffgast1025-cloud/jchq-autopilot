@@ -585,7 +585,26 @@ function create(spec,opt){
    else if(flameOut!=null&&t>=flameOut-.5){const a=clamp(1-(t-flameOut+.5)/3.5,0,1);if(a>0){g.strokeStyle=`rgba(200,205,215,${(.75*a).toFixed(3)})`;g.lineWidth=4*u;g.lineCap='round';
     for(let j=0;j<3;j++){g.beginPath();for(let s2=0;s2<=20;s2++){const yy=fy-s2*6*u-(t%1)*6*u,xx=cx+Math.sin(s2*.45+t*3+j*2)*(4+s2*.9)*u+(j-1)*5*u;s2?g.lineTo(xx,yy):g.moveTo(xx,yy)}g.stroke()}}}
    g.restore()}}
- function render(t){t=clamp(t,0,S0.seconds);update(t);if(opt&&opt.fov){cam.fov=opt.fov;cam.updateProjectionMatrix()}R.render(scene,cam);g.drawImage(gl,0,0);blackout(t);impactFlash(t);meteors(t);airFx(t);danger(t);sunGlow(t);if(!(opt&&opt.hud===false))overlay(t)}
+ /* 12-16 (SIM #024 re-render, council Lens): fx.gasp 0-1 = a faced kid card on the right (any template, only when a stage sets gasp).
+    0 = calm smile + blinks; 1 = GASP: eyes wide, tiny pupils, brows up, mouth a big O, cheeks go blue, hands fly to his throat, "!" pops.
+    Puts a human face in frame 1 next to the candle, so the hook is a person reacting, not a number alone. */
+ const gaspOn=S0.stages.some(x=>x.fx.gasp!=null);
+ function kidFace(t){if(!gaspOn)return;const u=W/720,a=clamp(fxAt(t,'gasp',0),0,1),cx=W-104*u,cy=H*.535+3*u*Math.sin(t*2.2)*(1-a),r=56*u;g.save();
+  g.fillStyle='rgba(18,20,32,.55)';rr(cx-84*u,cy-r-40*u,168*u,r*2+170*u,18*u);g.fill();
+  g.fillStyle='#ff7a1a';rr(cx-70*u,cy+r+6*u,140*u,96*u,30*u);g.fill();g.fillStyle='#f2c79b';g.fillRect(cx-16*u,cy+r-8*u,32*u,18*u);
+  g.fillStyle='#f2c79b';g.beginPath();g.arc(cx,cy,r,0,7);g.fill();
+  if(a>.02){g.fillStyle=`rgba(110,150,255,${(.38*a).toFixed(3)})`;g.beginPath();g.arc(cx,cy+8*u,r*.92,0,7);g.fill()}
+  g.fillStyle='#2a1a10';g.beginPath();g.arc(cx,cy-6*u,r*1.04,Math.PI*1.05,Math.PI*1.95);g.quadraticCurveTo(cx+10*u,cy-r*.55,cx-r*.95,cy-r*.28);g.fill();
+  const blink=a<.3&&((t*.37)%1)<.045,ew=12*u,eh=(blink?1.5:10+8*a)*u;[-1,1].forEach(sd=>{const ex=cx+sd*20*u,ey=cy+2*u;g.fillStyle='#fff';g.beginPath();g.ellipse(ex,ey,ew,eh,0,0,7);g.fill();
+   if(!blink){g.fillStyle='#1d2433';g.beginPath();g.arc(ex+sd*u,ey+u,(6-3*a)*u,0,7);g.fill()}
+   g.strokeStyle='#2a1a10';g.lineWidth=4*u;g.lineCap='round';g.beginPath();const by=ey-16*u-10*u*a;g.moveTo(ex-10*u,by+(sd<0?2*u*a:0));g.lineTo(ex+10*u,by+(sd>0?2*u*a:0));g.stroke()});
+  const my=cy+28*u;if(a<.15){g.strokeStyle='#7a2a24';g.lineWidth=4*u;g.lineCap='round';g.beginPath();g.arc(cx,my-10*u,14*u,.2*Math.PI,.8*Math.PI);g.stroke()}
+  else{g.fillStyle='#5a1a18';g.beginPath();g.ellipse(cx,my,(6+8*a)*u,(4+14*a)*u,0,0,7);g.fill();g.fillStyle='#e0606a';g.beginPath();g.ellipse(cx,my+(2+8*a)*u,(4+5*a)*u,(2+4*a)*u,0,0,7);g.fill()}
+  const hy=cy+r+80*u-70*u*a;[-1,1].forEach(sd=>{g.fillStyle='#f2c79b';g.beginPath();g.arc(cx+sd*(40-22*a)*u,hy,13*u,0,7);g.fill()});
+  if(a>.3){const k=clamp((a-.3)/.4,0,1);g.fillStyle=`rgba(140,200,255,${(.9*k).toFixed(3)})`;g.beginPath();const sx=cx+r*.8,sy=cy-r*.35+6*u*Math.sin(t*5);g.moveTo(sx,sy-12*u);g.quadraticCurveTo(sx+9*u,sy+4*u,sx,sy+8*u);g.quadraticCurveTo(sx-9*u,sy+4*u,sx,sy-12*u);g.fill();
+   const sc=1+.25*Math.max(0,Math.sin(t*9));g.fillStyle='#ffd34a';g.strokeStyle='#1a1a1a';g.lineWidth=5*u;g.font=F(900,46*u*sc,'Arial Black, Arial');g.textAlign='center';g.globalAlpha=k;g.strokeText('!',cx-r*.75,cy-r-4*u);g.fillText('!',cx-r*.75,cy-r-4*u);g.globalAlpha=1}
+  g.restore()}
+ function render(t){t=clamp(t,0,S0.seconds);update(t);if(opt&&opt.fov){cam.fov=opt.fov;cam.updateProjectionMatrix()}R.render(scene,cam);g.drawImage(gl,0,0);blackout(t);impactFlash(t);meteors(t);airFx(t);kidFace(t);danger(t);sunGlow(t);if(!(opt&&opt.hud===false))overlay(t)}
  return {canvas:out,duration:S0.seconds,spec:S0,render,value,stageAt,dispose(){R.dispose()}}}
 window.SimEngine={create,norm};
 })();

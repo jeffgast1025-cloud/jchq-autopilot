@@ -60,6 +60,20 @@ while tick < seconds:
     add(tick, 0.03, lambda x: 0.12 * math.sin(2 * math.pi * 2200 * x) * math.exp(-x * 120))
     tick += max(0.08, 0.5 * (1 - min(1, tick / seconds)) + 0.08)
 add(seconds, 1.2, lambda x: 0.6 * math.sin(2 * math.pi * 55 * x) * math.exp(-x * 3) + (rnd.random() * 2 - 1) * 0.3 * math.exp(-x * 6))
+# 12-16: fx.gasp rising past 0.5 = the kid's sharp inhale (breathy noise swell, ~0.35 s) on that stage's snap
+_pg = 0.0
+for st in norm.get("stages", []):
+    gv = (st.get("fx") or {}).get("gasp")
+    if gv is None: continue
+    gv = float(gv)
+    if _pg < 0.5 <= gv:
+        g0 = float(st.get("at", 0)) - (0.5 if (st.get("snap") or st.get("snapFx")) else 0.0)
+        _lp = [0.0]
+        def _gasp(x, _lp=_lp):
+            _lp[0] += 0.35 * ((rnd.random() * 2 - 1) - _lp[0])
+            return 0.55 * _lp[0] * math.sin(math.pi * min(1, x / 0.38)) ** 0.7
+        add(max(0, g0), 0.38, _gasp)
+    _pg = gv
 if MUS.get("bed") == "pulse":
     import numpy as np
     bed = np.zeros(N, np.float32); spb = 60.0 / float(MUS.get("bpm") or 96)

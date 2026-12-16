@@ -1,0 +1,165 @@
+{
+  "backdrop": "lab",
+  "beats": [],
+  "counter": {
+    "decimals": 2,
+    "label": "OXYGEN IN AIR",
+    "min": 0,
+    "perSecond": 0,
+    "start": 20.95,
+    "unit": "%"
+  },
+  "end": "Follow for SIM #025",
+  "music": {
+    "bed": "pad",
+    "bpmFrom": 64,
+    "bpmTo": 132,
+    "minor": [
+      130.81
+    ],
+    "roots": [
+      130.81,
+      103.83,
+      155.56,
+      116.54
+    ],
+    "calmAt": 20.5
+  },
+  "seconds": 25,
+  "sim": 24,
+  "speedUp": 1,
+  "stages": [
+    {
+      "at": 0,
+      "fx": {
+        "danger": 0,
+        "zoom": 0.2,
+        "o2": 1,
+        "flame": 1,
+        "gasp": 0
+      },
+      "label": "5 SECONDS",
+      "parts": [
+        "lungs"
+      ],
+      "text": "You get 5 seconds with zero oxygen in the air. Ready?",
+      "value": 20.95
+    },
+    {
+      "at": 1.0,
+      "snap": true,
+      "fx": {
+        "danger": 0.45,
+        "zoom": 0.4,
+        "o2": 0,
+        "flame": 0,
+        "gasp": 1
+      },
+      "label": "5",
+      "parts": [
+        "lungs"
+      ],
+      "text": "Poof: the 21% of air that was oxygen is gone",
+      "value": 0
+    },
+    {
+      "at": 5,
+      "fx": {
+        "danger": 0.55,
+        "zoom": 0.5,
+        "o2": 0,
+        "flame": 0,
+        "gasp": 1
+      },
+      "label": "4",
+      "parts": [
+        "skull",
+        "brain"
+      ],
+      "text": "Air pressure drops ~21%: like jumping 2 km up. Ears pop.",
+      "value": 0
+    },
+    {
+      "at": 9,
+      "fx": {
+        "danger": 0.7,
+        "zoom": 0.3,
+        "o2": 0,
+        "flame": 0,
+        "gasp": 1
+      },
+      "label": "3",
+      "parts": [
+        "skin"
+      ],
+      "text": "Fire needs 16%+ oxygen: every flame on Earth dies",
+      "value": 0
+    },
+    {
+      "at": 13,
+      "fx": {
+        "danger": 0.85,
+        "zoom": 0.5,
+        "o2": 0,
+        "flame": 0,
+        "gasp": 1
+      },
+      "label": "2",
+      "parts": [
+        "lungs",
+        "blood"
+      ],
+      "text": "Your next breath is empty. Your blood still carries oxygen.",
+      "value": 0
+    },
+    {
+      "at": 17,
+      "fx": {
+        "danger": 1,
+        "zoom": 0.6,
+        "o2": 0,
+        "flame": 0,
+        "gasp": 1
+      },
+      "label": "1",
+      "parts": [
+        "brain"
+      ],
+      "text": "Your brain lasts minutes, not seconds. 5 s won't hurt it.",
+      "value": 0
+    },
+    {
+      "at": 20.5,
+      "snap": true,
+      "fx": {
+        "danger": 0,
+        "zoom": 0.2,
+        "o2": 1,
+        "flame": 1,
+        "gasp": 0
+      },
+      "label": "21% BACK",
+      "parts": [
+        "lungs"
+      ],
+      "text": "Oxygen's back. You live. Now hold your breath 5 s: easy?",
+      "value": 20.95
+    }
+  ],
+  "template": "body",
+  "title": "What if all the oxygen in the air vanished for 5 seconds?",
+  "youtube": {
+    "description": "Oxygen is about 21% of the air you breathe. If it vanished for 5 seconds, air pressure would drop about 21%, like jumping 2 km up a mountain, so your ears pop. Every flame and engine on Earth would die, since fire needs roughly 16% oxygen. Your next breath would be empty, but your blood still carries oxygen and your brain can go minutes, not seconds, before damage. You'd live. Sources: NOAA JetStream, Engineering Toolbox (standard atmosphere), National Park Service, MedlinePlus. #whatif #oxygen #humanbody #science #shorts",
+    "tags": [
+      "what if",
+      "oxygen",
+      "oxygen disappeared",
+      "what if oxygen vanished",
+      "human body",
+      "science",
+      "simulation",
+      "shorts"
+    ],
+    "title": "What if all the oxygen in the air vanished for 5 seconds? #shorts"
+  }
+}
