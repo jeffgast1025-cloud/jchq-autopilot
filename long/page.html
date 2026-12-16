@@ -6,6 +6,8 @@ const TITLE='"Fredoka","Lilita One","Anton",system-ui,sans-serif',MONO='"Space M
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=k=>k*k*(3-2*k);
 let P,W,H,g,C,E=[];
 function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+/* 12-16: '1 HOURS' / '1 SECONDS' (LONG #007 frames) -> singular when the shown value is exactly 1 */
+function one(vs,u){return vs==='1'&&/^[A-Z]{3,}S$/.test(u)&&!/(US|SS)$/.test(u)?u.slice(0,-1):u}
 function fmt(v,d){if(Math.abs(v)<.5/Math.pow(10,d))v=0;return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
 window.setup=(plan)=>{P=plan;W=plan.W;H=plan.H;C=document.createElement('canvas');C.width=W;C.height=H;g=C.getContext('2d');document.body.appendChild(C);
  E=plan.chapters.map(ch=>SimEngine.create(ch.spec,{width:W,height:H,hud:false,fov:ch.fov||0}));return {n:E.length}};
@@ -24,12 +26,12 @@ function hud(seg,lt,noPill){const u=H/720,ch=P.chapters[seg.ch],sp=E[seg.ch].spe
  g.textAlign='left';if(!noPill){g.textBaseline='middle';g.font=`700 ${22*u}px ${TITLE}`;const pill=`CH ${seg.ch+1}  ·  ${ch.label}`;const pw=g.measureText(pill).width+36*u;
  g.fillStyle='rgba(14,18,34,.82)';rr(28*u,26*u,pw,46*u,23*u);g.fill();g.fillStyle='#ffcf3a';g.fillText(pill,46*u,49*u);}
  // counter card (top-right)
- const c=sp.counter,v=E[seg.ch].value(st);if(c&&c.label){const cs=fmt(v,c.decimals)+(c.unit?(c.unit.startsWith('°')?'':' ')+c.unit:'');
+ const c=sp.counter,v=E[seg.ch].value(st);if(c&&c.label){const vs=fmt(v,c.decimals),cs=vs+(c.unit?(c.unit.startsWith('°')?'':' ')+one(vs,c.unit):'');
   g.font=`700 ${40*u}px ${MONO}`;let cw=Math.max(g.measureText(cs).width,170*u);const bw=cw+48*u,bx=W-28*u-bw;
   g.fillStyle='rgba(14,18,34,.82)';rr(bx,22*u,bw,c.alt?124*u:100*u,18*u);g.fill();
   g.font=`700 ${17*u}px ${TITLE}`;g.fillStyle='#9fb3d9';g.fillText(c.label,bx+24*u,46*u);
   g.font=`700 ${40*u}px ${MONO}`;g.fillStyle='#ffcf3a';g.fillText(cs,bx+24*u,84*u);
-  if(c.alt){const av=v*c.alt.factor+(c.alt.offset||0);g.font=`700 ${20*u}px ${MONO}`;g.fillStyle='#e8eefc';g.fillText(fmt(av,c.alt.decimals!=null?c.alt.decimals:c.decimals)+' '+c.alt.unit,bx+24*u,121*u)}}
+  if(c.alt){const av=v*c.alt.factor+(c.alt.offset||0);g.font=`700 ${20*u}px ${MONO}`;g.fillStyle='#e8eefc';g.fillText((t=>t+' '+one(t,c.alt.unit))(fmt(av,c.alt.decimals!=null?c.alt.decimals:c.decimals)),bx+24*u,121*u)}}
  // stage stamp: pops when a new stage starts, holds 2.2 s
  const si=E[seg.ch].stageAt(st);if(si>=0){const s=sp.stages[si];const a=(st-s.at)/seg.rate;if(s.label&&a>=0&&a<2.4&&(a>0.02||si>0||seg.simT0===0)){
   const k=clamp(a/.22,0,1),out=clamp((a-1.9)/.5,0,1),sc=1+.35*(1-ease(k))+.06*Math.sin(clamp(a/.5,0,1)*Math.PI);
@@ -58,7 +60,7 @@ function endCard(seg,lt){const u=H/720;simFrame(seg.ch,seg.simT,.55);vignette();
  g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3*u;g.setLineDash([10*u,8*u]);rr(W*.1,H*.38,W*.38,H*.38,16*u);g.stroke();rr(W*.56,H*.38,W*.34,H*.38,16*u);g.stroke();g.setLineDash([])}
 window.frame=(T)=>{const seg=P.segs.find(s=>T>=s.t0&&T<s.t1)||P.segs[P.segs.length-1];const lt=T-seg.t0;
  if(seg.kind==='sim'){simFrame(seg.ch,seg.simT0+lt*seg.rate,0,camOf(seg,lt));vignette();hud(seg,lt);captions(T);progress(T)}
- else if(seg.kind==='clip'){const pk=1-ease(clamp(lt/.45,0,1));simFrame(seg.ch,seg.simT+lt*1.2,0,{z:1.06+.22*pk+.025*lt,x:0,y:0});vignette();hud({ch:seg.ch,simT0:seg.simT,rate:1.2,stageTimes:[]},lt,true);const f=clamp(lt/.12,0,1);if(f<1&&seg.t0>0.1){/* 12-11: no white flash on frame 1 (LONG #003 frame 0 was washed-out grey) */g.fillStyle=`rgba(255,255,255,${.5*(1-f)})`;g.fillRect(0,0,W,H)}captions(T)}
+ else if(seg.kind==='clip'){const pk=1-ease(clamp(lt/.45,0,1));simFrame(seg.ch,seg.simT+lt*1.2,0,{z:Math.min(1.12,1.03+.08*pk+.012*lt),x:0,y:0})/* 12-16: was 1.28x and cropped a left-side subject (LONG #007 hook: kid's face cut off at the left edge) */;vignette();hud({ch:seg.ch,simT0:seg.simT,rate:1.2,stageTimes:[]},lt,true);const f=clamp(lt/.12,0,1);if(f<1&&seg.t0>0.1){/* 12-11: no white flash on frame 1 (LONG #003 frame 0 was washed-out grey) */g.fillStyle=`rgba(255,255,255,${.5*(1-f)})`;g.fillRect(0,0,W,H)}captions(T)}
  else if(seg.kind==='card')card(seg,lt);
  else if(seg.kind==='title'){titleCard(seg,lt)}
  else if(seg.kind==='end'){endCard(seg,lt);captions(T)}

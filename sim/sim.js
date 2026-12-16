@@ -272,6 +272,40 @@ function create(spec,opt){
   const rul=new THREE.Group();rul.position.set(2.4,0,.6);scene.add(rul);B(.25,6.4,.12,0xffffff,0,2.2,0,rul);for(let k=0;k<14;k++)B(k%2?.25:.5,.05,.14,0x1d2433,-.12,-.9+k*.48,.03,rul);
   const lineR=B(1.6,.08,.16,0xff3b4f,-.6,0,.06,rul),lineG=B(1.6,.1,.18,0xffcf3a,-.6,0,.1,rul);rul.visible=S0.stages.some(x=>x.fx.grow!=null);
   const BASEH=3.45+.62+.55;// launch height: top of the hair at grow 0 (body space)
+  /* 12-16 (LONG #008 no-suit): vacuum kit. fx (0-1): vac = decompression alarm (red pulsing cabin light), hatch = the round window opens to
+     black space (red frame), air = air streams rush out through the hatch, exhale = breath cloud out of the mouth, boil = bubbles fizz off
+     tongue + eyes, frost = skin goes pale blue with ice flecks on the face, swell = body puffs up (up to ~1.35x), out = unconscious (eyes shut,
+     limp slow tumble, arms float up), heart = glowing heart on the chest (fx.slow 0-1 slows the beat), space = outside the station (module
+     hidden, black sky, stars, big Earth below), grab = a suited crewmate floats in from the right and takes his arm. */
+  const VX={};{const pm=new THREE.MeshBasicMaterial({color:0xeaf6ff,transparent:true,opacity:0,depthWrite:false});VX.air=[];for(let k=0;k<46;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(.5+rnd()*.9,.07,.07),pm);scene.add(m);VX.air.push({m,ph:rnd(),y:-3+rnd()*7,z:-4+rnd()*8,x:-14+rnd()*28})}VX.pm=pm;
+   const cm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false});VX.puff=[];for(let k=0;k<9;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),cm.clone());head.add(m);VX.puff.push({m,ph:k/9})}VX.cm=cm;
+   const bm=new THREE.MeshBasicMaterial({color:0xdff6ff,transparent:true,opacity:0,depthTest:false});VX.bub=[];for(let k=0;k<16;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.05+.04*(k%3),8,6),bm);m.renderOrder=7;head.add(m);VX.bub.push({m,ph:rnd(),o:k<8?[(k%4-1.5)*.08,-.28,.6]:[(k%2?-1:1)*.25,.08,.6]})}VX.bm=bm;
+   const fm=new THREE.MeshBasicMaterial({color:0xf4fbff,transparent:true,opacity:0});VX.ice=[];for(let k=0;k<14;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(.06+rnd()*.08,.06+rnd()*.08,.02),fm);m.position.set(-.48+rnd()*.96,-.45+rnd()*.95,.565);head.add(m);VX.ice.push(m)}VX.fm=fm;
+   const hm=new THREE.MeshBasicMaterial({color:0xff2a4a,transparent:true,opacity:0,depthTest:false});VX.heart=new THREE.Group();VX.heart.position.set(-.25,2.25,.42);body.add(VX.heart);
+   [[-.13,.08],[.13,.08]].forEach(([x,y])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),hm);m.position.set(x,y,0);m.renderOrder=8;VX.heart.add(m)});const hb=new THREE.Mesh(new THREE.BoxGeometry(.3,.3,.2),hm);hb.rotation.z=Math.PI/4;hb.position.y=-.1;hb.renderOrder=8;VX.heart.add(hb);VX.hm=hm;
+   const sg=[];for(let k=0;k<500;k++)sg.push(new THREE.Vector3((rnd()-.5)*400,(rnd()-.2)*260,-120-rnd()*60));VX.stars=new THREE.Points(new THREE.BufferGeometry().setFromPoints(sg),new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false}));scene.add(VX.stars);
+   const ec=document.createElement('canvas');ec.width=1024;ec.height=512;const eq=ec.getContext('2d');eq.fillStyle='#1d64c4';eq.fillRect(0,0,1024,512);eq.fillStyle='#3f9a4c';for(let k=0;k<14;k++){eq.beginPath();eq.ellipse(rnd()*1024,60+rnd()*392,30+rnd()*110,14+rnd()*50,rnd()*3,0,6.3);eq.fill()}
+   eq.fillStyle='rgba(255,255,255,.8)';for(let k=0;k<110;k++){eq.beginPath();eq.ellipse(rnd()*1024,rnd()*512,8+rnd()*50,3+rnd()*10,rnd()*.6,0,6.3);eq.fill()}
+   VX.earth=new THREE.Mesh(new THREE.SphereGeometry(60,64,40),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(ec)}));VX.earth.position.set(-35,-80,-80);scene.add(VX.earth);
+   VX.halo=new THREE.Mesh(new THREE.SphereGeometry(62.5,64,40),new THREE.MeshBasicMaterial({color:0x6fc0ff,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,side:THREE.BackSide,depthWrite:false}));VX.earth.add(VX.halo);
+   // the rescuer: white suit, backpack, gold visor, one arm reaching out
+   const cr=new THREE.Group();scene.add(cr);VX.crew=cr;const W_=0xf4f6f8;B(1.7,1.9,1.0,W_,0,2.0,0,cr);B(1.5,1.6,.7,0xd9dde3,0,2.1,-.8,cr);const hel=new THREE.Mesh(new THREE.SphereGeometry(.85,20,16),L(W_));hel.position.y=3.6;cr.add(hel);
+   const vis=new THREE.Mesh(new THREE.SphereGeometry(.62,20,16,0,Math.PI*2,0,Math.PI*.55),new THREE.MeshLambertMaterial({color:0xffb52e,emissive:0x5a3200}));vis.rotation.x=Math.PI/2;vis.position.set(0,3.55,.38);cr.add(vis);
+   B(.5,.3,.3,0xd63a3a,-.5,2.6,.52,cr);B(.3,.3,.3,0x2f6fe0,.4,2.6,.52,cr);[-1,1].forEach(s=>{B(.7,1.5,.7,W_,s*.45,.55,0,cr);B(.8,.4,1.0,0xcfd4da,s*.45,-.3,.15,cr)});
+   VX.reach=new THREE.Group();VX.reach.position.set(-.95,2.7,0);cr.add(VX.reach);B(.55,1.6,.55,W_,0,-.7,0,VX.reach);B(.6,.5,.6,0xcfd4da,0,-1.6,0,VX.reach);B(.55,1.5,.55,W_,1.0,2.0,0,cr);cr.visible=false}
+  const vacFx=(t,f)=>{const vc=f('vac'),ht=f('hatch'),ai=f('air'),eh=f('exhale'),bo=f('boil'),fr=f('frost'),sw=f('swell'),ou=f('out'),he=f('heart'),sl=f('slow'),sp=f('space'),gb=f('grab');
+   const red=vc*(.55+.45*Math.max(0,Math.sin(t*6)));if(red>0){lamps.forEach(l=>l.material.color.setRGB(1,.95-.8*red,.9-.8*red));hemi.color.setRGB(1,1-.5*red,1-.55*red);scene.background.setRGB(.87-.2*red,.9-.62*red,.93-.65*red)}
+   if(ht>0){const q=wq;q.fillStyle=`rgba(1,3,10,${ht})`;q.fillRect(0,0,512,512);q.fillStyle=`rgba(255,255,255,${ht})`;stars.forEach(([x,y,b])=>q.fillRect(x,y*2.2,2,2));wTex.needsUpdate=true;frame.material.color.setRGB(.6+.4*ht,.65-.45*ht,.72-.5*ht)}else frame.material.color.set(0x9aa6b8);
+   VX.pm.opacity=ai*.85;VX.air.forEach(o=>{const k=(t*.9+o.ph)%1;o.m.visible=ai>0;o.m.position.set(o.x*(1-k),.9+(o.y-.9)*(1-k),-5.4+(o.z+5.4)*(1-k));o.m.lookAt(0,.9,-5.6);o.m.rotateY(Math.PI/2)});
+   [VX.bm,VX.fm,VX.hm,VX.pm].forEach(m=>{m.transparent=true;m.depthWrite=false});VX.puff.forEach(o=>{o.m.material.transparent=true;o.m.material.depthWrite=false;const k=(t*.8+o.ph)%1;o.m.visible=eh>0;o.m.position.set(Math.sin(o.ph*20)*.3*k,-.3+.25*k,.7+1.6*k);o.m.scale.setScalar(.5+2.2*k);o.m.material.opacity=eh*.55*(1-k)});
+   VX.bm.opacity=bo;VX.bub.forEach(o=>{const k=(t*1.6+o.ph)%1;o.m.visible=bo>0;o.m.position.set(o.o[0]+Math.sin(o.ph*30)*.25*k,o.o[1]+.35*k,o.o[2]+.25*k);o.m.scale.setScalar(.6+k)});
+   if(fr>0){skull.material.color.lerp(new THREE.Color(0xa9d2ff),fr*.55);neck.material.color.copy(skull.material.color)}else neck.material.color.setHex(SK);VX.fm.opacity=fr*.95;
+   body.scale.set(1+.45*sw,1+.08*sw,1+.5*sw);if(sw>0){head.scale.x*=1+.18*sw;head.scale.z*=1+.18*sw;mouth.scale.x*=1+.5*sw}
+   if(ou>0){eyeW.forEach(e=>e.scale.y=Math.min(e.scale.y,1-.85*ou));pup.forEach(p=>p.visible=p.visible&&ou<.5);la.rotation.z-=1.6*ou;ra.rotation.z+=1.6*ou;ast.rotation.z+=ou*(.22*Math.sin(t*.35));ast.rotation.x+=ou*.12*Math.sin(t*.27);brow.forEach(b=>b.rotation.z=0)}
+   const bpm=1.4*(1-.75*sl),beat=Math.pow(Math.max(0,Math.sin(t*bpm*Math.PI*2)),8);VX.hm.opacity=he*.95;VX.heart.visible=he>0;VX.heart.scale.setScalar(.9+.35*beat);
+   mod.visible=sp<.5;VX.stars.visible=sp>=.5;VX.earth.visible=sp>=.5;tread.visible=tread.visible&&sp<.5;rul.visible=rul.visible&&sp<.5;if(sp>=.5){scene.background.setRGB(.004,.01,.03);hemi.intensity=.75;hemi.color.setRGB(1,1,1);sun.intensity=.9;VX.earth.rotation.y=t*.03}
+   VX.crew.visible=gb>0;if(gb>0){const k=ease3(gb);VX.crew.position.set(ast.position.x+2.6+10*(1-k),ast.position.y-.3+1.2*(1-k),ast.position.z-.6);VX.crew.rotation.set(0,-.5,.08*Math.sin(t*.6));VX.reach.rotation.z=-1.25*k;if(gb>.9){la.rotation.z=Math.min(la.rotation.z,0);ra.rotation.z=1.2}}};
+  const ease3=k=>k*k*(3-2*k);
   const CW=0xffffff,CN=new THREE.Color(0x8fb4ff);
   update=t=>{const f=k=>clamp(fxAt(t,k,0),0,1),gr=f('grow'),pf=f('puffy'),th=f('thin'),xa=f('xray'),bn=f('bone'),ey=f('eyes'),ex=f('exercise'),sl=f('sleep'),nt=f('night'),tw=f('twin'),dn=f('dna'),gv=f('gravity'),sk=f('sick');
    const orbit=(t*(.35+1.6*fxAt(t,'orbit',0)))%1,nightW=Math.max(nt,clamp(Math.sin(orbit*Math.PI*2)*2-1.2,0,1)*fxAt(t,'orbit',0));drawWin(t,nightW);
@@ -300,9 +334,10 @@ function create(spec,opt){
    water.position.set(3.4+Math.sin(t*.5)*.6,2.6*fl-4.8*gv+.3*Math.sin(t*.8),1.4);water.scale.set(1+.12*Math.sin(t*5)*fl,1-.12*Math.sin(t*5)*fl,1);water.visible=gv<.98;
    // ruler lines
    if(rul.visible){rul.position.y=ast.position.y;lineR.position.y=BASEH;lineG.position.y=head.position.y+.62+.55}
+   vacFx(t,f);
    // cameras
    const z=fxAt(t,'zoom',0),hp=new THREE.Vector3();head.getWorldPosition(hp);
-   if(S0.view==='head'){cam.fov=34;cam.updateProjectionMatrix();cam.position.set(hp.x+.7+Math.sin(t*.3)*.3,hp.y+.1,hp.z+4.2-z);cam.lookAt(hp.x+.1,hp.y-.35,hp.z)}
+   if(S0.view==='head'){cam.fov=34;cam.updateProjectionMatrix();cam.position.set(hp.x+.7+Math.sin(t*.3)*.3,hp.y+.1,hp.z+4.2-z+2.0*fxAt(t,'swell',0));cam.lookAt(hp.x+.1,hp.y-.35,hp.z)}
    else if(S0.view==='window'){cam.fov=46;cam.updateProjectionMatrix();cam.position.set(-1.2+Math.sin(t*.2)*.4,2.4,11.2-z);cam.lookAt(1.0,1.1,-5.5)}
    else if(S0.view==='side'){cam.fov=44;cam.updateProjectionMatrix();cam.position.set(-1.6+Math.sin(t*.25)*.6,1.8,10.5-z*2);cam.lookAt(-1.6,1.4,0)}
    else{const tx=ex>.5?-5.2:(tw>.05?3.2:dn>.05?-2.4:.8);cam.fov=46;cam.updateProjectionMatrix();cam.position.set(tx+2.6+Math.sin(t*.22)*1.0,(ex>.5?.2:2.6-2.6*gv),(tw>.05?14:10)-z*2);cam.lookAt(tx,(ex>.5?-1.9:tw>.05?.2:1.5-3.6*gv),0)}};

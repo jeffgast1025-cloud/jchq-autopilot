@@ -1,0 +1,1219 @@
+{
+ "long": 8,
+ "title": "No Spacesuit in Space: Second 1 to Minute 3",
+ "music": {
+  "roots": [
+   130.81,
+   103.83,
+   155.56,
+   116.54
+  ],
+  "minor": [
+   130.81,
+   103.83
+  ],
+  "chord": 3.0,
+  "tick": true
+ },
+ "hook": [
+  {
+   "text": "You'd black out in fourteen seconds, but live ninety if someone grabs you.",
+   "clip": [
+    4,
+    0
+   ]
+  }
+ ],
+ "chapters": [
+  {
+   "label": "SECOND 0",
+   "title": "The hatch blows",
+   "sim": {
+    "template": "cabin",
+    "counter": {
+     "label": "SECONDS WITHOUT A SUIT",
+     "unit": "SECONDS",
+     "start": 0,
+     "decimals": 0
+    }
+   },
+   "lines": [
+    {
+     "text": "You're floating in the airlock, no suit on, just a T-shirt. Everything is normal. Then the outer hatch fails.",
+     "stage": {
+      "label": "AIRLOCK",
+      "value": 0,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 0,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "Alarms. Red light. And every bit of air in the room rushes out through that hole, straight into space.",
+     "stage": {
+      "label": "HATCH OPEN",
+      "value": 0,
+      "fx": {
+       "vac": 1,
+       "hatch": 1,
+       "air": 1,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 0,
+       "grab": 0
+      },
+      "snap": true
+     },
+     "emph": true
+    },
+    {
+     "text": "Your ears pop hard. Your shirt flaps toward the hatch. Within moments, the pressure around you drops to almost nothing.",
+     "stage": {
+      "label": "NO AIR",
+      "value": 0,
+      "fx": {
+       "vac": 1,
+       "hatch": 1,
+       "air": 1,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 0,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "And here's the first surprise. You don't explode. Your eyes don't burst. Your skin is tougher than the movies think.",
+     "stage": {
+      "label": "NO EXPLOSION",
+      "value": 0,
+      "fx": {
+       "vac": 1,
+       "hatch": 1,
+       "air": 0.4,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 0,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "But a clock just started. From this second on, you have a few seconds to act, and then a few more to be saved.",
+     "stage": {
+      "label": "CLOCK STARTS",
+      "value": 0,
+      "fx": {
+       "vac": 1,
+       "hatch": 1,
+       "air": 0.2,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 0,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "Here's exactly how the next three minutes play out, second by second."
+    }
+   ]
+  },
+  {
+   "label": "SECOND 1",
+   "title": "Breathe out!",
+   "sim": {
+    "template": "cabin",
+    "counter": {
+     "label": "SECONDS WITHOUT A SUIT",
+     "unit": "SECONDS",
+     "start": 0,
+     "decimals": 0
+    },
+    "view": "head"
+   },
+   "lines": [
+    {
+     "text": "Second one. Your first instinct is to hold your breath. That's the one thing that can kill you right away.",
+     "stage": {
+      "label": "SECOND 1",
+      "value": 1,
+      "fx": {
+       "vac": 1,
+       "hatch": 1,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 0,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "The air trapped in your lungs is still at room pressure. Outside, there's nothing pushing back. So that air expands.",
+     "stage": {
+      "label": "AIR EXPANDS",
+      "value": 1,
+      "fx": {
+       "vac": 1,
+       "hatch": 1,
+       "air": 0,
+       "exhale": 0.3,
+       "boil": 0,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 0,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "Hold it in, and it tears your lung tissue from the inside. So you do the strange thing. You breathe out. All of it.",
+     "stage": {
+      "label": "BREATHE OUT!",
+      "value": 2,
+      "fx": {
+       "vac": 1,
+       "hatch": 1,
+       "air": 0,
+       "exhale": 1,
+       "boil": 0,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 0,
+       "grab": 0
+      },
+      "snap": true
+     },
+     "emph": true
+    },
+    {
+     "text": "Exhaling feels completely wrong. But empty lungs have nothing inside them to tear apart."
+    },
+    {
+     "text": "A cloud of breath leaves your mouth and is gone. Your lungs are empty, and there's nothing out there to breathe back in.",
+     "stage": {
+      "label": "EMPTY LUNGS",
+      "value": 3,
+      "fx": {
+       "vac": 1,
+       "hatch": 1,
+       "air": 0,
+       "exhale": 0.5,
+       "boil": 0,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 0,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "That's the real problem. Not the cold. Not the pressure. Oxygen. Your brain is now running on what's left in your blood.",
+     "stage": {
+      "label": "NO OXYGEN",
+      "value": 4,
+      "fx": {
+       "vac": 1,
+       "hatch": 1,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 0,
+       "grab": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "label": "SECOND 5",
+   "title": "Your spit boils",
+   "sim": {
+    "template": "cabin",
+    "counter": {
+     "label": "SECONDS WITHOUT A SUIT",
+     "unit": "SECONDS",
+     "start": 0,
+     "decimals": 0
+    },
+    "view": "head"
+   },
+   "lines": [
+    {
+     "text": "Second five. Something fizzes on your tongue. Your spit is boiling, and it isn't hot at all.",
+     "stage": {
+      "label": "SPIT BOILS",
+      "value": 5,
+      "fx": {
+       "vac": 1,
+       "hatch": 1,
+       "air": 0,
+       "exhale": 0,
+       "boil": 1,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 0,
+       "grab": 0
+      },
+      "snap": true
+     }
+    },
+    {
+     "text": "Water boils when the pressure is low enough. About nineteen kilometres up, it's so low that water boils at thirty seven degrees.",
+     "stage": {
+      "label": "37 \u00b0C BOILS",
+      "value": 6,
+      "fx": {
+       "vac": 1,
+       "hatch": 1,
+       "air": 0,
+       "exhale": 0,
+       "boil": 1,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 0,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "That's your body temperature. So the wet parts of you, your spit, your tears, the lining of your lungs, start boiling away.",
+     "stage": {
+      "label": "TEARS BOIL",
+      "value": 7,
+      "fx": {
+       "vac": 1,
+       "hatch": 1,
+       "air": 0,
+       "exhale": 0,
+       "boil": 1,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 0,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "Your eyes sting as the tears fizz off them, and your mouth goes bone dry."
+    },
+    {
+     "text": "Your blood doesn't boil, though. It's sealed inside your veins, and they keep it under pressure.",
+     "stage": {
+      "label": "BLOOD IS SAFE",
+      "value": 8,
+      "fx": {
+       "vac": 1,
+       "hatch": 1,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0.6,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 1,
+       "slow": 0,
+       "space": 0,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "Stick around, because in chapter eight, someone comes for you. And how fast they get there decides everything.",
+     "stage": {
+      "label": "STAY FOR CH 8",
+      "value": 9,
+      "fx": {
+       "vac": 1,
+       "hatch": 1,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0.6,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 1,
+       "slow": 0,
+       "space": 0,
+       "grab": 0
+      }
+     },
+     "emph": true
+    }
+   ]
+  },
+  {
+   "label": "SECOND 10",
+   "title": "You start to swell",
+   "sim": {
+    "template": "cabin",
+    "counter": {
+     "label": "SECONDS WITHOUT A SUIT",
+     "unit": "SECONDS",
+     "start": 0,
+     "decimals": 0
+    }
+   },
+   "lines": [
+    {
+     "text": "Second ten. The air has dragged you out through the hatch. Now it's just you, the Earth, and nothing at all.",
+     "stage": {
+      "label": "OUTSIDE",
+      "value": 10,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 1,
+       "grab": 0
+      },
+      "snap": true
+     }
+    },
+    {
+     "text": "Around now, the water in your soft tissue starts turning into gas. And you start to swell.",
+     "stage": {
+      "label": "SWELLING",
+      "value": 10,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 0.5,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 1,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "Without a suit to squeeze you, your body can puff up to about twice its normal size.",
+     "stage": {
+      "label": "2X SIZE",
+      "value": 11,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 1,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 1,
+       "grab": 0
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "From the outside you'd look like a balloon person, blocky and stretched, but still in one piece."
+    },
+    {
+     "text": "It sounds fatal, but your skin holds you together. A pilot named Joe Kittinger saw this happen to one hand during a record balloon jump in 1960.",
+     "stage": {
+      "label": "KITTINGER 1960",
+      "value": 12,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 1,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 1,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "His glove had failed above a hundred thousand feet. The hand swelled to twice its size, then went back to normal about three hours after he landed.",
+     "stage": {
+      "label": "HAND 2X",
+      "value": 13,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 1,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 1,
+       "grab": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "label": "SECOND 14",
+   "title": "Lights out",
+   "sim": {
+    "template": "cabin",
+    "counter": {
+     "label": "SECONDS WITHOUT A SUIT",
+     "unit": "SECONDS",
+     "start": 0,
+     "decimals": 0
+    },
+    "view": "head"
+   },
+   "lines": [
+    {
+     "text": "Second fourteen. Your vision greys out. Your brain has used up the oxygen it had. Lights out.",
+     "stage": {
+      "label": "LIGHTS OUT",
+      "value": 14,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0.4,
+       "frost": 0,
+       "swell": 1,
+       "out": 1,
+       "heart": 0,
+       "slow": 0,
+       "space": 1,
+       "grab": 0
+      },
+      "snap": true
+     },
+     "emph": true
+    },
+    {
+     "text": "We know this timing because it happened to a real person. In the nineteen sixties, a NASA test subject in Houston was sitting in a vacuum chamber when his suit leaked.",
+     "stage": {
+      "label": "HOUSTON TEST",
+      "value": 14,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0.4,
+       "frost": 0,
+       "swell": 1,
+       "out": 1,
+       "heart": 0,
+       "slow": 0,
+       "space": 1,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "The pressure around him dropped to what you'd feel at about a hundred twenty thousand feet. He passed out in about fourteen seconds.",
+     "stage": {
+      "label": "120,000 FT",
+      "value": 14,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0.6,
+       "frost": 0,
+       "swell": 1,
+       "out": 1,
+       "heart": 0,
+       "slow": 0,
+       "space": 1,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "His last memory? The spit on his tongue starting to boil.",
+     "stage": {
+      "label": "LAST MEMORY",
+      "value": 14,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 1,
+       "frost": 0,
+       "swell": 1,
+       "out": 1,
+       "heart": 0,
+       "slow": 0,
+       "space": 1,
+       "grab": 0
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "The team pumped the air back in fast, and he woke up. He couldn't taste anything for four days. Other than that, he was fine.",
+     "stage": {
+      "label": "HE LIVED",
+      "value": 15,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 1,
+       "out": 1,
+       "heart": 0,
+       "slow": 0,
+       "space": 1,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "Out here, nobody is pumping air back in yet. You're floating, swollen, and completely unconscious."
+    }
+   ]
+  },
+  {
+   "label": "SECOND 30",
+   "title": "Your heart slows",
+   "sim": {
+    "template": "cabin",
+    "counter": {
+     "label": "SECONDS WITHOUT A SUIT",
+     "unit": "SECONDS",
+     "start": 0,
+     "decimals": 0
+    },
+    "view": "side"
+   },
+   "lines": [
+    {
+     "text": "Second thirty. You're out cold, but your body is still fighting. Your heart is still beating.",
+     "stage": {
+      "label": "SECOND 30",
+      "value": 30,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 1,
+       "out": 1,
+       "heart": 1,
+       "slow": 0,
+       "space": 1,
+       "grab": 0
+      },
+      "snap": true
+     }
+    },
+    {
+     "text": "Not for long. Somewhere between thirty seconds and a minute, your heart rate drops and your blood pressure falls.",
+     "stage": {
+      "label": "HEART SLOWS",
+      "value": 40,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 1,
+       "out": 1,
+       "heart": 1,
+       "slow": 0.6,
+       "space": 1,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "Remember the bubbles? Gas is now forming in your big veins too, and those bubbles start to block the flow.",
+     "stage": {
+      "label": "BUBBLES",
+      "value": 50,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0.5,
+       "frost": 0,
+       "swell": 1,
+       "out": 1,
+       "heart": 1,
+       "slow": 0.8,
+       "space": 1,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "At around one minute, your circulation effectively stops. Your blood isn't really moving anymore.",
+     "stage": {
+      "label": "1 MINUTE",
+      "value": 60,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 1,
+       "out": 1,
+       "heart": 1,
+       "slow": 1,
+       "space": 1,
+       "grab": 0
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "But here's the thing nobody expects. You are still not dead. Your body is waiting. It just needs someone to bring the air back.",
+     "stage": {
+      "label": "NOT DEAD YET",
+      "value": 60,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 1,
+       "out": 1,
+       "heart": 0.6,
+       "slow": 1,
+       "space": 1,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "Every second now is borrowed. The only question is whether anyone is coming."
+    }
+   ]
+  },
+  {
+   "label": "SECOND 60",
+   "title": "Do you freeze?",
+   "sim": {
+    "template": "cabin",
+    "counter": {
+     "label": "SECONDS WITHOUT A SUIT",
+     "unit": "SECONDS",
+     "start": 0,
+     "decimals": 0
+    },
+    "view": "head"
+   },
+   "lines": [
+    {
+     "text": "Second sixty. So why didn't you freeze? Space is cold, right? Movies show people turning to ice in a second.",
+     "stage": {
+      "label": "FREEZE?",
+      "value": 60,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0.2,
+       "swell": 1,
+       "out": 1,
+       "heart": 0,
+       "slow": 0,
+       "space": 1,
+       "grab": 0
+      },
+      "snap": true
+     }
+    },
+    {
+     "text": "That's not how it works. Cold needs something to carry your heat away, and out here there's almost nothing to do that.",
+     "stage": {
+      "label": "NO INSTANT ICE",
+      "value": 62,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0.3,
+       "swell": 1,
+       "out": 1,
+       "heart": 0,
+       "slow": 0,
+       "space": 1,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "What does get cold is the wet stuff. As your spit and breath boil away, they pull heat with them. Your mouth and nose cool close to freezing.",
+     "stage": {
+      "label": "NEAR FREEZING",
+      "value": 65,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 1,
+       "swell": 1,
+       "out": 1,
+       "heart": 0,
+       "slow": 0,
+       "space": 1,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "And the sunlight? With no air to filter it, it can burn your skin. But that's the least of your worries."
+    },
+    {
+     "text": "In vacuum tests on dogs in the nineteen sixties, their tongues were often coated in ice.",
+     "stage": {
+      "label": "ICE TONGUE",
+      "value": 70,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0.4,
+       "frost": 1,
+       "swell": 1,
+       "out": 1,
+       "heart": 0,
+       "slow": 0,
+       "space": 1,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "So you look strange right now. Puffed up, frosted around the mouth, out cold. And the clock is still running.",
+     "stage": {
+      "label": "STILL TICKING",
+      "value": 75,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 1,
+       "swell": 1,
+       "out": 1,
+       "heart": 0,
+       "slow": 0,
+       "space": 1,
+       "grab": 0
+      }
+     },
+     "emph": true
+    }
+   ]
+  },
+  {
+   "label": "SECOND 90",
+   "title": "Someone grabs you",
+   "sim": {
+    "template": "cabin",
+    "counter": {
+     "label": "SECONDS WITHOUT A SUIT",
+     "unit": "SECONDS",
+     "start": 0,
+     "decimals": 0
+    }
+   },
+   "lines": [
+    {
+     "text": "Second ninety. A suited crewmate pushes off the station and grabs your arm.",
+     "stage": {
+      "label": "GRABBED!",
+      "value": 90,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 1,
+       "swell": 1,
+       "out": 1,
+       "heart": 0,
+       "slow": 0,
+       "space": 1,
+       "grab": 1
+      },
+      "snap": true
+     },
+     "emph": true
+    },
+    {
+     "text": "This is the moment from chapter three. If they get you into air within about sixty to ninety seconds, you will very likely recover.",
+     "stage": {
+      "label": "60-90 SEC",
+      "value": 90,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 1,
+       "swell": 1,
+       "out": 1,
+       "heart": 0,
+       "slow": 0,
+       "space": 1,
+       "grab": 1
+      }
+     }
+    },
+    {
+     "text": "Your crewmate hauls you back through the hatch, slams it shut, and the room floods with air."
+    },
+    {
+     "text": "Even a quarter of normal air pressure is enough to start bringing you back.",
+     "stage": {
+      "label": "1/4 PRESSURE",
+      "value": 90,
+      "fx": {
+       "vac": 0.4,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0.6,
+       "swell": 0.6,
+       "out": 1,
+       "heart": 0,
+       "slow": 0,
+       "space": 0,
+       "grab": 1
+      },
+      "snap": true
+     }
+    },
+    {
+     "text": "We know because of tests on dogs in Texas in 1965. Every dog exposed to near vacuum for up to ninety seconds survived.",
+     "stage": {
+      "label": "ALL SURVIVED",
+      "value": 90,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0.3,
+       "swell": 0.3,
+       "out": 0.6,
+       "heart": 0,
+       "slow": 0,
+       "space": 0,
+       "grab": 1
+      }
+     }
+    },
+    {
+     "text": "Within about fifteen minutes, they were walking again. But dogs left out for two minutes or more often didn't make it.",
+     "stage": {
+      "label": "2 MIN = DANGER",
+      "value": 120,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 0,
+       "grab": 1
+      }
+     },
+     "emph": true
+    }
+   ]
+  },
+  {
+   "label": "MINUTE 3",
+   "title": "The hard limit",
+   "sim": {
+    "template": "cabin",
+    "counter": {
+     "label": "SECONDS WITHOUT A SUIT",
+     "unit": "SECONDS",
+     "start": 0,
+     "decimals": 0,
+     "alt": {
+      "unit": "MINUTES",
+      "factor": 0.016667,
+      "decimals": 1
+     }
+    },
+    "view": "window"
+   },
+   "lines": [
+    {
+     "text": "So what's the absolute limit? NASA tests on chimpanzees found some survived up to three and a half minutes in near vacuum.",
+     "stage": {
+      "label": "3.5 MINUTES",
+      "value": 210,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 1,
+       "slow": 0.3,
+       "space": 0,
+       "grab": 0
+      },
+      "snap": true
+     }
+    },
+    {
+     "text": "Past that, the odds collapse. Somewhere between two and four minutes, death becomes unavoidable.",
+     "stage": {
+      "label": "2-4 MIN",
+      "value": 240,
+      "fx": {
+       "vac": 0.5,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 1,
+       "slow": 0.9,
+       "space": 0,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "Only three people have ever died in space. The crew of Soyuz eleven, in 1971, about eighty miles up.",
+     "stage": {
+      "label": "SOYUZ 11",
+      "value": 240,
+      "fx": {
+       "vac": 1,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 0.5,
+       "slow": 1,
+       "space": 0,
+       "grab": 0
+      }
+     },
+     "emph": true
+    },
+    {
+     "text": "A valve opened on the way home, and their cabin lost its air in less than two minutes. They had no suits on.",
+     "stage": {
+      "label": "NO SUITS",
+      "value": 240,
+      "fx": {
+       "vac": 1,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 0,
+       "grab": 0
+      }
+     }
+    },
+    {
+     "text": "You've just seen the whole timeline. In real life, a suit is what stops any of this from ever starting."
+    },
+    {
+     "text": "So here's what to remember. Breathe out. You get about fourteen seconds awake. And if someone grabs you inside ninety seconds, you get to go home.",
+     "stage": {
+      "label": "14 + 90",
+      "value": 90,
+      "fx": {
+       "vac": 0,
+       "hatch": 0,
+       "air": 0,
+       "exhale": 0,
+       "boil": 0,
+       "frost": 0,
+       "swell": 0,
+       "out": 0,
+       "heart": 0,
+       "slow": 0,
+       "space": 0,
+       "grab": 0
+      },
+      "snap": true
+     },
+     "emph": true
+    }
+   ]
+  }
+ ],
+ "stills": [
+  [
+   "calm",
+   1,
+   1.0
+  ],
+  [
+   "frost",
+   6,
+   14.0
+  ],
+  [
+   "grab",
+   7,
+   2.0
+  ],
+  [
+   "swell",
+   3,
+   10.0
+  ],
+  [
+   "out",
+   4,
+   3.0
+  ]
+ ],
+ "sources": [
+  "Scientific American, Survival in Space Unprotected Is Possible--Briefly: unconscious in under 15 s, circulation effectively stops after about a minute; 1960s Houston chamber accident: out in 12-15 s, last memory saliva boiling, loss of taste 4 days; holding your breath tears lung tissue; skin prevents bursting, eyes don't explode; dogs (Brooks AFB 1965) up to 90 s all survived, tongues coated in ice, walked after 10-15 min, 2+ min often died; chimpanzees survived up to 3.5 min https://scientificamerican.com/article/survival-in-space-unprotected-possible",
+  "Aerospaceweb, Human Exposure to the Vacuum of Space: conscious 10-15 s; swelling and the bends begin ~10 s; body may swell to twice its normal volume; heart slows and blood pressure drops over 30-60 s; recompression to at least 0.25 atm within 60-90 s -> recovery likely; death unavoidable after 2-4 min; mouth and nose cool to near freezing; Kittinger 1960 hand swelled to twice normal size above 100,000 ft, normal ~3 h after landing https://aerospaceweb.org/question/atmosphere/q0291.shtml",
+  "Wikipedia, Armstrong limit: about 18-19 km (63,000 ft), 6.3 kPa, water boils at 37 C (body temperature); saliva, tears and lung lining boil, blood in the vessels does not https://en.wikipedia.org/wiki/Armstrong_limit",
+  "Guinness World Records, Highest equivalent altitude exposure survived: NASA test subject, Houston vacuum chamber, 120,000 ft equivalent, recalled saliva boiling off his tongue https://www.guinnessworldrecords.com/world-records/447311-highest-equivalent-altitude-exposure-survived",
+  "Discover, Only Three People Have Died in Space: Soyuz 11 crew (1971), separation about 80 miles up, cabin lost its air in just under two minutes https://www.discovermagazine.com/only-three-people-have-died-in-space-226",
+  "NASA, 50 Years Ago: Remembering the Crew of Soyuz 11: a pressure equalization valve jarred open, crew not wearing pressure suits https://www.nasa.gov/feature/50-years-ago-remembering-the-crew-of-soyuz-11"
+ ],
+ "youtube": {
+  "title": "No Spacesuit in Space: Second 1 to Minute 3",
+  "tags": [
+   "no spacesuit",
+   "space without a suit",
+   "what happens in a vacuum",
+   "vacuum",
+   "space",
+   "human body",
+   "science",
+   "simulation",
+   "what if sim"
+  ]
+ }
+}
