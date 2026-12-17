@@ -60,6 +60,21 @@ while tick < seconds:
     add(tick, 0.03, lambda x: 0.12 * math.sin(2 * math.pi * 2200 * x) * math.exp(-x * 120))
     tick += max(0.08, 0.5 * (1 - min(1, tick / seconds)) + 0.08)
 add(seconds, 1.2, lambda x: 0.6 * math.sin(2 * math.pi * 55 * x) * math.exp(-x * 3) + (rnd.random() * 2 - 1) * 0.3 * math.exp(-x * 6))
+# 12-17: fx.impact (scale) rising to >=1 = the hit: deep 2.6 s boom (falling sub sine + rumble noise) + a rising whoosh in the 0.6 s before it
+_pi = 0.0
+for st in norm.get("stages", []):
+    iv = (st.get("fx") or {}).get("impact")
+    if iv is None: continue
+    iv = float(iv)
+    if _pi < 1 <= iv:
+        t0 = float(st.get("at", 0))
+        add(max(0, t0 - 0.6), 0.6, lambda x: (rnd.random() * 2 - 1) * 0.25 * (x / 0.6) ** 2)
+        _rl = [0.0]
+        def _boom(x, _rl=_rl):
+            _rl[0] += 0.08 * ((rnd.random() * 2 - 1) - _rl[0])
+            return (0.85 * math.sin(2 * math.pi * (38 + 60 * math.exp(-x * 6)) * x) + 2.2 * _rl[0]) * math.exp(-x * 1.6) * min(1, x * 200)
+        add(t0, 2.6, _boom)
+    _pi = iv
 # 12-16: fx.gasp rising past 0.5 = the kid's sharp inhale (breathy noise swell, ~0.35 s) on that stage's snap
 _pg = 0.0
 for st in norm.get("stages", []):

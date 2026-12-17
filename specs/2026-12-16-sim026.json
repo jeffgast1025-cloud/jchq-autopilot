@@ -1,0 +1,130 @@
+{
+ "beats": [],
+ "counter": {
+  "alt": {
+   "factor": 0.6214,
+   "unit": "MI"
+  },
+  "decimals": 0,
+  "label": "APOPHIS DISTANCE",
+  "min": 0,
+  "perSecond": 0,
+  "start": 32000,
+  "unit": "KM"
+ },
+ "end": "Follow for SIM #027",
+ "hook": "date-stake: 'Apr 13, 2029 ... 32,000 km from you' with the counter on 32,000 KM in frame 1",
+ "music": {
+  "bed": "pulse",
+  "bpm": 118,
+  "minor": [
+   174.61
+  ],
+  "roots": [
+   146.83,
+   116.54,
+   174.61,
+   130.81
+  ]
+ },
+ "ref": 384400,
+ "seconds": 28,
+ "setting": "city",
+ "sim": 26,
+ "speedUp": 1,
+ "stages": [
+  {
+   "at": 0,
+   "fx": {
+    "danger": 0,
+    "impact": 0
+   },
+   "label": "FRI APR 13, 2029",
+   "text": "Apr 13, 2029: a 340 m asteroid passes 32,000 km from you",
+   "value": 32000
+  },
+  {
+   "at": 3.5,
+   "fx": {
+    "danger": 0,
+    "impact": 0
+   },
+   "label": "THE MOON",
+   "snap": true,
+   "text": "For scale: the Moon is 384,400 km away",
+   "value": 384400
+  },
+  {
+   "at": 7,
+   "fx": {
+    "danger": 0.1,
+    "impact": 0
+   },
+   "label": "TV SATELLITES",
+   "snap": true,
+   "text": "TV satellites orbit ~36,000 km up",
+   "value": 36000
+  },
+  {
+   "at": 10.5,
+   "fx": {
+    "danger": 0.2,
+    "impact": 0
+   },
+   "label": "12X CLOSER",
+   "snap": true,
+   "text": "Apophis: inside their orbit, 12x closer than the Moon",
+   "value": 32000
+  },
+  {
+   "at": 14.5,
+   "fx": {
+    "danger": 0.7,
+    "impact": 1
+   },
+   "label": "WHAT IF IT HIT?",
+   "snap": true,
+   "text": "If it hit: 1,000+ megatons of TNT",
+   "value": 0
+  },
+  {
+   "at": 18.5,
+   "fx": {
+    "danger": 1,
+    "impact": 1
+   },
+   "label": "100S OF KM",
+   "text": "Wrecks everything several hundred km around",
+   "value": 0
+  },
+  {
+   "at": 22.5,
+   "fx": {
+    "danger": 0,
+    "impact": 0
+   },
+   "label": "RELAX",
+   "snap": true,
+   "text": "NASA: no hit for 100+ years. Save the date: Apr 13, 2029",
+   "value": 32000
+  }
+ ],
+ "subject": "asteroid",
+ "template": "scale",
+ "title": "What if asteroid Apophis hit your city?",
+ "youtube": {
+  "description": "On Friday, April 13, 2029, asteroid Apophis (about 340 m wide) will pass roughly 32,000 km above Earth's surface: closer than geosynchronous TV and weather satellites (~36,000 km up) and about 12 times closer than the Moon (384,400 km). An asteroid this big comes this close only every few thousand years. If it ever hit, it would release more than 1,000 megatons of TNT and cause destruction up to several hundred km from the impact site. Good news: radar ruled out any impact for at least the next 100 years, and parts of the Eastern Hemisphere will see it with no telescope. Save the date. Sources: NASA Science 'Apophis Facts' (science.nasa.gov/solar-system/asteroids/apophis-facts), The Planetary Society 'Will Apophis hit Earth?' (planetary.org/articles/will-apophis-hit-earth). #whatif #space #asteroid #apophis #science #shorts",
+  "tags": [
+   "what if",
+   "apophis",
+   "asteroid",
+   "2029",
+   "space",
+   "planetary defense",
+   "simulation",
+   "science",
+   "shorts"
+  ],
+  "title": "What if asteroid Apophis hit your city? #shorts"
+ }
+}

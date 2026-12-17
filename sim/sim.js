@@ -7,7 +7,7 @@ function norm(s){s=s&&typeof s==='object'?s:{};const c=s.counter||{};
  const tpl=['speed','scale','timeline','body','cabin'].includes(s.template)?s.template:'speed';
  return {sim:clamp(Math.round(num(s.sim,1)),1,9999),title:String(s.title||'What if you ran 1 km/h faster every second?').slice(0,90),
   template:tpl,setting:['track','city','beach'].includes(s.setting)?s.setting:(tpl==='speed'?'track':'beach'),
-  subject:['moon','sun','ball','planet'].includes(s.subject)?s.subject:'moon',tint:/^#[0-9a-f]{6}$/i.test(s.tint||'')?s.tint:null,backdrop:['space','desert'].includes(s.backdrop)?s.backdrop:'lab',view:['top','head','side','front','drone','window'].includes(s.view)?s.view:null,hero:s.hero==='santa'?'santa':null,kid:!!s.kid,ref:Number.isFinite(+s.ref)&&+s.ref>0?+s.ref:null,brkMin:clamp(num(s.brkMin,0),0,1),brkMax:clamp(num(s.brkMax,1),0,1),
+  subject:['moon','sun','ball','planet','asteroid'].includes(s.subject)?s.subject:'moon',tint:/^#[0-9a-f]{6}$/i.test(s.tint||'')?s.tint:null,backdrop:['space','desert'].includes(s.backdrop)?s.backdrop:'lab',view:['top','head','side','front','drone','window'].includes(s.view)?s.view:null,hero:s.hero==='santa'?'santa':null,kid:!!s.kid,ref:Number.isFinite(+s.ref)&&+s.ref>0?+s.ref:null,brkMin:clamp(num(s.brkMin,0),0,1),brkMax:clamp(num(s.brkMax,1),0,1),
   seconds:clamp(num(s.seconds,24),8,60),speedUp:clamp(num(s.speedUp,4),.1,10000),
   counter:{label:String(c.label||(tpl==='speed'?'SPEED':'DISTANCE')).slice(0,26).toUpperCase(),unit:String(c.unit||(tpl==='speed'?'KM/H':'KM')).slice(0,10).toUpperCase(),
    start:num(c.start,0),perSecond:num(c.perSecond,1),decimals:clamp(Math.round(num(c.decimals,1)),0,3),
@@ -461,7 +461,7 @@ function create(spec,opt){
       if(W<=H){/* 16:9: the pole + wheel only showed as a cut-off red hoop at the right edge (LONG #002/#003) */B(.4,10,.4,0x666666,14,5,-4);B(3,.3,.6,0x666666,14,10,-4);}const fw=new THREE.Group();fw.visible=W<=H;fw.position.set(40,0,-45);scene.add(fw);const wheel=new THREE.Mesh(new THREE.TorusGeometry(12,.5,8,40),L(0xff5c8a));wheel.position.y=14;fw.add(wheel);
   }else{const wide=W>H;for(let i=0;i<40;i++){const h=8+rnd()*40,x=(i%10-5)*14+rnd()*4,z=-30-Math.floor(i/10)*22;if(Math.abs(x+4)<(wide?34:20))continue;/* open sky lane (both formats) so the sky subject is never behind towers */const hh=wide?h*.7:h*.55;B(10,hh,10,[0x2f5bd8,0x8e5cf7,0x16b8a6,0xff8a1f][i%4],x*1.35,hh/2,z)}}
   const people=[];for(let i=0;i<60;i++){const a=avatar([0xff3d6e,0x2f7bff,0xffd23f,0x2fd16a,0xffffff][i%5]);a.scale.setScalar(.45);a.position.set((rnd()-.5)*50,0,(S0.kid&&S0.stages.some(x=>x.fx.tide!=null))?-1-rnd()*6:-2-rnd()*26);a.rotation.y=rnd()*6.28;scene.add(a);people.push({a,ph:rnd()*6,dir:a.rotation.y})}
-  const col={moon:0xd9d9e0,sun:0xffc23a,ball:0xff6a3d,planet:0x6fa8ff}[S0.subject];
+  const col={moon:0xd9d9e0,sun:0xffc23a,ball:0xff6a3d,planet:0x6fa8ff,asteroid:0x8c7b69}[S0.subject];
   const orb=new THREE.Group();scene.add(orb);
   const body=new THREE.Mesh(new THREE.SphereGeometry(10,40,28),new THREE.MeshLambertMaterial({color:col,emissive:S0.subject==='sun'?0xff8a00:0x222222}));orb.add(body);
   // subject planet = Jupiter: cream/tan/brown cloud bands + Great Red Spot, tilted so the bands read as a gas giant
@@ -470,6 +470,21 @@ function create(spec,opt){
    for(let i=0;i<140;i++){jx.fillStyle=`rgba(${rnd()<.5?'255,245,225':'120,70,40'},${.08+rnd()*.12})`;jx.beginPath();jx.ellipse(rnd()*512,rnd()*256,8+rnd()*40,1+rnd()*3,0,0,7);jx.fill()}
    jx.fillStyle='#c4502e';jx.beginPath();jx.ellipse(330,165,26,13,0,0,7);jx.fill();jx.fillStyle='#e07a4a';jx.beginPath();jx.ellipse(330,165,15,7,0,0,7);jx.fill();
    body.material=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(jc),emissive:0x2a1a10});body.rotation.set(.12,-.7,.05)}
+  /* 12-17 (SIM #026 Apophis): subject 'asteroid' = lumpy flat-shaded peanut rock (340 m Apophis is elongated), dark craters, no Roche breakup/ring.
+     fx.impact (step, >=1 = it hit): the rock streaks down to the horizon in the 0.6 s before the stage, then a white flash, a fireball + mushroom cloud
+     on the skyline, a dust shockwave racing across the ground at the camera, smoky orange sky, camera shake, crowd runs. Back to 0 = everything resets. */
+  if(S0.subject==='asteroid'){const gq=new THREE.IcosahedronGeometry(10,3),pa=gq.attributes.position,vv=new THREE.Vector3();
+   for(let i=0;i<pa.count;i++){vv.fromBufferAttribute(pa,i);const n=vv.clone().normalize();const r=10*(1+.13*Math.sin(n.x*5.1+1.3)*Math.cos(n.y*4.3)+.08*Math.sin(n.z*7.7+n.x*3)+.05*Math.sin(n.y*11+2));vv.copy(n).multiplyScalar(r);pa.setXYZ(i,vv.x,vv.y,vv.z)}
+   gq.computeVertexNormals();body.geometry=gq;body.material=new THREE.MeshLambertMaterial({color:col,emissive:0x1a1008,flatShading:true});body.scale.set(1.35,.85,.95);body.rotation.z=.4;
+   for(let i=0;i<12;i++){const c=new THREE.Mesh(new THREE.SphereGeometry(.9+rnd()*1.5,10,6),L(0x5e5146));const a=rnd()*6.28,b=rnd()*1.2-.3;c.position.set(Math.cos(a)*Math.cos(b)*11.6,Math.sin(b)*7.6,Math.sin(a)*Math.cos(b)*8.6+1.5);c.scale.z=.35;c.lookAt(0,0,0);orb.add(c)}}
+  const impSt=S0.stages.find(x=>+x.fx.impact>=1),useImp=!!impSt;
+  const impOn=t=>{let on=false,since=0;for(const x of S0.stages){if(x.at>t)break;if(x.fx.impact!=null){const n=+x.fx.impact>=1;if(n&&!on)since=x.at;on=n}}return on?t-since:-1};
+  const impG=new THREE.Group();impG.visible=false;impG.position.set(-4,0,-190);scene.add(impG);
+  const fball=new THREE.Mesh(new THREE.SphereGeometry(10,32,20),new THREE.MeshBasicMaterial({color:0xffd36a,fog:false,transparent:true}));impG.add(fball);
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(5,9,40,20),new THREE.MeshLambertMaterial({color:0x6b4a3a,emissive:0x3a1a08}));impG.add(stem);
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(16,24,14),new THREE.MeshLambertMaterial({color:0x7a5544,emissive:0x5a2208}));cap.scale.y=.55;impG.add(cap);
+  const shock=new THREE.Mesh(new THREE.RingGeometry(.86,1,96,1),new THREE.MeshBasicMaterial({color:0xffe2b0,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));shock.rotation.x=-Math.PI/2;shock.position.set(-4,.3,-190);scene.add(shock);
+  const dust=new THREE.Mesh(new THREE.RingGeometry(.6,1,96,1),new THREE.MeshBasicMaterial({color:0xb08a6a,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));dust.rotation.x=-Math.PI/2;dust.position.set(-4,.2,-190);scene.add(dust);
   if(S0.subject==='moon')for(let i=0;i<14;i++){const c=new THREE.Mesh(new THREE.SphereGeometry(1+rnd()*1.6,12,8),L(0xa9a9b5));const a=rnd()*6.28,b=rnd()*1.2-.2;c.position.set(Math.cos(a)*Math.cos(b)*9.6,Math.sin(b)*9.6,Math.sin(a)*Math.cos(b)*9.6+2);orb.add(c)}
   // Saturn-style ring arc across the sky (forms from moon debris after the Roche limit)
   const ringM=new THREE.Group();ringM.position.set(0,-70,-360);ringM.rotation.set(-.18,0,.12);scene.add(ringM);
@@ -500,7 +515,7 @@ function create(spec,opt){
   // glowing cracks + debris chunks for the breakup
   const cracks=[];for(let i=0;i<9;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.5,8+rnd()*7,.5),new THREE.MeshBasicMaterial({color:0xff7a2a,transparent:true,opacity:0}));const a=rnd()*6.28,b=rnd()*1.4-.7;m.position.set(Math.cos(a)*Math.cos(b)*9.9,Math.sin(b)*9.9,Math.sin(a)*Math.cos(b)*9.9);m.lookAt(0,0,0);m.rotateZ(rnd()*3);orb.add(m);cracks.push(m)}
   const debris=[];for(let i=0;i<70;i++){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.6+rnd()*1.8,0),L(i%3?0xc8c8d0:0x9a9aa6));m.visible=false;scene.add(m);const ang=rnd()*6.28;debris.push({m,dir:new THREE.Vector3(Math.cos(ang)*(1.4+rnd()),Math.sin(ang)*(.5+rnd()*.6)-.25,rnd()*.6-.3),sp:.6+rnd()*.9,rx:rnd()*3,ry:rnd()*3})}
-  const roche=(S0.kid||S0.stages.some(x=>x.fx.heat!=null))?null:S0.stages.find(x=>x.v!=null&&x.v<=18400*1.01),tR=roche?roche.at:1e9,tEnd=S0.seconds-1.6;
+  const roche=(S0.kid||S0.subject==='asteroid'||S0.stages.some(x=>x.fx.heat!=null))?null:S0.stages.find(x=>x.v!=null&&x.v<=18400*1.01),tR=roche?roche.at:1e9,tEnd=S0.seconds-1.6;
   body.material.transparent=true;
   update=t=>{const k=t/S0.seconds;let e=Math.pow(k,2.2);const staged=S0.stages.some(x=>x.v!=null);
    if(staged){const v=Math.max(1,value(t)),v0=S0.ref||S0.stages[0].v||v;e=clamp(Math.log(v0/v)/Math.log(v0/1500),0,1)}
@@ -509,7 +524,13 @@ function create(spec,opt){
    cracks.forEach((c,i)=>c.material.opacity=clamp(brk*3-i*.15,0,1)*(.75+.25*Math.sin(t*14+i)));
    body.material.opacity=1;halo.material.opacity=.55*(1-brk);
    const hm=S0.stages.some(x=>x.fx.heat!=null);if(hm){e=.35*fxAt(t,'heat',0)}
-   let size=.06*Math.pow(60,e);if(hm){size=1.4*(1+1.6*fxAt(t,'heat',0))}else if(staged){const v0=S0.ref||S0.stages[0].v||1;size=1.6*Math.pow(v0/Math.max(1,value(t)),.29)*(1-.45*brk)}if(S0.kid){e=.1;size=3.1}orb.scale.setScalar(size);orb.position.set(-8+e*6,40+e*20,-260+e*120);orb.rotation.y=t*.1;
+   let size=.06*Math.pow(60,e);if(hm){size=1.4*(1+1.6*fxAt(t,'heat',0))}else if(staged){const v0=S0.ref||S0.stages[0].v||1;size=1.6*Math.pow(v0/Math.max(1,value(t)),.29)*(1-.45*brk)}if(S0.kid){e=.1;size=3.1}if(S0.subject==='asteroid')size=Math.min(size,2.6);orb.scale.setScalar(size);orb.position.set(-8+e*6,40+e*20,-260+e*120);orb.rotation.y=t*.1;
+   let ia=-1;if(useImp){ia=impOn(t);const pre=ia<0&&t<impSt.at?clamp((t-(impSt.at-.6))/.6,0,1):0;
+    if(pre>0){orb.position.y-=pre*pre*(orb.position.y-4);orb.position.x+=pre*pre*4;orb.position.z=-190-(1-pre)*(70);body.material.emissive.setHex(0xff5a10).multiplyScalar(.2+pre*.8);halo.material.color.setHex(0xffa040)}else{body.material.emissive.setHex(0x1a1008);halo.material.color.setHex(0xffffff)}
+    orb.visible=ia<0;impG.visible=ia>=0;
+    if(ia>=0){const g1=clamp(ia/1.2,0,1),g2=clamp((ia-.6)/2.4,0,1);fball.scale.setScalar((.4+3.2*Math.sqrt(g1))*(1-.55*g2));fball.position.y=10+34*g2;fball.material.opacity=clamp(1-1.4*g2,0,1);fball.visible=g2<.72;fball.material.color.setHSL(.12-.08*g1,1,.75-.25*g1);
+     stem.visible=g2>0;stem.scale.set(1,Math.max(.01,g2),1);stem.position.y=20*g2;cap.visible=g2>0;cap.scale.set(.4+1.6*g2,(.4+1.6*g2)*.55,.4+1.6*g2);cap.position.y=10+48*g2;
+     const r=8+ia*120;shock.scale.setScalar(r);shock.material.opacity=clamp(1-ia/2.2,0,1)*.9;dust.scale.setScalar(Math.max(1,r*.82));dust.material.opacity=clamp(.85-ia/4,0,.85)}else{shock.material.opacity=0;dust.material.opacity=0}}
    debris.forEach((d,i)=>{const on=brk>i/140;d.m.visible=on;if(!on)return;const q=clamp(brk-i/140,0,1);const r=size*10*(.9+q*5*d.sp);d.m.position.set(orb.position.x+d.dir.x*r,orb.position.y+d.dir.y*r,orb.position.z+d.dir.z*r);d.m.rotation.set(t*d.rx,t*d.ry,0);d.m.scale.setScalar(size*1.3)});
    scene.background.setHSL(.56-e*.08,.75,.78-e*.25);scene.fog.color.copy(scene.background);
    hemi.intensity=.7-e*.25;
@@ -519,11 +540,12 @@ function create(spec,opt){
     sand.material.color.set(0xf0d9a0).lerp(new C(0xc8502a),h);leaves.forEach(l=>l.material.color.set(0x2f9a3a).lerp(new C(0x7a5a22),h));
     if(sea){sea.material.color.set(0x2fa6e6).lerp(new C(0x9a9a9a),h);sea.scale.y=Math.max(.02,1-h);sea.position.y=-.1-h*.6}
     hemi.intensity=.7+h*.5}
-   const kp=hm?(fxAt(t,'heat',0)>.6?.8:fxAt(t,'heat',0)>.3?.6:.2):k;people.forEach((p,i)=>{const k=kp,look=k>.35;const tgt=Math.atan2(orb.position.x-p.a.position.x,orb.position.z-p.a.position.z);p.a.rotation.y=look?tgt:p.dir;
+   const kp=hm?(fxAt(t,'heat',0)>.6?.8:fxAt(t,'heat',0)>.3?.6:.2):(useImp?(ia>=0?.9:Math.min(k,.5)):k);people.forEach((p,i)=>{const k=kp,look=k>.35;const tgt=Math.atan2(orb.position.x-p.a.position.x,orb.position.z-p.a.position.z);p.a.rotation.y=look?tgt:p.dir;
     const u=p.a.userData;const s=look?(k>.75?Math.sin(t*16+p.ph)*1.1:0):Math.sin(t*5+p.ph)*.5;u.ll.rotation.x=s;u.rl.rotation.x=-s;u.la.rotation.x=look&&k>.55?-2.6:-s;u.ra.rotation.x=look&&k>.55?-2.6:s;
     if(!look){p.a.position.x+=Math.sin(p.dir)*.01;p.a.position.z+=Math.cos(p.dir)*.01}else if(k>.75){p.a.position.z+=.05}});
    const shake=kp>.7?(kp-.7)*.6:0;
-   cam.fov=60;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*31)*shake,4+kp*2,14-kp*4);cam.lookAt(0,6+kp*16,-40);
+   if(ia>=0){const C=THREE.Color,q=clamp(ia/1.5,0,1);scene.background.lerp(new C(0x8a3a1c),q*.85);scene.fog.color.copy(scene.background);hemi.intensity=.7+.6*clamp(1-ia,0,1)}
+   cam.fov=60;cam.updateProjectionMatrix();{const sh=shake+(ia>=0?1.2*Math.exp(-ia*1.1):0),kq=ia>=0?.3:kp;cam.position.set(Math.sin(t*31)*sh,4+kq*2+Math.cos(t*27)*sh*.5,14-kq*4);cam.lookAt(0,6+kq*16,-40)}
    {const nt=clamp(fxAt(t,'night',0),0,1),sn=clamp(fxAt(t,'snow',0),0,1),aw=clamp(fxAt(t,'awe',0),0,1),C=THREE.Color;
     let q=1;if(useMoonFx){const m=fxAt(t,'moon',1),k2=clamp((m-.35)/.3,0,1);q=k2*k2*(3-2*k2);const b=4*q*(1-q);orb.scale.multiplyScalar(Math.max(.001,q*(1+.25*b)));orb.visible=q>.01;
      mpoof.position.copy(orb.position);mpoof.lookAt(cam.position);mpoof.visible=b>.02;mpoof.material.opacity=b*.9;mpoof.scale.setScalar(size*(1+1.4*(1-q)))}
@@ -577,7 +599,7 @@ function create(spec,opt){
   if(a<.25){g.fillStyle=`rgba(255,248,225,${.85*(1-a/.25)})`;g.fillRect(0,0,W,H)}
   const k=clamp(a/.7,0,1),x=W*(1-k*1.4);const gr=g.createLinearGradient(x,0,x+W*.4,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(0,0,0,${.75*(1-clamp((a-.7)/.4,0,1))})`);g.fillStyle=gr;g.fillRect(x,0,W*1.4,H)}
  // timeline impact flash (first stage with fx.asteroid>=1) + fx.meteors (0-1): Geminid-style streaks across the sky
- function impactFlash(t){if(S0.template!=='timeline')return;const st=S0.stages.find(x=>+x.fx.asteroid>=1);if(!st)return;const a=t-st.at;if(a<0||a>1.4)return;
+ function impactFlash(t){const st=S0.template==='timeline'?S0.stages.find(x=>+x.fx.asteroid>=1):S0.template==='scale'?S0.stages.find(x=>+x.fx.impact>=1):null;if(!st)return;const a=t-st.at;if(a<0||a>1.4)return;
   const gr=g.createRadialGradient(W*.56,H*.43,0,W*.56,H*.43,H*.8);const o=a<.15?.95:.95*(1-(a-.15)/1.25);gr.addColorStop(0,`rgba(255,250,230,${o})`);gr.addColorStop(.5,`rgba(255,160,60,${o*.7})`);gr.addColorStop(1,`rgba(255,80,20,${o*.35})`);g.fillStyle=gr;g.fillRect(0,0,W,H)}
  /* 12-13 (SIM #021 Geminids): fx.storm 0-1 = meteor STORM: up to ~130 extra streaks that fan out from a glowing radiant point
     (upper right, like real shower meteors all tracing back to Gemini) + random bright fireballs, so 40/second reads as a storm, not 14 lines. */
