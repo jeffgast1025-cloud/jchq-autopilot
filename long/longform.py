@@ -263,7 +263,7 @@ with sync_playwright() as p:
         if i % 1800 == 0: print(f"frame {i}/{nfr}", flush=True)
     # thumbnail stills: chapter 1 sunny Earth and the frozen final chapter (for the split thumbnail)
     for nm, ci, st in spec.get("stills") or (("sunny", 0, 0.5), ("frozen", 4, 50.0), ("final", len(plan_ch) - 2, 30.0)):
-        d = pg.evaluate("a=>still(a[0],a[1],0)", [ci, st]); Path(a.out).with_name(Path(a.out).stem + f"_still_{nm}.jpg").write_bytes(base64.b64decode(d.split(",")[1]))
+        d = pg.evaluate("a=>still(a[0],a[1],0)", [min(ci, len(plan_ch) - 1), st])  # 12-17: a short test spec no longer crashes on stills; Path(a.out).with_name(Path(a.out).stem + f"_still_{nm}.jpg").write_bytes(base64.b64decode(d.split(",")[1]))
     b.close()
     if errs: print("page errors:", errs[:5])
 ff.stdin.close(); ff.wait()
