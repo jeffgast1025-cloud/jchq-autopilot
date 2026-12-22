@@ -37,17 +37,31 @@
    "at": 0,
    "fx": {
     "danger": 0,
-    "impact": 0
+    "impact": 0,
+    "gasp": 0
    },
    "label": "FRI APR 13, 2029",
-   "text": "Apr 13, 2029: a 340 m asteroid passes 32,000 km from you",
+   "text": "Apr 13, 2029: a 340 m asteroid comes for Earth...",
    "value": 32000
+  },
+  {
+   "at": 0.9,
+   "label": "32,000 KM",
+   "value": 32000,
+   "snap": true,
+   "fx": {
+    "danger": 0.35,
+    "impact": 0,
+    "gasp": 1
+   },
+   "text": "It skims past 32,000 km from you. That's close."
   },
   {
    "at": 3.5,
    "fx": {
     "danger": 0,
-    "impact": 0
+    "impact": 0,
+    "gasp": 0
    },
    "label": "THE MOON",
    "snap": true,
@@ -58,7 +72,8 @@
    "at": 7,
    "fx": {
     "danger": 0.1,
-    "impact": 0
+    "impact": 0,
+    "gasp": 0
    },
    "label": "TV SATELLITES",
    "snap": true,
@@ -69,7 +84,8 @@
    "at": 10.5,
    "fx": {
     "danger": 0.2,
-    "impact": 0
+    "impact": 0,
+    "gasp": 0.5
    },
    "label": "12X CLOSER",
    "snap": true,
@@ -80,7 +96,8 @@
    "at": 14.5,
    "fx": {
     "danger": 0.7,
-    "impact": 1
+    "impact": 1,
+    "gasp": 1
    },
    "label": "WHAT IF IT HIT?",
    "snap": true,
@@ -91,7 +108,8 @@
    "at": 18.5,
    "fx": {
     "danger": 1,
-    "impact": 1
+    "impact": 1,
+    "gasp": 1
    },
    "label": "100S OF KM",
    "text": "Wrecks everything several hundred km around",
@@ -101,7 +119,8 @@
    "at": 22.5,
    "fx": {
     "danger": 0,
-    "impact": 0
+    "impact": 0,
+    "gasp": 0
    },
    "label": "RELAX",
    "snap": true,
