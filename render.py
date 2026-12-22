@@ -7,6 +7,13 @@ from playwright.sync_api import sync_playwright
 spec_path, out = sys.argv[1], sys.argv[2]
 spec = json.load(open(spec_path))
 FPS = 30
+
+# 12-21 hook lint (rule from 12-16: something must react by 1.0 s; #022 Death Valley sat still for 2+ s and kept 5 %)
+_st = spec.get("stages") or []
+_first = min([x.get("at", 0) for x in _st[1:]] + [x.get("at", 99) for x in spec.get("beats") or []] or [99])
+_moving0 = any(k in (_st[0].get("fx") or {}) and (_st[0]["fx"][k] or 0) > 0 for k in ("asteroid", "flame", "storm", "meteors", "bolt")) if _st else False
+if _first > 1.0 and not _moving0:
+    print(f"HOOK WARNING: first stage/beat at {_first:.1f} s and nothing moving on stage 0 - make something react by 1.0 s")
 here = Path(__file__).parent.resolve()
 tmp = Path(tempfile.mkdtemp())
 

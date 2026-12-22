@@ -4,32 +4,149 @@
   "template": "body",
   "seconds": 27,
   "speedUp": 1,
-  "counter": {"label": "LIGHTNING", "unit": "VOLTS", "start": 0, "perSecond": 0, "decimals": 0, "min": 0},
-  "music": {"bed": "pulse", "bpm": 140, "roots": [82.41, 65.41, 98.0, 73.42], "minor": [82.41]},
+  "counter": {
+    "label": "LIGHTNING",
+    "unit": "VOLTS",
+    "start": 0,
+    "perSecond": 0,
+    "decimals": 0,
+    "min": 0
+  },
+  "music": {
+    "bed": "pulse",
+    "bpm": 140,
+    "roots": [
+      82.41,
+      65.41,
+      98.0,
+      73.42
+    ],
+    "minor": [
+      82.41
+    ]
+  },
   "beats": [],
   "stages": [
-    {"at": 0, "label": "1 IN 15,300", "value": 0, "fx": {"bolt": 0, "danger": 0, "zoom": 0}, "parts": ["skin"],
-     "text": "Your odds of getting hit by lightning: 1 in 15,300. Here's the hit."},
-    {"at": 2.8, "label": "STRIKE", "value": 300000000, "snap": true, "fx": {"bolt": 1, "danger": 0.7}, "parts": ["skin", "brain", "heart"],
-     "text": "Up to 300 million volts. Most of it races over your skin"},
-    {"at": 7, "label": "50,000 °F", "value": 300000000, "fx": {"bolt": 0.12, "danger": 0.6}, "parts": ["skin"],
-     "text": "The bolt hits 50,000 °F: 5x hotter than the Sun's surface"},
-    {"at": 11.5, "label": "HEART", "value": 300000000, "fx": {"bolt": 0, "danger": 1}, "parts": ["heart"],
-     "text": "The real danger: it can stop your heart in a split second"},
-    {"at": 15.5, "label": "SKIN", "value": 300000000, "fx": {"bolt": 0, "danger": 0.5}, "parts": ["skin"],
-     "text": "Fern-shaped marks can bloom on your skin: Lichtenberg figures"},
-    {"at": 19.5, "label": "9 IN 10 LIVE", "value": 0, "snap": true, "fx": {"bolt": 0, "danger": 0}, "parts": ["brain"],
-     "text": "About 9 in 10 people survive. You can't be shocked giving CPR."},
-    {"at": 23.5, "label": "THUNDER?", "value": 0, "fx": {"bolt": 0, "danger": 0}, "parts": ["skin"],
-     "text": "Hear thunder? Go inside. Ever seen a strike up close? Comment!"}
+    {
+      "at": 0,
+      "label": "1 IN 15,300",
+      "value": 0,
+      "fx": {
+        "bolt": 0,
+        "danger": 0,
+        "zoom": 0,
+        "gasp": 0
+      },
+      "parts": [
+        "skin"
+      ],
+      "text": "Your odds of getting hit by lightning: 1 in 15,300."
+    },
+    {
+      "at": 0.9,
+      "label": "STRIKE",
+      "value": 300000000,
+      "snap": true,
+      "fx": {
+        "bolt": 1,
+        "danger": 0.7,
+        "gasp": 1
+      },
+      "parts": [
+        "skin",
+        "brain",
+        "heart"
+      ],
+      "text": "1 in 15,300. Up to 300 million volts race over your skin"
+    },
+    {
+      "at": 7,
+      "label": "50,000 °F",
+      "value": 300000000,
+      "fx": {
+        "bolt": 0.12,
+        "danger": 0.6,
+        "gasp": 0.6
+      },
+      "parts": [
+        "skin"
+      ],
+      "text": "The bolt hits 50,000 °F: 5x hotter than the Sun's surface"
+    },
+    {
+      "at": 11.5,
+      "label": "HEART",
+      "value": 300000000,
+      "fx": {
+        "bolt": 0,
+        "danger": 1,
+        "gasp": 1
+      },
+      "parts": [
+        "heart"
+      ],
+      "text": "The real danger: it can stop your heart in a split second"
+    },
+    {
+      "at": 15.5,
+      "label": "SKIN",
+      "value": 300000000,
+      "fx": {
+        "bolt": 0,
+        "danger": 0.5,
+        "gasp": 0.4
+      },
+      "parts": [
+        "skin"
+      ],
+      "text": "Fern-shaped marks can bloom on your skin: Lichtenberg figures"
+    },
+    {
+      "at": 19.5,
+      "label": "9 IN 10 LIVE",
+      "value": 0,
+      "snap": true,
+      "fx": {
+        "bolt": 0,
+        "danger": 0,
+        "gasp": 0
+      },
+      "parts": [
+        "brain"
+      ],
+      "text": "About 9 in 10 people survive. You can't be shocked giving CPR."
+    },
+    {
+      "at": 23.5,
+      "label": "THUNDER?",
+      "value": 0,
+      "fx": {
+        "bolt": 0,
+        "danger": 0,
+        "gasp": 0
+      },
+      "parts": [
+        "skin"
+      ],
+      "text": "Hear thunder? Go inside. Ever seen a strike up close? Comment!"
+    }
   ],
   "end": "Follow for SIM #024",
-  "hook": "odds (you-stake with the number: 'Your odds ... 1 in 15,300. Here's the hit.') then a bolt crackles down onto the hologram at 2.8 s",
+  "hook": "odds line + the bolt crackles onto the hologram at 0.4-0.9 s and the kid gasps (12-21 re-render: strike was at 2.8 s, nothing reacted in the first second)",
   "hookType": "odds (new: last were count challenge, POV, guess)",
   "notes": "Body/lab + new fx.bolt strike overlay, pulse bed at 140 bpm in E minor (not #020's 100 bpm D minor), survive + safety ending that returns to 0 volts / frame 1. Facts: lifetime odds ~1 in 15,300 (NWS lightning-odds); a bolt can carry up to ~300 million volts and heats air to ~50,000 °F, about 5x the Sun's surface (NOAA JetStream / National Geographic); ~90% of strike victims survive, cardiac arrest is the main cause of death, Lichtenberg figures, victims carry no charge so CPR is safe (NWS / CDC).",
   "youtube": {
     "title": "What if you got struck by lightning? #shorts",
     "description": "Your lifetime odds of being struck by lightning are about 1 in 15,300. A bolt can carry up to 300 million volts and heats the air to about 50,000 °F, roughly 5x hotter than the surface of the Sun. Most of the current flashes over the skin, but it can stop your heart. About 90% of people survive, sometimes with fern-shaped Lichtenberg figures on their skin. Victims carry no charge, so start CPR right away. When thunder roars, go indoors. Sources: National Weather Service, NOAA, CDC, National Geographic. #whatif #lightning #humanbody #science #shorts",
-    "tags": ["what if", "lightning", "struck by lightning", "human body", "lichtenberg", "science", "simulation", "shorts"]
+    "tags": [
+      "what if",
+      "lightning",
+      "struck by lightning",
+      "human body",
+      "lichtenberg",
+      "science",
+      "simulation",
+      "shorts"
+    ]
   }
 }
