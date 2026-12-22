@@ -21,6 +21,19 @@ function camOf(seg,lt){const dur=Math.max(1,seg.t1-seg.t0),p=clamp(lt/dur,0,1),d
  const maxPan=(z-1)*W/2;return {z,x:clamp(x,-maxPan,maxPan),y:clamp(y,-(z-1)*H/2,(z-1)*H/2)}}
 function vignette(){const gr=g.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=gr;g.fillRect(0,0,W,H)}
 function outlined(text,x,y,font,fill,lw){g.font=font;g.lineJoin='round';g.miterLimit=2;g.lineWidth=lw;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(text,x,y);g.fillStyle=fill;g.fillText(text,x,y)}
+/* 12-22 (LESSONS 12-17 fix-next 3: #008 wide grab shots put the stamp on the kid's face): per stage, pick the emptiest of 4 slots
+   (share of pixels under the stamp that differ from the scene's background colour = the subject; measured on the stamp's first frame, cached so it never jumps). Default slot wins unless
+   another is clearly emptier. Slots avoid the chapter pill, the counter card and the caption block. */
+const SLOTS=[[.42,.2],[.42,.58],[.66,.38],[.27,.42]],SPC={};let SMALL=null;
+function busy(px,cx,cy,bg,rw,rh){const sw=160,sh=90,hw=Math.max(2,Math.round(sw*rw/2)),hh=Math.max(2,Math.round(sh*rh/2)),x0=Math.round(cx*sw),y0=Math.round(cy*sh);let c=0,n=0;
+ for(let y=Math.max(0,y0-hh);y<Math.min(sh,y0+hh);y++)for(let x=Math.max(0,x0-hw);x<Math.min(sw,x0+hw);x++){const i=(y*sw+x)*4;
+  if(Math.abs(px[i]-bg[0])+Math.abs(px[i+1]-bg[1])+Math.abs(px[i+2]-bg[2])>60)c++;n++}return n?c/n:0}
+function bgOf(px){const sw=160,sh=90,r=[],gg=[],b=[];const add=(x,y)=>{const i=(y*sw+x)*4;r.push(px[i]);gg.push(px[i+1]);b.push(px[i+2])};
+ for(let x=0;x<sw;x+=2){add(x,12);add(x,40)}for(let y=10;y<70;y+=2){add(4,y);add(sw-5,y)}const med=a=>a.sort((p,q)=>p-q)[a.length>>1];return [med(r),med(gg),med(b)]}
+function stampPos(seg,si,rw,rh){const key=seg.ch+':'+si+':'+(seg.t0!=null?seg.t0.toFixed(2):seg.simT0);if(SPC[key])return SPC[key];
+ if(!SMALL){SMALL=document.createElement('canvas');SMALL.width=160;SMALL.height=90}const sg=SMALL.getContext('2d');sg.drawImage(C,0,0,160,90);
+ const px=sg.getImageData(0,0,160,90).data,bg=bgOf(px),sc=SLOTS.map(s=>busy(px,s[0],s[1],bg,rw,rh));let best=0;if(sc[0]>.06)for(let i=1;i<SLOTS.length;i++)if(sc[i]<sc[best]&&sc[i]<sc[0]*.5)best=i;
+ return SPC[key]=SLOTS[best]}
 function hud(seg,lt,noPill){const u=H/720,ch=P.chapters[seg.ch],sp=E[seg.ch].spec,st=seg.simT0+lt*seg.rate;
  // chapter pill (top-left)
  g.textAlign='left';if(!noPill){g.textBaseline='middle';g.font=`700 ${22*u}px ${TITLE}`;const pill=`CH ${seg.ch+1}  ·  ${ch.label}`;const pw=g.measureText(pill).width+36*u;
@@ -35,7 +48,7 @@ function hud(seg,lt,noPill){const u=H/720,ch=P.chapters[seg.ch],sp=E[seg.ch].spe
  // stage stamp: pops when a new stage starts, holds 2.2 s
  const si=E[seg.ch].stageAt(st);if(si>=0){const s=sp.stages[si];const a=(st-s.at)/seg.rate;if(s.label&&a>=0&&a<2.4&&(a>0.02||si>0||seg.simT0===0)){
   const k=clamp(a/.22,0,1),out=clamp((a-1.9)/.5,0,1),sc=1+.35*(1-ease(k))+.06*Math.sin(clamp(a/.5,0,1)*Math.PI);
-  g.save();g.globalAlpha=(1-out);g.translate(W*.42,H*.2);/* 12-12: left of the counter card even at the 1.35x pop */g.scale(sc,sc);g.rotate(-.03);g.textAlign='center';g.font=`${64*u}px ${BIG}`;const fz=64*u*Math.min(1,W*.3/Math.max(1,g.measureText(s.label).width));/* 12-12: long stamps never run into the counter card */g.font=`${fz}px ${BIG}`;{/* 12-17: dark plate + red edge behind every stamp (#007 MOON GONE vanished on black, #008 ALL SURVIVED went grey on the bright cabin) */const tw=g.measureText(s.label).width,ph=fz*1.18,pw=tw+fz*.7;g.textBaseline='middle';g.fillStyle='rgba(10,12,24,.78)';rr(-pw/2,-ph/2,pw,ph,ph*.22);g.fill();g.fillStyle='#ff3b4f';rr(-pw/2+ph*.2,ph/2-7*u,pw-ph*.4,6*u,3*u);g.fill()}outlined(s.label,0,0,`${fz}px ${BIG}`,'#ffffff',10*u*fz/(64*u));g.restore()}}
+  g.font=`${64*u}px ${BIG}`;const fz0=64*u*Math.min(1,W*.3/Math.max(1,g.measureText(s.label).width));g.font=`${fz0}px ${BIG}`;const sp2=stampPos(seg,si,(g.measureText(s.label).width+fz0*.7)*1.25/W,fz0*1.18*1.3/H);g.save();g.globalAlpha=(1-out);g.translate(W*sp2[0],H*sp2[1]);/* 12-12: left of the counter card even at the 1.35x pop */g.scale(sc,sc);g.rotate(-.03);g.textAlign='center';g.font=`${64*u}px ${BIG}`;const fz=64*u*Math.min(1,W*.3/Math.max(1,g.measureText(s.label).width));/* 12-12: long stamps never run into the counter card */g.font=`${fz}px ${BIG}`;{/* 12-17: dark plate + red edge behind every stamp (#007 MOON GONE vanished on black, #008 ALL SURVIVED went grey on the bright cabin) */const tw=g.measureText(s.label).width,ph=fz*1.18,pw=tw+fz*.7;g.textBaseline='middle';g.fillStyle='rgba(10,12,24,.78)';rr(-pw/2,-ph/2,pw,ph,ph*.22);g.fill();g.fillStyle='#ff3b4f';rr(-pw/2+ph*.2,ph/2-7*u,pw-ph*.4,6*u,3*u);g.fill()}outlined(s.label,0,0,`${fz}px ${BIG}`,'#ffffff',10*u*fz/(64*u));g.restore()}}
 }
 function captions(T){const u=H/720;const cap=P.caps.find(c=>T>=c.t0&&T<c.t1);if(!cap)return;
  g.font=`700 ${34*u}px ${TITLE}`;const words=cap.text.split(/\s+/);const lines=[];let l=[];
