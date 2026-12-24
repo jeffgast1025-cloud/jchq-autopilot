@@ -11,7 +11,7 @@ function one(vs,u){return vs==='1'&&/^[A-Z]{3,}S$/.test(u)&&!/(US|SS)$/.test(u)?
 function fmt(v,d){if(Math.abs(v)<.5/Math.pow(10,d))v=0;return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
 window.setup=(plan)=>{P=plan;W=plan.W;H=plan.H;C=document.createElement('canvas');C.width=W;C.height=H;g=C.getContext('2d');document.body.appendChild(C);
  E=plan.chapters.map(ch=>SimEngine.create(ch.spec,{width:W,height:H,hud:false,fov:ch.fov||0}));return {n:E.length}};
-function simFrame(ci,st,dim,cz){E[ci].render(st);g.fillStyle='#02040a';g.fillRect(0,0,W,H);const z=cz?cz.z:1,ox=cz?cz.x:0,oy=cz?cz.y:0;
+function simFrame(ci,st,dim,cz){E[ci].render(st);g.fillStyle='#02040a';g.fillRect(0,0,W,H);const z=cz?cz.z:1,ox=cz?cz.x:0,oy=cz?cz.y:0;LASTF={ci,z,ox,oy:oy+(P.chapters[ci].fov?-H*.07*z:0)};
  g.save();g.translate(W/2+ox,H/2+oy);g.scale(z,z);g.drawImage(E[ci].canvas,-W/2,-H/2+(P.chapters[ci].fov?-H*.07:0));g.restore();if(dim){g.fillStyle=`rgba(4,8,20,${dim})`;g.fillRect(0,0,W,H)}}
 /* 2D camera (LESSONS 12-07): every chapter drifts in its own direction (push in / pull out / pan) so no two chapters look alike,
    each stage hit adds a short punch-in, hook clips open on a hard punch-zoom. Zoom never drops below 1 (no black edges). */
@@ -24,7 +24,10 @@ function outlined(text,x,y,font,fill,lw){g.font=font;g.lineJoin='round';g.miterL
 /* 12-22 (LESSONS 12-17 fix-next 3: #008 wide grab shots put the stamp on the kid's face): per stage, pick the emptiest of 4 slots
    (share of pixels under the stamp that differ from the scene's background colour = the subject; measured on the stamp's first frame, cached so it never jumps). Default slot wins unless
    another is clearly emptier. Slots avoid the chapter pill, the counter card and the caption block. */
-const SLOTS=[[.42,.2],[.42,.58],[.66,.38],[.27,.42]],SPC={};let SMALL=null;
+const SLOTS=[[.42,.2],[.42,.58],[.66,.38],[.27,.42],[.5,.13],[.2,.62],[.76,.6]],SPC={};let SMALL=null,LASTF=null;
+/* 12-24: heads from the sim (E.focus) mapped through simFrame's punch/pan; a slot whose stamp box touches a head scores +1, so stamps never sit on a face even when every slot is busy (#008 KITTINGER 1960 / GRABBED! / 60-90 SEC / ALL SURVIVED all sat on the kid's head). */
+function heads(){if(!LASTF||!E[LASTF.ci].focus)return [];const f=LASTF;return E[f.ci].focus().map(([x,y,r])=>[(W/2+f.ox+f.z*(x*W-W/2))/W,(H/2+f.oy+f.z*(y*H-H/2))/H,r*f.z])}
+function onHead(s,rw,rh,hd){return hd.some(([x,y,r])=>Math.abs(s[0]-x)*W<rw*W/2+r*H*1.15&&Math.abs(s[1]-y)*H<rh*H/2+r*H*1.25)}
 function busy(px,cx,cy,bg,rw,rh){const sw=160,sh=90,hw=Math.max(2,Math.round(sw*rw/2)),hh=Math.max(2,Math.round(sh*rh/2)),x0=Math.round(cx*sw),y0=Math.round(cy*sh);let c=0,n=0;
  for(let y=Math.max(0,y0-hh);y<Math.min(sh,y0+hh);y++)for(let x=Math.max(0,x0-hw);x<Math.min(sw,x0+hw);x++){const i=(y*sw+x)*4;
   if(Math.abs(px[i]-bg[0])+Math.abs(px[i+1]-bg[1])+Math.abs(px[i+2]-bg[2])>60)c++;n++}return n?c/n:0}
@@ -32,7 +35,7 @@ function bgOf(px){const sw=160,sh=90,r=[],gg=[],b=[];const add=(x,y)=>{const i=(
  for(let x=0;x<sw;x+=2){add(x,12);add(x,40)}for(let y=10;y<70;y+=2){add(4,y);add(sw-5,y)}const med=a=>a.sort((p,q)=>p-q)[a.length>>1];return [med(r),med(gg),med(b)]}
 function stampPos(seg,si,rw,rh){const key=seg.ch+':'+si+':'+(seg.t0!=null?seg.t0.toFixed(2):seg.simT0);if(SPC[key])return SPC[key];
  if(!SMALL){SMALL=document.createElement('canvas');SMALL.width=160;SMALL.height=90}const sg=SMALL.getContext('2d');sg.drawImage(C,0,0,160,90);
- const px=sg.getImageData(0,0,160,90).data,bg=bgOf(px),sc=SLOTS.map(s=>busy(px,s[0],s[1],bg,rw,rh));let best=0;if(sc[0]>.06)for(let i=1;i<SLOTS.length;i++)if(sc[i]<sc[best]&&sc[i]<sc[0]*.5)best=i;
+ const px=sg.getImageData(0,0,160,90).data,bg=bgOf(px),hd=heads(),sc=SLOTS.map(s=>busy(px,s[0],s[1],bg,rw,rh)+(onHead(s,rw,rh,hd)?1:0)+(s[0]+rw/2>.97||s[0]-rw/2<.03?1:0));let best=0;if(sc[0]>.06)for(let i=1;i<SLOTS.length;i++)if(sc[i]<sc[best]&&(sc[i]<sc[0]*.5||sc[0]>=1))best=i;
  return SPC[key]=SLOTS[best]}
 function hud(seg,lt,noPill){const u=H/720,ch=P.chapters[seg.ch],sp=E[seg.ch].spec,st=seg.simT0+lt*seg.rate;
  // chapter pill (top-left)

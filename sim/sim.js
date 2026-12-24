@@ -24,6 +24,8 @@ function create(spec,opt){
  const R=new THREE.WebGLRenderer({canvas:gl,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H,false);
  R.shadowMap.enabled=true;
  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,W/H,.1,900);
+ /* 12-24 (LONG): FOCUS = heads/faces the HUD must not cover; render() projects them to screen (x,y in 0-1, r = head radius as a share of H) for long/page.html stampPos. */
+ const FOCUS=[];let FOC=[];const vis=o=>{for(let q=o;q;q=q.parent)if(!q.visible)return false;return true};
  const hemi=new THREE.HemisphereLight(0xffffff,0x6a8f4a,.7);scene.add(hemi);
  const sun=new THREE.DirectionalLight(0xfff1d8,.9);sun.position.set(-30,60,20);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
  Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,far:200});scene.add(sun);scene.add(sun.target);
@@ -242,7 +244,7 @@ function create(spec,opt){
    wTex.needsUpdate=true};
   // the astronaut (blocky, with a face)
   const SK=0xf2c79b,ast=new THREE.Group();scene.add(ast);const body=new THREE.Group();ast.add(body);
-  const neck=B(.45,.3,.45,SK,0,2.95,0,body);const head=new THREE.Group();head.position.y=3.45;body.add(head);
+  const neck=B(.45,.3,.45,SK,0,2.95,0,body);const head=new THREE.Group();head.position.y=3.45;body.add(head);FOCUS.push(head);
   const skull=B(1.1,1.1,1.1,SK,0,0,0,head);const hairT=B(1.16,.3,1.16,0x5a3a22,0,.62,0,head);B(1.16,.5,.25,0x5a3a22,0,.35,-.5,head);
   const spikes=[];for(let k=0;k<6;k++)spikes.push(B(.22,.5,.22,0x5a3a22,-.4+k*.16,.9,(k%2?.15:-.2),head));// hair floats up in zero g
   const eyeW=[-1,1].map(s=>B(.26,.22,.05,0xffffff,s*.25,.08,.56,head)),pup=[-1,1].map(s=>B(.12,.14,.06,0x1d2433,s*.25,.07,.59,head));
@@ -293,7 +295,7 @@ function create(spec,opt){
    VX.earth=new THREE.Mesh(new THREE.SphereGeometry(60,64,40),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(ec)}));/* 12-17: Earth rides with the camera (limb low-left, a gap under his feet); at (-35,-80,-80) in world space he looked like he stood ON the ball */VX.earth.position.set(-78,-98,-160);if(!cam.parent)scene.add(cam);cam.add(VX.earth);
    VX.halo=new THREE.Mesh(new THREE.SphereGeometry(62.5,64,40),new THREE.MeshBasicMaterial({color:0x6fc0ff,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,side:THREE.BackSide,depthWrite:false}));VX.earth.add(VX.halo);
    // the rescuer: white suit, backpack, gold visor, one arm reaching out
-   const cr=new THREE.Group();scene.add(cr);VX.crew=cr;const W_=0xf4f6f8;B(1.7,1.9,1.0,W_,0,2.0,0,cr);B(1.5,1.6,.7,0xd9dde3,0,2.1,-.8,cr);const hel=new THREE.Mesh(new THREE.SphereGeometry(.85,20,16),L(W_));hel.position.y=3.6;cr.add(hel);
+   const cr=new THREE.Group();scene.add(cr);VX.crew=cr;const W_=0xf4f6f8;B(1.7,1.9,1.0,W_,0,2.0,0,cr);B(1.5,1.6,.7,0xd9dde3,0,2.1,-.8,cr);const hel=new THREE.Mesh(new THREE.SphereGeometry(.85,20,16),L(W_));hel.position.y=3.6;cr.add(hel);FOCUS.push(hel);
    const vis=new THREE.Mesh(new THREE.SphereGeometry(.62,20,16,0,Math.PI*2,0,Math.PI*.55),new THREE.MeshLambertMaterial({color:0xffb52e,emissive:0x5a3200}));vis.rotation.x=Math.PI/2;vis.position.set(0,3.55,.38);cr.add(vis);
    B(.5,.3,.3,0xd63a3a,-.5,2.6,.52,cr);B(.3,.3,.3,0x2f6fe0,.4,2.6,.52,cr);[-1,1].forEach(s=>{B(.7,1.5,.7,W_,s*.45,.55,0,cr);B(.8,.4,1.0,0xcfd4da,s*.45,-.3,.15,cr)});
    VX.reach=new THREE.Group();VX.reach.position.set(-.95,2.7,0);cr.add(VX.reach);B(.55,1.6,.55,W_,0,-.7,0,VX.reach);B(.6,.5,.6,0xcfd4da,0,-1.6,0,VX.reach);B(.55,1.5,.55,W_,1.0,2.0,0,cr);cr.visible=false}
@@ -510,7 +512,7 @@ function create(spec,opt){
    B(1.45,1.6,.75,HD,0,2.0,0,kid);B(.55,.5,.05,0xffffff,0,2.15,.39,kid);B(.8,.3,.5,HD,0,2.95,-.35,kid);
    const arm=x=>{const p=new THREE.Group();p.position.set(x,2.65,0);kid.add(p);B(.46,1.3,.46,HD,0,-.55,0,p);B(.42,.32,.42,SK,0,-1.35,0,p);return p};
    KF.la=arm(-1);KF.ra=arm(1);[-.36,.36].forEach(x=>{B(.62,1.3,.62,0x2d3a6b,x,.6,0,kid);B(.64,.3,.84,0xffffff,x,-.1,.1,kid)});
-   kid.scale.setScalar(1.15);kid.position.set(W>H?-3.6:-2.4,.3,5.5);KF.head=head}
+   kid.scale.setScalar(1.15);kid.position.set(W>H?-3.6:-2.4,.3,5.5);KF.head=head;FOCUS.push(head)}
 
   // glowing cracks + debris chunks for the breakup
   const cracks=[];for(let i=0;i<9;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.5,8+rnd()*7,.5),new THREE.MeshBasicMaterial({color:0xff7a2a,transparent:true,opacity:0}));const a=rnd()*6.28,b=rnd()*1.4-.7;m.position.set(Math.cos(a)*Math.cos(b)*9.9,Math.sin(b)*9.9,Math.sin(a)*Math.cos(b)*9.9);m.lookAt(0,0,0);m.rotateZ(rnd()*3);orb.add(m);cracks.push(m)}
@@ -665,7 +667,7 @@ function create(spec,opt){
   if(a>.3){const k=clamp((a-.3)/.4,0,1);g.fillStyle=`rgba(140,200,255,${(.9*k).toFixed(3)})`;g.beginPath();const sx=cx+r*.8,sy=cy-r*.35+6*u*Math.sin(t*5);g.moveTo(sx,sy-12*u);g.quadraticCurveTo(sx+9*u,sy+4*u,sx,sy+8*u);g.quadraticCurveTo(sx-9*u,sy+4*u,sx,sy-12*u);g.fill();
    const sc=1+.25*Math.max(0,Math.sin(t*9));g.fillStyle='#ffd34a';g.strokeStyle='#1a1a1a';g.lineWidth=5*u;g.font=F(900,46*u*sc,'Arial Black, Arial');g.textAlign='center';g.globalAlpha=k;g.strokeText('!',cx-r*.75,cy-r-4*u);g.fillText('!',cx-r*.75,cy-r-4*u);g.globalAlpha=1}
   g.restore()}
- function render(t){t=clamp(t,0,S0.seconds);update(t);if(opt&&opt.fov){cam.fov=opt.fov;cam.updateProjectionMatrix()}R.render(scene,cam);g.drawImage(gl,0,0);blackout(t);impactFlash(t);meteors(t);airFx(t);kidFace(t);danger(t);sunGlow(t);if(!(opt&&opt.hud===false))overlay(t)}
- return {canvas:out,duration:S0.seconds,spec:S0,render,value,stageAt,dispose(){R.dispose()}}}
+ function render(t){t=clamp(t,0,S0.seconds);update(t);if(opt&&opt.fov){cam.fov=opt.fov;cam.updateProjectionMatrix()}R.render(scene,cam);FOC=FOCUS.filter(vis).map(o=>{const c=new THREE.Vector3(),u=new THREE.Vector3();o.getWorldPosition(c);u.copy(c).add(new THREE.Vector3(0,.95*o.getWorldScale(new THREE.Vector3()).y,0));const pc=c.clone().project(cam),pu=u.project(cam);return pc.z<1?[(pc.x+1)/2,(1-pc.y)/2,Math.abs(pu.y-pc.y)/2]:null}).filter(Boolean);g.drawImage(gl,0,0);blackout(t);impactFlash(t);meteors(t);airFx(t);kidFace(t);danger(t);sunGlow(t);if(!(opt&&opt.hud===false))overlay(t)}
+ return {canvas:out,duration:S0.seconds,spec:S0,render,value,stageAt,focus:()=>FOC,dispose(){R.dispose()}}}
 window.SimEngine={create,norm};
 })();

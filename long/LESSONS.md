@@ -23,6 +23,7 @@
 20. Sky/Earth topics use the scale template with `kid:true` (faced kid in the foreground, fixed sky Moon; fx moon/night/tide/snow/awe), cut with the timeline globe every 2-3 chapters; never 9 chapters of a globe on black.
 21. Hook = one line (12-16 words), the chapter 1 card on screen by 0:08 (LONG #007 test; #005's AVD rose from 0:09 at 4 h to 1:37 = 20% at 27 h, so judge AVD at 24 h+, not 4 h).
 22. Stage stamps always sit on a dark plate (12-17); never white text alone over a bright or black scene.
+23. Stamps and HUD never cover a face: every new character head goes in sim.js `FOCUS` so page.html can steer stamps around it (12-24).
 
 ## Sources (12-06 research)
 - Retention/structure: chapters + timestamps, segmenting long videos, visual variety, iterate on watch-time metrics (Search Engine Land, "How to make engaging long-form YouTube videos").
@@ -38,6 +39,10 @@
 - "Your Life as ..." format test: Your life as a raindrop / a photon from the Sun / an astronaut on the ISS (Day 1 ... Day X)
 
 ## Log (newest first)
+- 2026-12-24 (run 03:10Z) NO NEW LONG: #007 and #008 missed their Dec 22 / Dec 23 slots again (still `queued`, Buffer upload refused since 12-11; poster's waiting note unchanged since 12-21 22:10Z). Re-dated one per day: #007 -> Dec 24 4 PM CT, #008 -> Dec 25 4 PM CT, so both window slots hold real videos. Pushed Jeff (reconnect Buffer or upload both in Studio). No long out since Dec 13: 10 daily slots lost.
+  Numbers (Studio list 12-24 03:15Z): #001 37, #002 7, #003 7, #004 3, #005 16, #006 2 = 72 views (+2 in 2 days). Nothing new to read.
+  Flaw fixed today (fix-next of 12-22, #008 ch4 + ch8 preview): stage stamps still sat on faces when every slot was busy (KITTINGER 1960, GRABBED!, 60-90 SEC, 1/4 PRESSURE, ALL SURVIVED all on the kid's head; on the bright cabin the background test reads every slot as busy). Engine now knows where the heads are: sim.js `FOCUS` (cabin astronaut head, crewmate helmet, scale kid head) is projected to screen each render (`E.focus()` = x, y, head radius), page.html maps it through simFrame's punch/pan and adds +1 to any slot whose stamp box touches a head (+1 for slots that run off the edge); 3 new slots (top-centre, lower-left, lower-right). Preview: all 7 stamps now sit beside the subject, none on a face. Short regression (SIM #026) renders fine.
+  **Fix next:** 1) Jeff: Buffer reconnect or Studio upload before Dec 24 22:00Z; if #007 is still `queued` next run, re-date again (one per day) and don't build #009; 2) counter card steps backwards inside ch4 of #008 (10 -> 11 -> 10 -> 12 SECONDS): the hold/emph segments rewind sim time; make `value()` monotonic per chapter; 3) body/timeline templates have no FOCUS yet: add the body head when the next body long is built; 4) at 24 h after #007 goes live: CTR vs the 2.1% best.
 - 2026-12-22 (run 01:25Z) NO NEW LONG: re-dated the two built-but-unposted longs into the window instead (#007 -> Dec 22 4 PM, #008 -> Dec 23 4 PM), so both window slots hold real videos.
   Why not a #009: #007 and #008 never reached YouTube (still `queued`, the poster marks them `waiting: Buffer needs reconnecting` 12-21 22:10Z). A third unpostable long adds nothing, and once Buffer is reconnected the poster would `shareNow` every past-due long at once (3 longs in one day, against directives/long). No long has gone out since Dec 13: 8 daily slots lost.
   Numbers (Studio list 12-22 01:25Z): unchanged for 5 days (#006 2, #005 16, #004 2, #003 7, #002 7, #001 36 = 70 views). No runs logged 12-18 to 12-20.
