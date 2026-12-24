@@ -1,0 +1,172 @@
+{
+  "sim": 27,
+  "title": "What if you fell through the ice?",
+  "template": "body",
+  "backdrop": "ice",
+  "seconds": 25,
+  "speedUp": 1,
+  "counter": {
+    "label": "CORE TEMP",
+    "unit": "°C",
+    "start": 37,
+    "perSecond": 0,
+    "decimals": 1,
+    "alt": {
+      "unit": "°F",
+      "factor": 1.8,
+      "offset": 32,
+      "decimals": 1
+    }
+  },
+  "music": {
+    "bed": "pad",
+    "roots": [
+      146.83,
+      116.54,
+      174.61,
+      130.81
+    ],
+    "minor": [
+      146.83
+    ],
+    "bpmFrom": 96,
+    "bpmTo": 150,
+    "calmAt": 21
+  },
+  "beats": [],
+  "stages": [
+    {
+      "at": 0,
+      "label": "POV: THE ICE CRACKS",
+      "value": 37.0,
+      "fx": {
+        "cold": 0,
+        "bubbles": 0.3,
+        "gasp": 0,
+        "danger": 0,
+        "zoom": 0.2
+      },
+      "parts": [
+        "skin"
+      ],
+      "text": "POV: the ice cracks. You drop into 0 °C water"
+    },
+    {
+      "at": 0.9,
+      "snap": true,
+      "label": "GASP!",
+      "value": 37.0,
+      "fx": {
+        "cold": 0.35,
+        "bubbles": 1,
+        "gasp": 1,
+        "danger": 0.3,
+        "zoom": 0.4
+      },
+      "parts": [
+        "lungs"
+      ],
+      "text": "Cold shock: you gasp and can't stop breathing fast"
+    },
+    {
+      "at": 4.6,
+      "label": "1 MINUTE",
+      "value": 37.0,
+      "fx": {
+        "cold": 0.4,
+        "bubbles": 0.55,
+        "gasp": 0.6,
+        "danger": 0.25,
+        "zoom": 0.4
+      },
+      "parts": [
+        "lungs",
+        "heart"
+      ],
+      "text": "You get 1 minute to slow your breathing. Don't panic"
+    },
+    {
+      "at": 9,
+      "label": "10 MINUTES",
+      "value": 36.6,
+      "fx": {
+        "cold": 0.6,
+        "bubbles": 0.3,
+        "gasp": 0.3,
+        "danger": 0.3,
+        "zoom": 0.2
+      },
+      "parts": [
+        "bones"
+      ],
+      "text": "About 10 minutes of arm strength before muscles quit"
+    },
+    {
+      "at": 13.5,
+      "label": "GET OUT",
+      "value": 36.4,
+      "fx": {
+        "cold": 0.7,
+        "bubbles": 0.4,
+        "gasp": 0.2,
+        "danger": 0.25,
+        "zoom": 0.2
+      },
+      "parts": [
+        "bones"
+      ],
+      "text": "Turn back the way you came. Elbows on ice, kick, roll"
+    },
+    {
+      "at": 17.5,
+      "snap": true,
+      "label": "1 HOUR",
+      "value": 32.0,
+      "fx": {
+        "cold": 1,
+        "bubbles": 0,
+        "gasp": 0,
+        "danger": 0.4,
+        "zoom": 0.5
+      },
+      "parts": [
+        "brain"
+      ],
+      "text": "Stuck? About 1 hour until hypothermia knocks you out"
+    },
+    {
+      "at": 21,
+      "snap": true,
+      "label": "1-10-1",
+      "value": 37.0,
+      "fx": {
+        "cold": 0,
+        "bubbles": 0.3,
+        "gasp": 0,
+        "danger": 0,
+        "zoom": 0.2
+      },
+      "parts": [
+        "heart"
+      ],
+      "text": "1 minute. 10 minutes. 1 hour. Now you'd survive it"
+    }
+  ],
+  "end": "Follow for SIM #028",
+  "youtube": {
+    "title": "What if you fell through the ice? #shorts",
+    "description": "Fall through the ice into near 0 °C water and cold experts use the 1-10-1 rule: about 1 minute of cold shock (gasping, fast breathing) to get under control, about 10 minutes of useful movement before your arms and hands stop working, and up to about 1 hour before hypothermia (core under 35 °C) makes you lose consciousness. So: don't panic, turn back the way you came (that ice held you), put your elbows on the ice, kick and pull, then roll away instead of standing. Sources: National Weather Service (weather.gov/safety/coldwater), Dr. Gordon Giesbrecht's 1-10-1 principle (Canadian Safe Boating Council). Comment the next What If. #whatif #ice #winter #humanbody #science #shorts",
+    "tags": [
+      "what if",
+      "fell through ice",
+      "cold water shock",
+      "1-10-1 rule",
+      "hypothermia",
+      "winter safety",
+      "human body",
+      "science",
+      "simulation",
+      "shorts"
+    ]
+  }
+}

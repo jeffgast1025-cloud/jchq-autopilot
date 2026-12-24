@@ -1,0 +1,26 @@
+{
+  "sim": 28,
+  "title": "What if you stood on Mars without a spacesuit?",
+  "template": "body",
+  "backdrop": "mars",
+  "seconds": 24,
+  "speedUp": 1,
+  "counter": {"label": "AIR PRESSURE", "unit": "KPA", "start": 101.3, "perSecond": 0, "decimals": 1},
+  "music": {"bed": "chime", "bpm": 88, "roots": [220.0, 174.61, 130.81, 196.0], "minor": [220.0]},
+  "beats": [],
+  "stages": [
+    {"at": 0, "label": "POV: NO SUIT", "value": 101.3, "fx": {"gasp": 0, "danger": 0, "zoom": 0.2, "float": 0}, "parts": ["skin"], "text": "POV: you step onto Mars with no spacesuit"},
+    {"at": 0.9, "snap": true, "label": "0.6 KPA", "value": 0.6, "fx": {"gasp": 1, "danger": 0.5, "zoom": 0.4, "float": 0}, "parts": ["lungs"], "text": "Mars air pressure: under 1% of Earth's"},
+    {"at": 4.8, "label": "BREATHE OUT", "value": 0.6, "fx": {"gasp": 0.8, "danger": 0.55, "zoom": 0.5}, "parts": ["lungs"], "text": "Hold your breath and your lungs tear. Breathe out!"},
+    {"at": 8.6, "label": "SPIT BOILS", "value": 0.6, "fx": {"gasp": 0.6, "danger": 0.65, "zoom": 0.4}, "parts": ["skull"], "text": "Under 6.3 kPa water boils at 37 °C: your spit fizzes"},
+    {"at": 12.4, "label": "-60 °C", "value": 0.6, "fx": {"gasp": 0.5, "danger": 0.75, "zoom": 0.2}, "parts": ["skin"], "text": "About -60 °C, and the air is 95% carbon dioxide"},
+    {"at": 16.2, "label": "15 SECONDS", "value": 0.6, "fx": {"gasp": 0.2, "danger": 1, "zoom": 0.5}, "parts": ["brain"], "text": "About 15 seconds until you black out"},
+    {"at": 19.8, "snap": true, "label": "HAB IN 90 S", "value": 101.3, "fx": {"gasp": 0, "danger": 0, "zoom": 0.2}, "parts": ["heart"], "text": "Back in air within ~90 s? You'd probably live"}
+  ],
+  "end": "Follow for SIM #029",
+  "youtube": {
+    "title": "What if you stood on Mars without a spacesuit? #shorts",
+    "description": "Mars' surface air pressure is about 0.6 kPa, less than 1% of Earth's 101.3 kPa, and the thin air is about 95% carbon dioxide at an average of roughly -60 °C. That is below the Armstrong limit (about 6.3 kPa), where water boils at body temperature, so the saliva on your tongue would fizz. You'd have to breathe out to keep your lungs from tearing, and you'd black out in about 15 seconds. Vacuum studies suggest that getting back to pressure within about 60-90 seconds gives you a good chance to recover. Sources: NASA Mars Fact Sheet (NSSDC), NASA JPL 'Mars at a Glance', Scientific American 'Survival in Space Unprotected Is Possible--Briefly', Aerospaceweb 'Human Exposure to the Vacuum of Space'. #whatif #mars #space #humanbody #science #shorts",
+    "tags": ["what if", "mars", "mars without a spacesuit", "space", "human body", "science", "simulation", "shorts"]
+  }
+}

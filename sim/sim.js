@@ -7,7 +7,7 @@ function norm(s){s=s&&typeof s==='object'?s:{};const c=s.counter||{};
  const tpl=['speed','scale','timeline','body','cabin'].includes(s.template)?s.template:'speed';
  return {sim:clamp(Math.round(num(s.sim,1)),1,9999),title:String(s.title||'What if you ran 1 km/h faster every second?').slice(0,90),
   template:tpl,setting:['track','city','beach'].includes(s.setting)?s.setting:(tpl==='speed'?'track':'beach'),
-  subject:['moon','sun','ball','planet','asteroid'].includes(s.subject)?s.subject:'moon',tint:/^#[0-9a-f]{6}$/i.test(s.tint||'')?s.tint:null,backdrop:['space','desert'].includes(s.backdrop)?s.backdrop:'lab',view:['top','head','side','front','drone','window'].includes(s.view)?s.view:null,hero:s.hero==='santa'?'santa':null,kid:!!s.kid,ref:Number.isFinite(+s.ref)&&+s.ref>0?+s.ref:null,brkMin:clamp(num(s.brkMin,0),0,1),brkMax:clamp(num(s.brkMax,1),0,1),
+  subject:['moon','sun','ball','planet','asteroid'].includes(s.subject)?s.subject:'moon',tint:/^#[0-9a-f]{6}$/i.test(s.tint||'')?s.tint:null,backdrop:['space','desert','ice','mars'].includes(s.backdrop)?s.backdrop:'lab',view:['top','head','side','front','drone','window'].includes(s.view)?s.view:null,hero:s.hero==='santa'?'santa':null,kid:!!s.kid,ref:Number.isFinite(+s.ref)&&+s.ref>0?+s.ref:null,brkMin:clamp(num(s.brkMin,0),0,1),brkMax:clamp(num(s.brkMax,1),0,1),
   seconds:clamp(num(s.seconds,24),8,60),speedUp:clamp(num(s.speedUp,4),.1,10000),
   counter:{label:String(c.label||(tpl==='speed'?'SPEED':'DISTANCE')).slice(0,26).toUpperCase(),unit:String(c.unit||(tpl==='speed'?'KM/H':'KM')).slice(0,10).toUpperCase(),
    start:num(c.start,0),perSecond:num(c.perSecond,1),decimals:clamp(Math.round(num(c.decimals,1)),0,3),
@@ -360,19 +360,48 @@ function create(spec,opt){
    root.userData.spin=t=>{ball.rotation.y=t*.05}}
   /* 12-12 (SIM #021): backdrop:'desert' = dusk desert fixed to the camera: ember sky, low sun with a glow, layered dune silhouettes that shimmer.
      fx.heat 0-1 brightens the sky, grows the sun glow and the shimmer; fx.sweat 0-1 drips blue drops off the body. Kept dark behind the figure so the additive hologram still reads. */
-  if(S0.backdrop==='desert'){scene.add(cam);const dc=document.createElement('canvas');dc.width=270;dc.height=480;const dq=dc.getContext('2d');const dTex=new THREE.CanvasTexture(dc);
+  /* 12-24 (SIM #028): backdrop:'mars' reuses the desert rig: butterscotch dusty sky, a small pale Sun (2/3 the size seen from Earth) with the blue halo Mars sunsets really have, rust dunes, drifting dust. */
+  const MARS=S0.backdrop==='mars';
+  if(S0.backdrop==='desert'||MARS){scene.add(cam);const dc=document.createElement('canvas');dc.width=270;dc.height=480;const dq=dc.getContext('2d');const dTex=new THREE.CanvasTexture(dc);
    const pl=new THREE.Mesh(new THREE.PlaneGeometry(130,231),new THREE.MeshBasicMaterial({map:dTex,depthWrite:false}));pl.position.set(0,0,-250);pl.renderOrder=-1;cam.add(pl);
-   const dn=[[.62,.040,9,0x5a2410],[.70,.035,6,0x3a170b],[.80,.030,4,0x220d06],[.90,.020,3,0x130704]];
+   const dn=MARS?[[.62,.045,7,0x7a3a1c],[.70,.035,5,0x5a2812],[.80,.030,4,0x3a180a],[.90,.020,3,0x1e0c05]]:[[.62,.040,9,0x5a2410],[.70,.035,6,0x3a170b],[.80,.030,4,0x220d06],[.90,.020,3,0x130704]];
+   const dust=Array.from({length:40},()=>[rnd(),rnd(),.3+rnd(),1+rnd()*2]);
    const hx=n=>'#'+n.toString(16).padStart(6,'0');
    root.userData.bg=t=>{const h=clamp(fxAt(t,'heat',0),0,1),w=dc.width,hh=dc.height;
     const gr=dq.createLinearGradient(0,0,0,hh*.66);gr.addColorStop(0,`rgb(${12+22*h},${4+6*h},${8+3*h})`);gr.addColorStop(.6,`rgb(${62+50*h},${20+18*h},${12+6*h})`);gr.addColorStop(1,`rgb(${150+60*h},${62+45*h},${24+22*h})`);
-    dq.fillStyle=gr;dq.fillRect(0,0,w,hh);
+    dq.fillStyle=gr;if(MARS){const mg=dq.createLinearGradient(0,0,0,hh*.66);mg.addColorStop(0,'rgb(58,32,24)');mg.addColorStop(.55,'rgb(146,90,58)');mg.addColorStop(1,'rgb(206,152,106)');dq.fillStyle=mg}dq.fillRect(0,0,w,hh);
+    if(MARS){const sx=w*.82,sy=hh*.35,bl=dq.createRadialGradient(sx,sy,3,sx,sy,46);bl.addColorStop(0,'rgba(200,235,255,.9)');bl.addColorStop(.35,'rgba(120,170,230,.45)');bl.addColorStop(1,'rgba(120,170,230,0)');dq.fillStyle=bl;dq.fillRect(0,0,w,hh);dq.fillStyle='#f4fbff';dq.beginPath();dq.arc(sx,sy,8,0,6.3);dq.fill()}else{
     const sx=w*.74,sy=hh*.5,sr=16+6*h,gl=dq.createRadialGradient(sx,sy,sr*.6,sx,sy,sr*(4+4*h));gl.addColorStop(0,`rgba(255,${200+40*h},${120+80*h},${.35+.3*h})`);gl.addColorStop(1,'rgba(255,140,40,0)');
-    dq.fillStyle=gl;dq.fillRect(0,0,w,hh);dq.fillStyle=`rgb(255,${225+25*h},${170+70*h})`;dq.beginPath();dq.arc(sx,sy,sr,0,6.3);dq.fill();
+    dq.fillStyle=gl;dq.fillRect(0,0,w,hh);dq.fillStyle=`rgb(255,${225+25*h},${170+70*h})`;dq.beginPath();dq.arc(sx,sy,sr,0,6.3);dq.fill();}
     {const vg=dq.createRadialGradient(w*.5,hh*.42,8,w*.5,hh*.42,w*.62);vg.addColorStop(0,'rgba(8,3,4,.55)');vg.addColorStop(1,'rgba(8,3,4,0)');dq.fillStyle=vg;dq.fillRect(0,0,w,hh)}
     dn.forEach(([y0,amp,f,c],k)=>{dq.fillStyle=hx(c);dq.beginPath();dq.moveTo(0,hh);for(let x=0;x<=w;x+=3){const sh=(1+3*h)*Math.sin(x*.21+t*(6+k*2))*(k<2?1:.3);dq.lineTo(x,hh*y0-hh*amp*Math.sin(x/w*f+k*1.7)+sh)}dq.lineTo(w,hh);dq.fill()});
-    if(h>.05){dq.globalAlpha=.10*h;dq.fillStyle='#fff3d0';for(let k=0;k<6;k++){const y=hh*(.56+k*.012)+2*Math.sin(t*9+k);dq.fillRect(0,y,w,1)}dq.globalAlpha=1}
+    if(MARS){dq.fillStyle='rgba(230,170,120,.35)';dust.forEach(([x,y,sp,r])=>{dq.beginPath();dq.arc(((x+t*sp*.04)%1)*w,hh*(.3+.6*y)+3*Math.sin(t+x*9),r,0,6.3);dq.fill()})}
+    if(!MARS&&h>.05){dq.globalAlpha=.10*h;dq.fillStyle='#fff3d0';for(let k=0;k<6;k++){const y=hh*(.56+k*.012)+2*Math.sin(t*9+k);dq.fillRect(0,y,w,1)}dq.globalAlpha=1}
     dTex.needsUpdate=true}}
+  /* 12-24 (SIM #027): backdrop:'ice' = under the ice of a frozen lake, fixed to the camera: teal water fading to black, a cracked ice sheet on top with the
+     hole you fell through pouring swaying light shafts, bubbles rising. fx.cold 0-1 drains the water to navy and grows white frost in from the frame edges;
+     fx.bubbles 0-1 = how many bubbles rise (gasping = a burst). Dark behind the figure so the additive hologram still reads. */
+  if(S0.backdrop==='ice'){scene.add(cam);const ic=document.createElement('canvas');ic.width=270;ic.height=480;const iq=ic.getContext('2d');const iTex=new THREE.CanvasTexture(ic);
+   const pl=new THREE.Mesh(new THREE.PlaneGeometry(130,231),new THREE.MeshBasicMaterial({map:iTex,depthWrite:false}));pl.position.set(0,0,-250);pl.renderOrder=-1;cam.add(pl);
+   const bub=Array.from({length:60},()=>[rnd(),rnd(),.5+rnd()*1.2,1+rnd()*3.5,rnd()]);
+   const cracks=Array.from({length:9},()=>{const pts=[[rnd()*270,rnd()*40]];for(let k=0;k<5;k++){const l=pts[pts.length-1];pts.push([l[0]+(rnd()-.5)*60,clamp(l[1]+(rnd()-.3)*36,0,136)])}return pts});
+   const frost=Array.from({length:70},()=>{const e=Math.floor(rnd()*4),u=rnd();return[e,u,6+rnd()*26,rnd()*6.28,rnd()]});
+   root.userData.bg=t=>{const c=clamp(fxAt(t,'cold',0),0,1),bb=clamp(fxAt(t,'bubbles',.35),0,1),w=ic.width,hh=ic.height,L=(a,b)=>Math.round(a+(b-a)*c);
+    const gr=iq.createLinearGradient(0,0,0,hh);gr.addColorStop(0,`rgb(${L(70,40)},${L(170,90)},${L(190,140)})`);gr.addColorStop(.18,`rgb(${L(22,12)},${L(92,40)},${L(118,78)})`);gr.addColorStop(.6,`rgb(${L(4,3)},${L(28,12)},${L(44,34)})`);gr.addColorStop(1,'rgb(1,4,10)');
+    iq.fillStyle=gr;iq.fillRect(0,0,w,hh);
+    const hx=w*.8+3*Math.sin(t*.5),IY=146;iq.save();iq.globalCompositeOperation='lighter';
+    for(let k=0;k<5;k++){const a=-.18+k*.09+.05*Math.sin(t*.8+k*1.3),x0=hx-22+k*11,g2=iq.createLinearGradient(0,IY,0,hh*.8);g2.addColorStop(0,`rgba(190,245,255,${.20*(1-.5*c)})`);g2.addColorStop(1,'rgba(190,245,255,0)');iq.fillStyle=g2;iq.beginPath();iq.moveTo(x0-7,IY);iq.lineTo(x0+7,IY);iq.lineTo(x0+7+Math.tan(a-.45)*hh*.7+20,hh*.8);iq.lineTo(x0-7+Math.tan(a-.45)*hh*.7-20,hh*.8);iq.fill()}
+    iq.restore();
+    {const vg=iq.createRadialGradient(w*.5,hh*.48,10,w*.5,hh*.48,w*.6);vg.addColorStop(0,'rgba(0,4,10,.55)');vg.addColorStop(1,'rgba(0,4,10,0)');iq.fillStyle=vg;iq.fillRect(0,0,w,hh)}
+    const ig=iq.createLinearGradient(0,0,0,IY+14);ig.addColorStop(0,'#eaf8ff');ig.addColorStop(.75,'#9fd4ea');ig.addColorStop(1,'rgba(120,190,215,.0)');iq.fillStyle=ig;iq.beginPath();iq.moveTo(0,0);iq.lineTo(w,0);for(let x=w;x>=0;x-=6)iq.lineTo(x,IY+5*Math.sin(x*.07)+3*Math.sin(x*.19));iq.fill();
+    iq.strokeStyle='rgba(60,120,150,.55)';iq.lineWidth=1;cracks.forEach(pt=>{iq.beginPath();iq.moveTo(...pt[0]);pt.slice(1).forEach(q=>iq.lineTo(...q));iq.stroke()});
+    {const hg=iq.createRadialGradient(hx,IY-14,4,hx,IY-14,46);hg.addColorStop(0,'rgba(255,255,255,1)');hg.addColorStop(.5,'rgba(210,250,255,.8)');hg.addColorStop(1,'rgba(210,250,255,0)');iq.fillStyle=hg;iq.beginPath();iq.ellipse(hx,IY-12,38,26,0,0,6.3);iq.fill();
+     iq.strokeStyle='rgba(40,90,120,.8)';iq.lineWidth=1.5;iq.beginPath();for(let k=0;k<=24;k++){const a=k/24*6.283,r=1+.18*Math.sin(a*5+1.7);iq.lineTo(hx+26*r*Math.cos(a),IY-12+16*r*Math.sin(a))}iq.stroke()}
+    iq.fillStyle='rgba(200,245,255,.6)';iq.strokeStyle='rgba(220,250,255,.75)';bub.forEach(([x,y0,sp,r,on])=>{if(on>bb)return;const y=hh-(((y0+t*sp*.18)%1)*(hh-IY)),x2=w*(.25+.5*x)+5*Math.sin(t*3+x*20);iq.beginPath();iq.arc(x2,y,r,0,6.3);iq.globalAlpha=.55;iq.stroke();iq.globalAlpha=.25;iq.fill();iq.globalAlpha=1});
+    if(c>.02){iq.save();const fe=iq.createRadialGradient(w*.5,hh*.5,w*.35,w*.5,hh*.5,w*.95);fe.addColorStop(0,'rgba(230,248,255,0)');fe.addColorStop(1,`rgba(230,248,255,${.75*c})`);iq.fillStyle=fe;iq.fillRect(0,0,w,hh);
+     iq.strokeStyle=`rgba(245,252,255,${.8*c})`;iq.lineWidth=1;frost.forEach(([e,u,len,a,th])=>{if(th>c)return;const x=e===0?0:e===1?w:u*w,y=e===2?0:e===3?hh:u*hh,ang=e===0?0:e===1?Math.PI:e===2?Math.PI/2:-Math.PI/2,l=len*(.4+c);
+      for(let b=-1;b<=1;b++){const aa=ang+b*.5+.2*Math.sin(a);iq.beginPath();iq.moveTo(x,y);iq.lineTo(x+Math.cos(aa)*l,y+Math.sin(aa)*l);iq.stroke()}});iq.restore()}
+    iTex.needsUpdate=true}}
   const useSweat=S0.stages.some(x=>x.fx.sweat!=null);let sweat=null;if(useSweat){const n=70,pts=[];for(let k=0;k<n;k++)pts.push(new THREE.Vector3());sweat=new THREE.Points(new THREE.BufferGeometry().setFromPoints(pts),new THREE.PointsMaterial({color:0x8fe0ff,size:.22,map:(()=>{const c=document.createElement('canvas');c.width=c.height=32;const q=c.getContext('2d');const g2=q.createRadialGradient(16,16,1,16,16,15);g2.addColorStop(0,'#fff');g2.addColorStop(.5,'rgba(255,255,255,.8)');g2.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=g2;q.fillRect(0,0,32,32);return new THREE.CanvasTexture(c)})(),transparent:true,opacity:.9,depthWrite:false}));sweat.userData.seed=Array.from({length:n},()=>[rnd()*6.28,rnd(),.6+rnd()*.8,rnd()]);}
   const ADD=THREE.AdditiveBlending;
   const mat=(c,o)=>new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o,blending:ADD,depthWrite:false});
