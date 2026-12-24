@@ -1,0 +1,26 @@
+{
+ "sim": 29,
+ "title": "What if Earth had rings like Saturn?",
+ "template": "timeline",
+ "seconds": 27,
+ "speedUp": 1,
+ "counter": {"label": "YEARS AGO", "unit": "YRS", "start": 466000000, "perSecond": 0, "decimals": 0, "min": 0},
+ "music": {"bed": "pulse", "bpm": 112, "roots": [196.0, 155.56, 233.08, 174.61], "minor": [196.0]},
+ "beats": [],
+ "stages": [
+  {"at": 0, "label": "RINGED EARTH", "value": 466000000, "fx": {"rings": 1, "sun": 1, "zoom": 0.3, "meteors": 0, "freeze": 0, "night": 0, "gasp": 0}, "text": "Earth may really have looked like this. Here's how."},
+  {"at": 0.9, "snap": true, "label": "466M YEARS AGO", "value": 466000000, "fx": {"rings": 0, "sun": 1, "zoom": 0.35, "meteors": 0.3, "freeze": 0, "night": 0, "gasp": 1}, "text": "466 million years ago, an asteroid flew too close"},
+  {"at": 4.5, "label": "ROCHE LIMIT", "value": 465900000, "fx": {"rings": 0.35, "sun": 1, "zoom": 0.35, "meteors": 0.4, "freeze": 0, "night": 0, "gasp": 0.3}, "text": "Inside Earth's Roche limit, gravity tore it apart"},
+  {"at": 8.5, "label": "A RING", "value": 465000000, "fx": {"rings": 1, "sun": 1, "zoom": 0.4, "meteors": 0.1, "freeze": 0, "night": 0, "gasp": 0}, "text": "The rubble smeared into a ring over the equator"},
+  {"at": 12.5, "label": "21 CRATERS", "value": 460000000, "fx": {"rings": 1, "sun": 1, "zoom": 0.4, "meteors": 0.7, "freeze": 0, "night": 0.2, "gasp": 0}, "text": "21 craters from then all sit within 30° of the equator"},
+  {"at": 16.5, "label": "ICE AGE", "value": 445000000, "fx": {"rings": 1, "sun": 1, "zoom": 0.4, "meteors": 0.3, "freeze": 0.6, "night": 0.2, "gasp": 0}, "text": "Its shadow may have helped chill Earth into an ice age"},
+  {"at": 20.5, "label": "RAINED DOWN", "value": 440000000, "fx": {"rings": 0.15, "sun": 1, "zoom": 0.35, "meteors": 0.6, "freeze": 0.2, "night": 0, "gasp": 0}, "text": "Over millions of years the ring fell back to Earth"},
+  {"at": 23.5, "snap": true, "label": "WANT IT BACK?", "value": 0, "fx": {"rings": 1, "sun": 1, "zoom": 0.3, "meteors": 0, "freeze": 0, "night": 0, "gasp": 0}, "text": "Today: no ring. Comment RING or NO RING"}
+ ],
+ "end": "Follow for SIM #030",
+ "youtube": {
+  "title": "What if Earth had rings like Saturn? #shorts",
+  "description": "About 466 million years ago an asteroid may have passed inside Earth's Roche limit, broken apart and formed a ring of rubble over the equator. The clue: 21 impact craters from that time all lie within 30 degrees of the equator of the day. Over millions of years the debris rained down, and the researchers suggest the ring's shadow may have helped cool Earth toward the Hirnantian ice age. Source: Tomkins, Martin & Cawood, Earth and Planetary Science Letters (Sept 2024), Monash University. Would you want Earth's ring back? #whatif #space #earth #saturn #science #shorts",
+  "tags": ["what if", "earth rings", "rings like saturn", "space", "earth", "asteroid", "science", "simulation", "shorts"]
+ }
+}

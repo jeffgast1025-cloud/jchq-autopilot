@@ -7,7 +7,7 @@ function norm(s){s=s&&typeof s==='object'?s:{};const c=s.counter||{};
  const tpl=['speed','scale','timeline','body','cabin'].includes(s.template)?s.template:'speed';
  return {sim:clamp(Math.round(num(s.sim,1)),1,9999),title:String(s.title||'What if you ran 1 km/h faster every second?').slice(0,90),
   template:tpl,setting:['track','city','beach'].includes(s.setting)?s.setting:(tpl==='speed'?'track':'beach'),
-  subject:['moon','sun','ball','planet','asteroid'].includes(s.subject)?s.subject:'moon',tint:/^#[0-9a-f]{6}$/i.test(s.tint||'')?s.tint:null,backdrop:['space','desert','ice','mars'].includes(s.backdrop)?s.backdrop:'lab',view:['top','head','side','front','drone','window'].includes(s.view)?s.view:null,hero:s.hero==='santa'?'santa':null,kid:!!s.kid,ref:Number.isFinite(+s.ref)&&+s.ref>0?+s.ref:null,brkMin:clamp(num(s.brkMin,0),0,1),brkMax:clamp(num(s.brkMax,1),0,1),
+  subject:['moon','sun','ball','planet','asteroid'].includes(s.subject)?s.subject:'moon',tint:/^#[0-9a-f]{6}$/i.test(s.tint||'')?s.tint:null,backdrop:['space','desert','ice','mars','ocean'].includes(s.backdrop)?s.backdrop:'lab',view:['top','head','side','front','drone','window'].includes(s.view)?s.view:null,hero:s.hero==='santa'?'santa':null,kid:!!s.kid,ref:Number.isFinite(+s.ref)&&+s.ref>0?+s.ref:null,brkMin:clamp(num(s.brkMin,0),0,1),brkMax:clamp(num(s.brkMax,1),0,1),
   seconds:clamp(num(s.seconds,24),8,60),speedUp:clamp(num(s.speedUp,4),.1,10000),
   counter:{label:String(c.label||(tpl==='speed'?'SPEED':'DISTANCE')).slice(0,26).toUpperCase(),unit:String(c.unit||(tpl==='speed'?'KM/H':'KM')).slice(0,10).toUpperCase(),
    start:num(c.start,0),perSecond:num(c.perSecond,1),decimals:clamp(Math.round(num(c.decimals,1)),0,3),
@@ -167,6 +167,15 @@ function create(spec,opt){
    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));sp.position.set(x,y,.9);sp.scale.set(w,w/4,1);cutG.add(sp);return sp};
   const noFall=S0.stages.some(x=>x.fx.faller!=null&&+x.fx.faller===0),ang=-.62;
   const lab=(noFall?[['CRUST',-9.4,6.6,6],['MANTLE',0,7.6,6.4],['OUTER CORE',0,3.7,7],['INNER CORE',0,0,6.4]]:[['CRUST',Math.cos(ang)*11.6+1.2,Math.sin(ang)*11.6,6],['MANTLE',Math.cos(ang)*7.7+1,Math.sin(ang)*7.7,6.4],['OUTER CORE',Math.cos(ang)*3.75+2.4,Math.sin(ang)*3.75,6.6],['INNER CORE',3,-.3,6.2]]).map(([n,x,y,w])=>tag(n,x,y,w));
+  /* 12-24 (SIM #029): fx.rings 0-1 = Saturn-style ring around Earth's equator (inside the Roche limit, 1.25-2.2 Earth radii). Bands of icy rock drawn on a
+     radial canvas, lit by the Sun, front half over the globe and back half hidden behind it. Rising from 0 the ring forms as a debris arc that sweeps all the way
+     round (a broken-up asteroid smearing out); falling, it thins and fades. The camera pulls back while a ring shows so the ring's ends stay in frame. */
+  const useRings=S0.stages.some(x=>x.fx.rings!=null),ringG=new THREE.Group();scene.add(ringG);ringG.visible=false;let ringM=null,ringK=-1;
+  if(useRings){const rc=document.createElement('canvas');rc.width=rc.height=512;const rq=rc.getContext('2d'),RI=12.2,RO=19.5;
+   for(let r=RI/RO*256;r<256;r+=1){const u=(r/256*RO-RI)/(RO-RI),gap=Math.abs(u-.62)<.035?.12:1,b=.55+.45*Math.sin(u*41)*Math.sin(u*13+1),a=(u<.06?u/.06:u>.92?(1-u)/.08:1)*gap*(.45+.4*b);
+    const v=Math.round(190+50*b),w=Math.round(170+40*b);rq.strokeStyle=`rgba(${v},${w},${Math.round(150+60*b)},${a.toFixed(3)})`;rq.lineWidth=1.6;rq.beginPath();rq.arc(256,256,r,0,6.2832);rq.stroke()}
+   ringM=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(rc),transparent:true,side:THREE.DoubleSide,depthWrite:false,emissive:0x2a2418});
+   const rm=new THREE.Mesh(new THREE.RingGeometry(RI,RO,160,1),ringM);rm.rotation.x=-Math.PI/2+.42;ringG.add(rm);ringG.rotation.z=.22;ringG.userData.m=rm;ringG.userData.R=[RI,RO]}
   const useField=S0.stages.some(x=>x.fx.field!=null),fieldG=new THREE.Group();scene.add(fieldG);fieldG.visible=false;
   if(useField){[12.4,14.2,16.6].forEach((Lr,li)=>[0,1.05,2.1].forEach(rot=>[-1,1].forEach(sd=>{const th0=Math.asin(Math.sqrt(10/Lr)),pts=[];for(let k=0;k<=48;k++){const th=th0+(Math.PI-2*th0)*k/48,r=Lr*Math.sin(th)**2;pts.push(new THREE.Vector3(sd*r*Math.sin(th),r*Math.cos(th),0))}
    const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x7ff0ff,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false}));ln.rotation.y=rot;ln.userData.k=li*6+rot*3+sd;fieldG.add(ln)})))}
@@ -199,7 +208,10 @@ function create(spec,opt){
     blast.visible=ia>=0&&ia<2.2;blast.material.opacity=.9*(1-ia/2.2);blast.scale.setScalar(1+ia*5);
     if(fr>.01){atm.material.color.setRGB(.44+.56*fr,.72-.3*fr,1-.85*fr);atm.material.opacity=Math.max(atm.material.opacity,.18+.4*fr*(.85+.15*Math.sin(t*8)));emat.color.setRGB(1,1-.65*fr,1-.85*fr);emat.emissive.setRGB(.45*fr,.07*fr,0)}else{atm.material.color.set(0x6fb7ff);emat.color.setRGB(1,1,1);emat.emissive.setRGB(0,0,0)}}
    // Earth centred between the counter card and captions, never cut off (radius 10 fits width up to zoom 1)
-   const d=60-zoom*13;cam.fov=50;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.05)*3,2,d);cam.lookAt(0,2,0)};
+   let rpull=0;if(useRings){const rg=clamp(fxAt(t,'rings',0),0,1),k=Math.round(rg*60);ringG.visible=rg>.01&&cut<=.02;rpull=clamp(rg*3,0,1);
+    if(k!==ringK){ringK=k;const m=ringG.userData.m,[RI,RO]=ringG.userData.R;m.geometry.dispose();m.geometry=new THREE.RingGeometry(RI,RI+(RO-RI)*(.35+.65*clamp(rg*1.6,0,1)),160,1,-.6,6.2832*clamp(rg*1.5,.02,1))}
+    ringM.opacity=clamp(rg*2.2,0,1);ringG.userData.m.rotation.z=t*.05}
+   const d=60-zoom*13+18*rpull;cam.fov=50;cam.updateProjectionMatrix();cam.position.set(Math.sin(t*.05)*3,2,d);cam.lookAt(0,2,0)};
  }else if(S0.template==='cabin'){
   /* 12-13 (LONG #006): bright ISS cabin. White module with racks, yellow handrails, cables and stowage bags, a round window with Earth
      turning below (16 sunrises a day), a floating blocky astronaut WITH a face (eyes blink, brows, mouth). Built for colour + a recognisable
@@ -402,6 +414,29 @@ function create(spec,opt){
      iq.strokeStyle=`rgba(245,252,255,${.8*c})`;iq.lineWidth=1;frost.forEach(([e,u,len,a,th])=>{if(th>c)return;const x=e===0?0:e===1?w:u*w,y=e===2?0:e===3?hh:u*hh,ang=e===0?0:e===1?Math.PI:e===2?Math.PI/2:-Math.PI/2,l=len*(.4+c);
       for(let b=-1;b<=1;b++){const aa=ang+b*.5+.2*Math.sin(a);iq.beginPath();iq.moveTo(x,y);iq.lineTo(x+Math.cos(aa)*l,y+Math.sin(aa)*l);iq.stroke()}});iq.restore()}
     iTex.needsUpdate=true}}
+  /* 12-24 (SIM #030): backdrop:'ocean' = open water around a diver, fixed to the camera. fx.depth 0-1 = how deep: at 0 bright blue with the surface glittering
+     at the top and sun shafts swaying down; as it rises the shafts and surface fade, blue drains to navy then black (twilight -> midnight zone),
+     marine snow keeps drifting past (sinks slower than you, so it streams upward = you're descending) and blue-green bioluminescent sparks blink in the dark.
+     A dark pool behind the figure keeps the additive hologram readable. */
+  if(S0.backdrop==='ocean'){scene.add(cam);const oc=document.createElement('canvas');oc.width=270;oc.height=480;const oq=oc.getContext('2d');const oTex=new THREE.CanvasTexture(oc);
+   const pl=new THREE.Mesh(new THREE.PlaneGeometry(130,231),new THREE.MeshBasicMaterial({map:oTex,depthWrite:false}));pl.position.set(0,0,-250);pl.renderOrder=-1;cam.add(pl);
+   const snow=Array.from({length:90},()=>[rnd(),rnd(),.4+rnd()*.9,.5+rnd()*1.3]),glow=Array.from({length:26},()=>[rnd(),rnd(),rnd()*6.28,.6+rnd()*1.6,rnd()]);
+   root.userData.bg=t=>{const dp=clamp(fxAt(t,'depth',0),0,1),w=oc.width,hh=oc.height,M=(a,b,c)=>Math.round(dp<.5?a+(b-a)*dp*2:b+(c-b)*(dp-.5)*2);
+    const gr=oq.createLinearGradient(0,0,0,hh);gr.addColorStop(0,`rgb(${M(90,10,1)},${M(200,50,3)},${M(240,110,10)})`);gr.addColorStop(.35,`rgb(${M(20,4,1)},${M(110,28,2)},${M(180,70,8)})`);gr.addColorStop(1,`rgb(${M(4,1,0)},${M(30,8,1)},${M(70,30,5)})`);
+    oq.fillStyle=gr;oq.fillRect(0,0,w,hh);const sh=clamp(1-dp*2.2,0,1);
+    if(sh>0){oq.save();oq.globalCompositeOperation='lighter';for(let k=0;k<7;k++){const x0=w*(.1+k*.13)+8*Math.sin(t*.7+k*1.9),a=.12*Math.sin(t*.5+k),g2=oq.createLinearGradient(0,0,0,hh*.85);g2.addColorStop(0,`rgba(200,245,255,${.22*sh})`);g2.addColorStop(1,'rgba(200,245,255,0)');oq.fillStyle=g2;oq.beginPath();oq.moveTo(x0-6,0);oq.lineTo(x0+6,0);oq.lineTo(x0+22+a*hh,hh*.85);oq.lineTo(x0-22+a*hh,hh*.85);oq.fill()}
+     oq.globalAlpha=sh;oq.fillStyle='rgba(235,252,255,.9)';for(let x=0;x<w;x+=3){const y=6+4*Math.sin(x*.09+t*2)+3*Math.sin(x*.23-t*1.3);oq.fillRect(x,y,3,1.4)}oq.globalAlpha=1;oq.restore()}
+    {const vg=oq.createRadialGradient(w*.5,hh*.5,10,w*.5,hh*.5,w*.62);vg.addColorStop(0,'rgba(0,3,10,.5)');vg.addColorStop(1,'rgba(0,3,10,0)');oq.fillStyle=vg;oq.fillRect(0,0,w,hh)}
+    oq.fillStyle=`rgba(${M(220,170,140)},${M(240,200,170)},255,${(.35+.25*dp).toFixed(2)})`;snow.forEach(([x,y0,sp,r])=>{const y=hh-((y0+t*sp*.09)%1)*hh;oq.beginPath();oq.arc(w*x+3*Math.sin(t+y0*9),y,r,0,6.3);oq.fill()});
+    const bl=clamp((dp-.45)/.4,0,1);if(bl>0){oq.save();oq.globalCompositeOperation='lighter';glow.forEach(([x,y,ph,r,on])=>{if(on>bl)return;const b=Math.max(0,Math.sin(t*1.7+ph));if(b<.05)return;const gx=w*x,gy=hh*(.15+.8*y),g3=oq.createRadialGradient(gx,gy,0,gx,gy,r*6);g3.addColorStop(0,`rgba(120,255,230,${.9*b})`);g3.addColorStop(1,'rgba(40,160,255,0)');oq.fillStyle=g3;oq.beginPath();oq.arc(gx,gy,r*6,0,6.3);oq.fill()});oq.restore()}
+    /* the wreck: Titanic's bow on the seabed, lit by a sub's lamp, fades in over the last 10 % of depth (the payoff stage shows what you came for) */
+    const wk=clamp((dp-.9)/.1,0,1);if(wk>0){oq.save();oq.globalAlpha=wk;const sy=hh*.86;
+     {const sg=oq.createRadialGradient(w*.55,sy,4,w*.55,sy,w*.55);sg.addColorStop(0,'rgba(120,200,220,.35)');sg.addColorStop(1,'rgba(120,200,220,0)');oq.fillStyle=sg;oq.fillRect(0,sy-w*.5,w,w)}
+     oq.fillStyle='#2a3a40';oq.fillRect(0,sy+6,w,hh-sy);oq.fillStyle='#4a3428';oq.beginPath();oq.moveTo(w*.08,sy+8);oq.lineTo(w*.84,sy+8);oq.lineTo(w*.97,sy-30);oq.lineTo(w*.78,sy-26);oq.lineTo(w*.12,sy-22);oq.closePath();oq.fill();
+     oq.fillStyle='#2b1d16';oq.fillRect(w*.12,sy-34,w*.5,12);oq.strokeStyle='rgba(180,220,230,.5)';oq.lineWidth=1;oq.beginPath();oq.moveTo(w*.12,sy-22);oq.lineTo(w*.97,sy-30);oq.stroke();
+     oq.fillStyle='rgba(200,230,240,.55)';for(let k=0;k<9;k++){oq.beginPath();oq.arc(w*(.2+k*.07),sy-12,1.6,0,6.3);oq.fill()}
+     oq.fillStyle='#3a2a22';oq.fillRect(w*.3,sy-52,10,20);oq.restore()}
+    oTex.needsUpdate=true}}
   const useSweat=S0.stages.some(x=>x.fx.sweat!=null);let sweat=null;if(useSweat){const n=70,pts=[];for(let k=0;k<n;k++)pts.push(new THREE.Vector3());sweat=new THREE.Points(new THREE.BufferGeometry().setFromPoints(pts),new THREE.PointsMaterial({color:0x8fe0ff,size:.22,map:(()=>{const c=document.createElement('canvas');c.width=c.height=32;const q=c.getContext('2d');const g2=q.createRadialGradient(16,16,1,16,16,15);g2.addColorStop(0,'#fff');g2.addColorStop(.5,'rgba(255,255,255,.8)');g2.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=g2;q.fillRect(0,0,32,32);return new THREE.CanvasTexture(c)})(),transparent:true,opacity:.9,depthWrite:false}));sweat.userData.seed=Array.from({length:n},()=>[rnd()*6.28,rnd(),.6+rnd()*.8,rnd()]);}
   const ADD=THREE.AdditiveBlending;
   const mat=(c,o)=>new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o,blending:ADD,depthWrite:false});

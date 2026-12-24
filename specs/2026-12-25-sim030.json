@@ -1,0 +1,184 @@
+{
+ "sim": 30,
+ "title": "What if you swam down to the Titanic?",
+ "template": "body",
+ "backdrop": "ocean",
+ "seconds": 27,
+ "speedUp": 1,
+ "counter": {
+  "label": "DEPTH",
+  "unit": "M",
+  "start": 0,
+  "perSecond": 0,
+  "decimals": 0,
+  "alt": {
+   "unit": "FT",
+   "factor": 3.281
+  }
+ },
+ "music": {
+  "bed": "pad",
+  "roots": [
+   164.81,
+   130.81,
+   196.0,
+   146.83
+  ],
+  "minor": [
+   164.81
+  ],
+  "bpmFrom": 64,
+  "bpmTo": 140,
+  "calmAt": 23.5
+ },
+ "beats": [],
+ "stages": [
+  {
+   "at": 0,
+   "label": "THE TITANIC",
+   "value": 0,
+   "fx": {
+    "depth": 0,
+    "gasp": 0,
+    "danger": 0,
+    "zoom": 0.2,
+    "float": 0.6
+   },
+   "parts": [
+    "skin"
+   ],
+   "text": "The Titanic lies 3,800 m down. Can you swim there?"
+  },
+  {
+   "at": 0.9,
+   "snap": true,
+   "label": "10 M",
+   "value": 10,
+   "fx": {
+    "depth": 0.05,
+    "gasp": 1,
+    "danger": 0.3,
+    "zoom": 0.25,
+    "float": 0.6
+   },
+   "parts": [
+    "lungs"
+   ],
+   "text": "At just 10 m your lungs squeeze to half their size"
+  },
+  {
+   "at": 4.6,
+   "label": "214 M",
+   "value": 214,
+   "fx": {
+    "depth": 0.3,
+    "gasp": 0.5,
+    "danger": 0.45,
+    "zoom": 0.25,
+    "float": 0.6
+   },
+   "parts": [
+    "lungs"
+   ],
+   "text": "214 m: deepest breath-hold dive ever (Nitsch, 2007)"
+  },
+  {
+   "at": 8.6,
+   "label": "NO SUNLIGHT",
+   "value": 1000,
+   "fx": {
+    "depth": 0.7,
+    "gasp": 0.4,
+    "danger": 0.6,
+    "zoom": 0.3,
+    "float": 0.6
+   },
+   "parts": [
+    "brain"
+   ],
+   "text": "Below 1,000 m: zero sunlight. Only glowing animals"
+  },
+  {
+   "at": 12.6,
+   "label": "WHALE ZONE",
+   "value": 2000,
+   "fx": {
+    "depth": 0.85,
+    "gasp": 0.3,
+    "danger": 0.75,
+    "zoom": 0.4,
+    "float": 0.6
+   },
+   "parts": [
+    "heart"
+   ],
+   "text": "Sperm whales hunt past 2,000 m. Humans? No chance"
+  },
+  {
+   "at": 16.6,
+   "label": "380X PRESSURE",
+   "value": 3800,
+   "fx": {
+    "depth": 1,
+    "gasp": 0.6,
+    "danger": 1,
+    "zoom": 0.5,
+    "float": 0.6
+   },
+   "parts": [
+    "ribs",
+    "lungs"
+   ],
+   "text": "Titanic depth: about 380x the pressure at the surface"
+  },
+  {
+   "at": 20.4,
+   "label": "SUBS ONLY",
+   "value": 3800,
+   "fx": {
+    "depth": 1,
+    "gasp": 0.4,
+    "danger": 0.8,
+    "zoom": 0.25,
+    "float": 0.6
+   },
+   "parts": [
+    "skin"
+   ],
+   "text": "Only thick-hulled subs reach it. 3,800 m = 12,500 ft"
+  },
+  {
+   "at": 23.5,
+   "snap": true,
+   "label": "BACK UP",
+   "value": 0,
+   "fx": {
+    "depth": 0,
+    "gasp": 0,
+    "danger": 0,
+    "zoom": 0.2,
+    "float": 0.6
+   },
+   "parts": [
+    "skin"
+   ],
+   "text": "How deep could YOU go? Comment your guess"
+  }
+ ],
+ "end": "Follow for SIM #031",
+ "youtube": {
+  "title": "What if you swam down to the Titanic? #shorts",
+  "description": "The wreck of the Titanic lies about 3,800 m (12,500 ft) down in the North Atlantic. Every 10 m of seawater adds about one atmosphere, so at 10 m the air in your lungs is squeezed to half its volume and at the wreck the pressure is roughly 380 times what it is at the surface. The deepest breath-hold dive ever is 214 m (Herbert Nitsch, no-limits, 2007). Sunlight is gone below about 1,000 m (the midnight zone), sperm whales dive past 2,000 m, and only thick-hulled submersibles can reach the wreck. Sources: Guinness World Records, NOAA Ocean Explorer, NOAA Ocean Service. #whatif #titanic #ocean #deepsea #humanbody #science #shorts",
+  "tags": [
+   "what if",
+   "titanic",
+   "deep sea",
+   "ocean",
+   "freediving",
+   "human body",
+   "science",
+   "simulation",
+   "shorts"
+  ]
+ }
+}
